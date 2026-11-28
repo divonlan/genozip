@@ -337,7 +337,13 @@ batch_basic()
     batch_print_header
 
     local save_genozip=$genozip
-    if [ "$2" == latest ]; then genozip="$genozip_latest"; fi
+    if [ "$2" == latest ]; then 
+        if [ -n "$is_latest" ]; then 
+            echo "Skipping backcomp test to latest, because running latest"
+            return
+        fi
+        genozip="$genozip_latest"; 
+    fi
 
     local file replace
     file=$1
@@ -566,28 +572,34 @@ batch_special_algs()
     test_header "FASTA: restart with --no-faf if an extra empty line is detected"
     $genozip -ft special.eucalyptus_cdna.fasta.gz
     
-    test_header "FASTQ QUAL with + regression test"
+    test_header "Regression: FASTQ QUAL with +"
     $genozip ${TESTDIR}/regression.has-+-qual.fq -B16 -fX || exit 1 # regression test for bug of parsing FASTQ that has QUAL lines that start with a +
 
-    test_header "LONGR edge case regression test"
+    test_header Regression: "BAM SEQ with non-zero final unused nibble"
+    $genozip ${TESTDIR}/regression.nonzero-last-SEQ-nibble.bam -ft || exit 1 
+
+    test_header "Regression: recon_stack_push aligned_64B realloc"
+    $genozip ${TESTDIR}/regression.frozen-state-aligned-realloc.sam -ft || exit 1 
+
+    test_header "Regression: LONGR edge case"
     $genozip ${TESTDIR}/regression.longr-issue.bam -ft || exit 1 
 
-    test_header "BAD qual disqualifies alignment from PRIM"
+    test_header "Regression: BAD qual disqualifies alignment from PRIM"
     $genozip ${TESTDIR}/regression.bad-prim-qual.sam -ft || exit 1 
 
-    test_header "VCF empty sample fields regression test"
+    test_header "Regression: VCF empty sample fields"
     $genozip ${TESTDIR}/regression.empty-sample-fields.vcf -ft || exit 1 
 
     # bug was: AF subfield in CSQ was segged to INFO/AF, messing up COPY_OTHER(INFO_AF) in FORMAT_AF - in v15 until 15.0.60
-    test_header "CSQ has an AF field"
+    test_header "Regression: CSQ has an AF field"
     $genozip ${TESTDIR}/regression.CSQ_has_AF.vcf -ft || exit 1 
 
     # bug was: piz failed if two consecutive Is in CIGAR (ignoring non-seq-consuming ops like N) (defect 2024-06-16)
-    test_header "two consecutive Is in CIGAR" 
+    test_header "Regression: two consecutive Is in CIGAR" 
     $genozip ${TESTDIR}/regression.two-consecutive-Is.sam -ft || exit 1 
 
     # bug was: MC copying CIGAR from mate, when both are "*" (=empty in BAM). Fixed in 15.0.62 in PIZ.
-    test_header "MC copying CIGAR from mate, when both are null-CIGARs"
+    test_header "Regression: MC copying CIGAR from mate, when both are null-CIGARs"
     $genozip -tf ${TESTDIR}/regression.2024-06-26.MC-copy-from-mate-CIGAR.null-CIGAR.bam || exit 1
 
     # txt data is 393k - over segconf's VB size of 256K (test in plain, bgzf, gz; test SAM and FASTQ as they have different code paths related to discovery of gz codec)
@@ -600,16 +612,16 @@ batch_special_algs()
     $genozip -tf ${TESTDIR}/special.force-2nd-segconf-vb_size.gz.fq.gz    || exit 1
 
     # bug was: bad SAM/BAM file with two prim alignments with the same QNAME and is_first compressed successfully but failed uncompress
-    test_header "regression: bad SAM/BAM file with two prim alignments with the same QNAME"
+    test_header "Regression: bad SAM/BAM file with two prim alignments with the same QNAME"
     $genozip -tf ${TESTDIR}/regression.defect-2024-09-19.duplicate-QNAMEs.sam --no-gencomp || exit 1
     $genozip -tf ${TESTDIR}/regression.defect-2024-09-19.duplicate-QNAMEs.sam --force-gencomp || exit 1
 
     # bug was: reading an R2 VB containing a single read failed (fixed 15.0.69)
-    test_header "regression: reading an R2 VB containing a single read failed"
+    test_header "Regression: reading an R2 VB containing a single read failed"
     $genozip -tf ${TESTDIR}/regression.single-read.R1.fq ${TESTDIR}/regression.single-read.R2.fq -2e $GRCh38 || exit 1
 
     # bug was: bamass: QUAL not compressed with SMUX when expected (fixed 15.0.76)
-    test_header "regression: bamass: QUAL not compressed with SMUX when expected"
+    test_header "Regression: bamass: QUAL not compressed with SMUX when expected"
     $genozip -tf ${TESTDIR}/regression.bamass.mgi.fq --bamass ${TESTDIR}/regression.bamass.mgi.sam -e $GRCh38 --show-codec > $OUTDIR/out || exit 1
     if ! grep SMUX $OUTDIR/out > /dev/null ; then 
         echo "❌ Expecting SMUX, but not found"
@@ -1793,6 +1805,10 @@ batch_real_world_backcomp()
 
     # check if files in "latest" are indeed latest
     if [[ "$1" == "latest" ]]; then
+        if [ -n "$is_latest" ]; then 
+            echo "Skipping backcomp test to latest, because running latest"
+            return
+        fi
         update_latest # must be before make
     fi
 
@@ -3124,6 +3140,14 @@ if [[ ! -v GENOZIP_HOME ]]; then # Windows note: definition in /home/divon/.bash
     exit 1
 fi
 
+if [[ "$GENOZIP_HOME" != "$PWD" ]]; then
+    echo "❌ test.sh must be run from $GENOZIP_HOME"
+    if [[ "$PWD" == *latest* ]]; then
+        echo "💡 To test latest, run: test.sh latest 0"
+    fi
+    exit 1
+fi
+
 if [ -n "$is_windows" ] || [ -n "$is_exe" ]; then
 GENOZIP_HOME=C:/users/divon/genozip
 BASEDIR=../genozip
@@ -3178,11 +3202,11 @@ mouse_human=$REFDIR/mouse-human.small.ref.genozip
 zmd5=$SCRIPTSDIR/zmd5.sh
 
 if (( $# < 1 )); then
-    echo "Usage: test.sh [debug|opt|prod] <GENOZIP_TEST-test> [optional-genozip-arg]"
+    echo "Usage: test.sh [debug|opt|prod|latest] <GENOZIP_TEST-test> [optional-genozip-arg]"
     exit 0
 fi
 
-# debug, opt, prod, exe
+# debug, opt, prod, latest, exe
 is_exe=`echo $1|grep exe`
 if [ -n "$is_exe" ]; then 
     shift
@@ -3190,13 +3214,19 @@ fi
 
 is_debug=`echo $1|grep debug`
 if [ -n "$is_debug" ]; then 
-    debug=-debug
+    exe_suffix=-debug
     shift
 fi
 
 is_opt=`echo $1|grep opt`
 if [ -n "$is_opt" ]; then 
-    debug=-opt
+    exe_suffix=-opt
+    shift
+fi
+
+is_latest=`echo $1|grep latest`
+if [ -n "$is_latest" ]; then 
+    exe_suffix=-latest
     shift
 fi
 
@@ -3248,11 +3278,11 @@ export GENOZIP_TEST=$1
 shift
 
 # executables
-genozip_exe=$dir/genozip${debug}$exe
+genozip_exe=$dir/genozip${exe_suffix}$exe
 genozip_latest_exe=../genozip-latest/genozip$exe
-genounzip_exe=$dir/genounzip${debug}$exe
-genocat_exe=$dir/genocat${debug}$exe
-genols_exe=$dir/genols${debug}$exe
+genounzip_exe=$dir/genounzip${exe_suffix}$exe
+genocat_exe=$dir/genocat${exe_suffix}$exe
+genols_exe=$dir/genols${exe_suffix}$exe
 
 # extra args: $1 - zip args $2 - piz args: 
 # example: test.sh debug 0 "--no-longer -w" "-z3" 

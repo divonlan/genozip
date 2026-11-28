@@ -145,7 +145,7 @@ extern void bits_set_region (BitsP bits, uint64_t start, uint64_t len);
 
 extern void bits_clear_region (BitsP bits, uint64_t start, uint64_t len);
 
-extern void bits_bit_to_byte (uint8_t *restrict dst, ConstBitsP src_bits, uint64_t src_bit, uint32_t num_bits);
+extern void bits_bit_to_byte (uint8_t *RESTRICT dst, ConstBitsP src_bits, uint64_t src_bit, uint32_t num_bits);
 
 // create words - if the word is not aligned to the bitmap word boundaries, and hence spans 2 bitmap words, 
 // we take the MSb's from the left word and the LSb's from the right word 

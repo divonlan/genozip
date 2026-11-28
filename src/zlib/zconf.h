@@ -362,7 +362,7 @@ typedef uLong FAR uLongf;
 
 #ifdef __APPLE__
 #    define z_off64_t __int64_t
-#elif !defined(_WIN32) && defined(Z_LARGE64)
+#elif !defined(_WIN32) // divon
 //#if !defined(_WIN32) && defined(Z_LARGE64)
 #  define z_off64_t __off64_t
 //#  define z_off64_t off64_t

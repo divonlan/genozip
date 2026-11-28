@@ -52,6 +52,9 @@
 #include "../libdeflate_1.19/libdeflate.h"
 #include "deflate.h"
 
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wold-style-definition"
+
 /* ===========================================================================
  *  Function prototypes.
  */

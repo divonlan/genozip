@@ -37,19 +37,19 @@ void vcf_gnomad_zip_initialize (void)
         seg_prepare_snip_other (SNIP_COPY, _INFO_ReadPosRankSum, false, 0, copy_ReadPosRankSum_snip);
 
         static const Container_2 vrs_end_con = { 
-            .nitems_lo = 2,
-            .repeats   = 1,
-            .items[0]  = { .dict_id.num = _INFO_VRS_Ends_REF, .separator[0] = ',' },
-            .items[1]  = { .dict_id.num = _INFO_VRS_Ends_ALT                      } 
+            .n_items  = 2,
+            .repeats  = 1,
+            .items[0] = { .dict_id.num = _INFO_VRS_Ends_REF, .separator[0] = ',' },
+            .items[1] = { .dict_id.num = _INFO_VRS_Ends_ALT                      } 
         };
 
         container_prepare_snip (&vrs_end_con, 0, 0, qSTRa(con_VRS_End_snip));
 
         static const Container_2 vrs_states_con = { 
-            .nitems_lo = 2,
-            .repeats   = 1,
-            .items[0]  = { .dict_id.num = _INFO_VRS_States_REF, .separator[0] = ',' },
-            .items[1]  = { .dict_id.num = _INFO_VRS_States_ALT                      } 
+            .n_items  = 2,
+            .repeats  = 1,
+            .items[0] = { .dict_id.num = _INFO_VRS_States_REF, .separator[0] = ',' },
+            .items[1] = { .dict_id.num = _INFO_VRS_States_ALT                      } 
         };
 
         container_prepare_snip (&vrs_states_con, 0, 0, qSTRa(con_VRS_States_snip));
@@ -71,11 +71,11 @@ void vcf_gnomad_seg_initialize (VBlockVCFP vb)
 void vcf_seg_INFO_VRS_Allele_IDs (VBlockVCFP vb, ContextP ctx, STRp(ids))
 {
     static const Container_1 VRS_Allele_IDs_con = {
-        .repeats   = 2, // most common value of repeats
-        .repsep    = { ',' },
-        .nitems_lo = 1,
+        .repeats  = 2, // most common value of repeats
+        .repsep   = { ',' },
+        .n_items  = 1,
         .drop_final_repsep = true,
-        .items[0]  = { .dict_id.num = DICT_ID_MAKE1_8("V0RSAlID") }
+        .items[0] = { .dict_id.num = DICT_ID_MAKE1_8("V0RSAlID") }
     };
 
     #define VRS_ALL_ID_PREFIX "\4\4ga4gh:VA.\4" // \4 == CON_PX_SEP

@@ -18,13 +18,13 @@
 void sam_seg_HISAT2_Zs_Z (VBlockSAMP vb, STRp(zs), unsigned add_bytes)
 {
     static const Container_3 con = {
-        .nitems_lo   = 3, 
-        .repeats     = 1,  // faster seg if this happens to be correct 
+        .n_items = 3, 
+        .repeats = 1,  // faster seg if this happens to be correct 
         .drop_final_repsep = true,
-        .repsep      = {','},
-        .items       = { { .dict_id.num = _OPTION_Zs_POS,  .separator = {'|'} },
-                         { .dict_id.num = _OPTION_Zs_TYPE, .separator = {'|'} },
-                         { .dict_id.num = _OPTION_Zs_RS                       } }
+        .repsep  = {','},
+        .items   = { { .dict_id.num = _OPTION_Zs_POS,  .separator = {'|'} },
+                     { .dict_id.num = _OPTION_Zs_TYPE, .separator = {'|'} },
+                     { .dict_id.num = _OPTION_Zs_RS                       } }
     };
     
     seg_array_of_struct (VB, CTX(OPTION_Zs_Z), &con, STRa(zs), (SegCallback[]){0, 0, seg_id_field_varlen_int_cb}, NULL, add_bytes);

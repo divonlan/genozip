@@ -12,18 +12,17 @@
 
 // note: pointers are restricted if vb is restricted
 #define declare_seq_contexts ContextP           \
-    UNUSED bitmap_ctx    = CTX(SAM_SQBITMAP),   \
-    UNUSED nonref_ctx    = CTX(SAM_NONREF),     \
-    UNUSED gpos_ctx      = CTX(SAM_GPOS),       \
-    UNUSED gpos_Δ_ctx    = CTX(SAM_GPOS_DELTA), \
-    UNUSED gpos_r2_ctx   = CTX(SAM_GPOS_R2),    \
-    UNUSED gpos_gap_ctx  = CTX(SAM_GPOS_GAP),   \
-    UNUSED junction_ctx  = CTX(SAM_JUNCTION),   \
-    UNUSED strand_ctx    = CTX(SAM_STRAND),     \
-    UNUSED strand_r2_ctx = CTX(SAM_STRAND_R2),  \
-    UNUSED seqmis_ctx    = CTX(SAM_SEQMIS_A),   \
-    UNUSED seqins_ctx    = CTX(SAM_SEQINS_A)
-
+    𝓊𝓃𝓊𝓈ℯ𝒹 bitmap_ctx    = CTX(SAM_SQBITMAP),   \
+    𝓊𝓃𝓊𝓈ℯ𝒹 nonref_ctx    = CTX(SAM_NONREF),     \
+    𝓊𝓃𝓊𝓈ℯ𝒹 gpos_ctx      = CTX(SAM_GPOS),       \
+    𝓊𝓃𝓊𝓈ℯ𝒹 gpos_Δ_ctx    = CTX(SAM_GPOS_DELTA), \
+    𝓊𝓃𝓊𝓈ℯ𝒹 gpos_r2_ctx   = CTX(SAM_GPOS_R2),    \
+    𝓊𝓃𝓊𝓈ℯ𝒹 gpos_gap_ctx  = CTX(SAM_GPOS_GAP),   \
+    𝓊𝓃𝓊𝓈ℯ𝒹 junction_ctx  = CTX(SAM_JUNCTION),   \
+    𝓊𝓃𝓊𝓈ℯ𝒹 strand_ctx    = CTX(SAM_STRAND),     \
+    𝓊𝓃𝓊𝓈ℯ𝒹 strand_r2_ctx = CTX(SAM_STRAND_R2),  \
+    𝓊𝓃𝓊𝓈ℯ𝒹 seqmis_ctx    = CTX(SAM_SEQMIS_A),   \
+    𝓊𝓃𝓊𝓈ℯ𝒹 seqins_ctx    = CTX(SAM_SEQINS_A)
 
 typedef enum { MAPPING_NO_MAPPING, MAPPING_ALIGNED, MAPPING_SPLICED, MAPPING_PERFECT, MAPPING_PERFECT_SPLICED } MappingType;
 

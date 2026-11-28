@@ -135,11 +135,11 @@ SPECIAL_RECONSTRUCTOR_DT (vcf_piz_special_GMAF_allele)
 
 static void vcf_GMAF_AF_prediction (STRp (af1000g_str), int pred_i, qSTRp (prediction))
 {
-    SAFE_NULT(af1000g_str);
-    double af1000g = atof (af1000g_str);
-    SAFE_RESTORE;
-
-    *prediction_len = snprintf (prediction, 16, "%.4g", pred_i ? af1000g : (1 - af1000g));
+    double af1000g;
+    if (str_get_float (STRa(af1000g_str), &af1000g, NULL, NULL))
+        *prediction_len = snprintf (prediction, 16, "%.4g", pred_i ? af1000g : (1 - af1000g));
+    else
+        *prediction_len = 0;
 }
 
 static bool vcf_seg_GMAF_AF_cb (VBlockP vb_, ContextP ctx, STRp(value), uint32_t unused_rep)
@@ -185,26 +185,26 @@ SPECIAL_RECONSTRUCTOR (vcf_piz_special_GMAF_AF)
 void vcf_seg_INFO_GMAF (VBlockVCFP vb, ContextP ctx, STRp(gmaf))
 {        
     static Container_2 con = { 
-        .repeats   = 1,
-        .nitems_lo = 2,
-        .items[0]  = { .dict_id.num = DICT_ID_MAKE1_5("G0MAF"), .separator = "|" },
-        .items[1]  = { .dict_id.num = DICT_ID_MAKE1_5("G1MAF")                   } 
+        .repeats  = 1,
+        .n_items  = 2,
+        .items[0] = { .dict_id.num = DICT_ID_MAKE1_5("G0MAF"), .separator = "|" },
+        .items[1] = { .dict_id.num = DICT_ID_MAKE1_5("G1MAF")                   } 
     };
     
-    seg_struct (VB, ctx, &con, STRa(gmaf), (SegCallback[]){ vcf_seg_GMAF_allele_cb, vcf_seg_GMAF_AF_cb }, gmaf_len, true);
+    seg_struct (VB, ctx, &con, STRa(gmaf), (SegCallback[]){ vcf_seg_GMAF_allele_cb, vcf_seg_GMAF_AF_cb }, gmaf_len, true, CALLBACKS_ALWAYS_SUCCEED);
 }
 
 
 void vcf_seg_INFO_EVS (VBlockVCFP vb, ContextP ctx, STRp(evs))
 {        
     static const Container_3 con = { 
-        .nitems_lo = 3,
-        .repeats   = CON_REPEATS_IS_SPECIAL, // faster seg if expected_num_repeats (=N_ALTS) is correct
-        .repsep    = ",",
+        .n_items  = 3,
+        .repeats  = CON_REPEATS_IS_SPECIAL, // faster seg if expected_num_repeats (=N_ALTS) is correct
+        .repsep   = ",",
         .drop_final_repsep = true,
-        .items[0]  = { .dict_id.num = DICT_ID_MAKE1_7("E0VS_AF"),  .separator = "|" },
-        .items[1]  = { .dict_id.num = DICT_ID_MAKE1_8("E1VS_COV"), .separator = "|" },
-        .items[2]  = { .dict_id.num = DICT_ID_MAKE1_8("E2VS_CNT")                   } 
+        .items[0] = { .dict_id.num = DICT_ID_MAKE1_7("E0VS_AF"),  .separator = "|" },
+        .items[1] = { .dict_id.num = DICT_ID_MAKE1_8("E1VS_COV"), .separator = "|" },
+        .items[2] = { .dict_id.num = DICT_ID_MAKE1_8("E2VS_CNT")                   } 
     };
 
     seg_array_of_struct_(VB, ctx, &con, 0, 0, STRa(evs), 

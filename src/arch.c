@@ -587,6 +587,13 @@ StrText4K arch_get_executable (void)
     ssize_t path_len = readlink (proc_path, path.s, sizeof(path.s) - 1); // doesn't nul-terminate
     ASSGOTO (path_len > 0, "readlink() failed to get executable path from /proc/self/exe: %s", strerror(errno));
 
+    // if executable file was deleted, Linux appends "(deleted)" to name. remove it.
+    #define DELETED " (deleted)"
+    if (path_len > STRLEN(DELETED) && !memcmp (&path.s[path_len - STRLEN(DELETED)], DELETED, STRLEN(DELETED))) {
+        path_len -= STRLEN(DELETED);
+        path.s[path_len] = 0;
+    }
+
 #elif defined _WIN32
     DWORD path_len = GetModuleFileNameA (NULL, path.s, sizeof(path.s) - 1); 
     if (GetLastError() == ERROR_INSUFFICIENT_BUFFER) path_len = 0; // this is also an error
@@ -703,10 +710,10 @@ static bool arch_is_exec_in_path (rom exec)
 
 bool wget_available (void)
 {   
-    static thool installed = unknown;
-    
     // note: wget not used on Windows, bc I can't get it to output to stdout, and also earlier wget versions may be adding \r ... : https://stackoverflow.com/questions/8522983/wget-of-binary-file-piped-into-other-commands-on-windows-breaks-the-binary
-    X𝓌𝒾𝓃 (if (installed == unknown) installed = arch_is_exec_in_path ("wget");)
+    static thool installed = X𝓌𝒾𝓃(unknown) 𝓌𝒾𝓃(no);
+    
+    if (installed == unknown) installed = arch_is_exec_in_path ("wget");
         
     return installed;
 }

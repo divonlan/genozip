@@ -107,7 +107,7 @@ static StrText1K piz_get_filename_by_comp_i (CompIType comp_i, VBIType vb_i) // 
 
 StrText1K piz_advise_biopsy (VBlockP vb)
 {
-    rom original_filename = piz_get_filename_by_comp_i (vb->comp_i, vb->vblock_i).s;
+    StrText1K original_filename = piz_get_filename_by_comp_i (vb->comp_i, vb->vblock_i);
     VBIType standalone_vb_i = piz_get_standalone_vb_i (vb->comp_i, vb->vblock_i); // vb_i during biopsy, i.e. with no gencomp
 
     StrText vb_size; // note: segconf.vb_size is only available since v14. For older files, look it up with genocat --stats.
@@ -124,11 +124,11 @@ StrText1K piz_advise_biopsy (VBlockP vb)
     if (z_has_gencomp && !threads_am_i_writer_thread())
         snprintf (s.s, sizeof(s), "Biopsy is not available because file is gencomp. To get a biopsy, compress with --no-gencomp and hope that the issue causing the error persists:\n"
                                   "genozip --no-gencomp%s%s %.768s", 
-                                  flag.test ? " --test" : "", vb_size.s, original_filename);
+                                  flag.test ? " --test" : "", vb_size.s, original_filename.s);
     else
         snprintf (s.s, sizeof(s), "To see the same data in the original file:\n"
                                   "genozip --biopsy %u%s %.768s%s",  // note: segconf.vb_size is only available since v14. For older files, look it up with genocat --stats.
-                standalone_vb_i, vb_size.s, original_filename,
+                standalone_vb_i, vb_size.s, original_filename.s,
                 (DTP(txt_header_required) != HDR_NONE ? " (optionally add: --no-header)" : ""));
 
     return s;
@@ -138,8 +138,11 @@ StrText4K piz_advise_biopsy_line (CompIType comp_i, // if COMP_NONE, we will loo
                                   VBIType vblock_i, LineIType line_i, 
                                   rom filename) // optional
 {
-    if (!filename) 
-        filename = piz_get_filename_by_comp_i (comp_i, vblock_i).s;
+    StrText1K fn;
+    if (!filename) {
+        fn = piz_get_filename_by_comp_i (comp_i, vblock_i);
+        filename = fn.s;
+    }
 
     StrText4K s;
     snprintf (s.s, sizeof(s), "genozip --biopsy-line %u/%u%.20s%.20s%s%s %.768s", 
@@ -352,7 +355,7 @@ void piz_uncompress_all_ctxs (VBlockP vb, PizUncompressReason reason)
 
         if (flag.debug_read_ctxs) 
             iprintf ("%c Uncompressed %s: %s[%u].len=%u into %s\n", sections_read_prefix (is_pair_section || vb->preprocessing), 
-                     VB_NAME, ctx->tag_name, ctx->did_i, target_buf->len32, target_buf_name);
+                     VB_NAME, ctx->tag_name, (unsigned)ctx->did_i, target_buf->len32, target_buf_name);
     }
 
     if (IS_PIZ) {
@@ -398,7 +401,7 @@ static void piz_reconstruct_one_vb (VBlockP vb)
 
     // note: txt_data is fully allocated in advance and cannot be extended mid-reconstruction (container_reconstruct and possibly others rely on this)
     #define OVERFLOW_SIZE (1 MB) // allow some overflow space as sometimes we reconstruct unaccounted for data: 1. container templates 2. reconstruct_peek and others
-    
+
     buf_alloc (vb, &vb->txt_data, 0, 
                vb->recon_size * vb->translation.factor/*see TRANSLATIONS*/ + OVERFLOW_SIZE, 
                char, 1.1, "txt_data"); 
@@ -410,7 +413,7 @@ static void piz_reconstruct_one_vb (VBlockP vb)
     // reconstruct from top level snip
     Did top_level_did_i = ctx_get_existing_did_i (vb, vb->translation.toplevel); 
     reconstruct_from_ctx (vb, top_level_did_i, 0, true);
-    
+
     ASSERT (!vb->con_stack_len, "%s: Expecting container stack to be empty, but con_stack_len=%u", VB_NAME, vb->con_stack_len);
 
     // calculate the digest contribution of this VB, and the digest snapshot of this VB
@@ -426,8 +429,9 @@ static void piz_reconstruct_one_vb (VBlockP vb)
         buf_destroy (vctx->history);
         buf_destroy (vctx->piz_ctx_specific_buf);
     }
+
     codec_destroy_all (vb);
-    
+
     if (DTP(piz_after_recon)) DTP(piz_after_recon)(vb);
 
     vb_set_is_processed (vb); /* tell dispatcher this thread is done and can be joined. this operation needn't be atomic, but it likely is anyway */ 
@@ -710,7 +714,7 @@ bool piz_read_one_vb (VBlockP vb, bool for_reconstruction)
 
     ctx_superimpose_dictionaries_to_vb (VB); // overlay all dictionaries to the vb 
 
-    buf_alloc (vb, &vb->z_section_headers, MAX_DICTS * 2, 0, uint32_t, 0, "z_section_headers"); // room for section headers  
+    buf_alloc (vb, &vb->z_section_headers, NUM_DICTS * 2, 0, uint32_t, 0, "z_section_headers"); // room for section headers  
 
     BNXT32 (vb->z_section_headers) = 0; // vb_header_offset is always 0 for VB header
 

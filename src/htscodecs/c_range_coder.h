@@ -94,7 +94,7 @@ static inline void RC_ShiftLowCheck(RangeCoder *rc) {
         rc->Cache = rc->low >> 24;
         rc->Carry = 0;
     } else {
-        // Low if FFxx xxxx.  Bump FF count and shift in as before
+        // Low if FF** ****.  Bump FF count and shift in as before
         rc->FFNum++;
     }
     rc->low = rc->low<<8;
@@ -114,7 +114,7 @@ static inline void RC_ShiftLow(RangeCoder *rc) {
         rc->Cache = rc->low >> 24;
         rc->Carry = 0;
     } else {
-        // Low if FFxx xxxx.  Bump FF count and shift in as before
+        // Low if FF** ****.  Bump FF count and shift in as before
         rc->FFNum++;
     }
     rc->low = rc->low<<8;

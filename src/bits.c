@@ -385,8 +385,8 @@ void bits_copy (BitsP dst, uint64_t dstindx, ConstBitsP src, uint64_t srcindx, u
     ASSERT (dstindx + length <= dst->nbits, "dst=%s: dstindx(%"PRIu64") + length(%"PRIu64") > dst->nbits(%"PRIu64")", unר(dst->nameר), dstindx, length, dst->nbits);
     ASSERT (srcindx + length <= src->nbits, "src=%s: srcindx(%"PRIu64") + length(%"PRIu64") > src->nbits(%"PRIu64")", unר(src->nameר), srcindx, length, src->nbits);
 
-    const uint64_t *restrict src_words = src->words;
-    uint64_t *restrict dst_words = dst->words;
+    const uint64_t *RESTRICT src_words = src->words;
+    uint64_t *RESTRICT dst_words = dst->words;
     uint64_t src_nwords = src->nwords;
 
     // STAGE 1: Align Destination to Word Boundary (Head)
@@ -410,7 +410,7 @@ void bits_copy (BitsP dst, uint64_t dstindx, ConstBitsP src, uint64_t srcindx, u
     // STAGE 2: Direct 64-Bit Stores (Middle): dstindx is now strictly word-aligned!
     uint64_t full_words = length / BITS_IN_WORD;
     if (full_words > 0) {
-        uint64_t *restrict dst_ptr = &dst_words[bits_wrd(dstindx)];
+        uint64_t *RESTRICT dst_ptr = &dst_words[bits_wrd(dstindx)];
 
         if (srcindx % 64)
             for (uint64_t i = 0; i < full_words; i++) {
@@ -460,7 +460,7 @@ void bits_overlay (BitsP overlaid_bits, BitsP regular_bits, uint64_t start, uint
 } 
 
 // convert a bit array to a byte array of values 0/1
-void bits_bit_to_byte (uint8_t *restrict dst, ConstBitsP src_bits, uint64_t src_bit, uint32_t num_bits)
+void bits_bit_to_byte (uint8_t *RESTRICT dst, ConstBitsP src_bits, uint64_t src_bit, uint32_t num_bits)
 {
     ASSERT (src_bit + num_bits <= src_bits->nbits, "src=%s: Expecting src_bit=%"PRIu64" + num_bits=%u) <= nbits=%"PRIu64,
             unר(src_bits->nameר), src_bit, num_bits, src_bits->nbits);
@@ -601,8 +601,8 @@ uint32_t bits_hamming_distance (ConstBits𐤐 bits_1, // the entire bit array (r
                                 ConstBits𐤐 bits_2, 
                                 uint64_t index_2)  // index first bit in bits_2 
 {
-    const uint64_t *restrict words_1 = bits_1->words;
-    const uint64_t *restrict words_2 = &bits_2->words[index_2 >> 6];
+    const uint64_t *RESTRICT words_1 = bits_1->words;
+    const uint64_t *RESTRICT words_2 = &bits_2->words[index_2 >> 6];
     const uint64_t *after_1 = words_1 + bits_1->nwords;
     const uint64_t *after_2 = bits_2->words + bits_2->nwords;
     uint64_t diff=0;

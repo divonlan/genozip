@@ -117,9 +117,9 @@ static void vcf_piz_sv_recon_ID_from_mate (VBlockVCFP vb, ContextP ctx, bool rec
                     break;
 
                 case MATE_PBSV: {
-                    extern StrText1K vcf_pbsv_get_mate_id (STRp(id), uint32_t *len/*out*/);
-                    STR(id);
-                    id = vcf_pbsv_get_mate_id (STRa(mate_id), &id_len).s;
+                    extern void vcf_pbsv_get_mate_id (STR𐤐(id), qSTR𐤐(mate_id));
+                    STRl(id, 1000) = 1000;
+                    vcf_pbsv_get_mate_id (STRa(mate_id), qSTRa(id));
                     RECONSTRUCT_str (id);
                     break;
                 }

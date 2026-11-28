@@ -621,9 +621,11 @@ void vcf_seg_field_fallback (VBlockVCFP vb, ContextP ctx, STRp(value))
 
 void vcf_parse_info_subfields (VBlockVCFP vb, STRp(info))
 {
+    #define MAX_INFO_FIELDS (NUM_DICTS / 2) // guestimate: many INFO/SAMPLE fields need multiple contexts
+    
     // parse the info string
-    str_split (info, info_len, MAX_FIELDS, ';', pair, false); 
-    ASSVCF (n_pairs, "Too many INFO subfields, Genozip supports up to %u", MAX_FIELDS);
+    str_split (info, info_len, MAX_INFO_FIELDS, ';', pair, false); 
+    ASSVCF (n_pairs, "Too many INFO subfields, Genozip supports up to %u", MAX_INFO_FIELDS);
 
     buf_alloc (vb, &ii_buf, 0, n_pairs + 2, InfoItem, CTX_GROWTH, "info_items");
 

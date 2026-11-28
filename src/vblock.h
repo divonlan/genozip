@@ -119,7 +119,7 @@ typedef struct {
     \
     /* tracking lines */\
     BitsP is_dropped;             /* PIZ: a bits with a bit set is the line is marked for dropping by container_reconstruct */ \
-    uint32_t num_lines_at_⅓[2];   /* ZIP: the number of lines segmented when ⅓ and ⅔ of Ltxt was reached  */\
+    uint32_t num_lines_at_3[2];   /* ZIP: the number of lines segmented when ⅓ and ⅔ of Ltxt was reached  */\
     uint32_t debug_line_hash;     /* Seg: adler32 of line, used if Seg modifies line */\
     bool debug_line_hash_skip;    /* Seg: don't calculate debug_line_hash as line is skipped */\
     \

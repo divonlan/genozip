@@ -14,6 +14,7 @@
 
 #include "../genozip.h"
 #include "../codec.h" // divon
+#define Z7_ST // single-thread: divon
 
 #ifndef EXTERN_C_BEGIN
 #ifdef __cplusplus
@@ -349,17 +350,17 @@ Z7_C_IFACE_DECL (ISeqInStream)
        (output(*size) < input(*size)) is allowed */
 
   // divon: added all fields (except for Read)
-  void *vb;        
-  void *ctx;            
-  unsigned line_i;        // current partially-consumed line, or next line if no partially consumed line
-  unsigned avail_in;      // total bytes remaining
+  VBlockP vb;        
+  ContextP ctx;            
+  LineIType line_i;       // current partially-consumed line, or next line if no partially consumed line
+  uint32_t avail_in;      // total bytes remaining
   
   // we refer to two line segments (eg SEQ and E2 or QUAL and U2)
   char *next_in_1;        // if there is a line partially-consumed, this is the next byte
   char *next_in_2;        // if there is a line partially-consumed, and next_in==NULL, this is the next byte
-  unsigned avail_in_1;    // if there is a line partially-consumed (0 if not)
-  unsigned avail_in_2;    // if there is a line partially-consumed (0 if not)
-  void (*callback)();     // callback to fetch more data
+  uint32_t avail_in_1;    // if there is a line partially-consumed (0 if not)
+  uint32_t avail_in_2;    // if there is a line partially-consumed (0 if not)
+  LocalGetLineCB *callback;
 };
 
 #define ISeqInStream_Read(p, buf, size) (p)->Read(p, buf, size)
@@ -611,8 +612,6 @@ typedef struct VBlock *ISzAllocPtr; // the only thing we send to the alloc/free 
 EXTERN_C_END
 
 #endif
-
-#define Z7_ST // divon
 
 /*
 #ifndef Z7_ST

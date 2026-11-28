@@ -38,10 +38,10 @@ uint32_t fastq_get_num_deeped (VBlockP vb)
 void fastq_deep_zip_initialize (void)
 {
     DO_ONCE {
-        static const Container_2 con1 = { .repeats = 1, .nitems_lo = 2, .items = { { .dict_id.num = _FASTQ_Q0NAME  }, { .dict_id.num = _FASTQ_QmNAME  } }};
+        static const Container_2 con1 = { .repeats = 1, .n_items = 2, .items = { { .dict_id.num = _FASTQ_Q0NAME  }, { .dict_id.num = _FASTQ_QmNAME  } }};
         container_prepare_snip (&con1, NULL, 0, qSTRa(con_decanonize1_snip));
 
-        static const Container_2 con2 = { .repeats = 1, .nitems_lo = 2, .items = { { .dict_id.num = _FASTQ_Q0NAME2 }, { .dict_id.num = _FASTQ_QmNAME2 } }};
+        static const Container_2 con2 = { .repeats = 1, .n_items = 2, .items = { { .dict_id.num = _FASTQ_Q0NAME2 }, { .dict_id.num = _FASTQ_QmNAME2 } }};
         container_prepare_snip (&con2, NULL, 0, qSTRa(con_decanonize2_snip));
     }
 }

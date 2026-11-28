@@ -37,9 +37,7 @@
 
 // flags - factory default values (all others are 0)
 alignas(64) Flags flag = { 
-#ifdef DEBUG
-    .debug        = true,
-#endif
+    .debug    = 𝒹ℯ𝒷𝓊ℊ (true) X𝒹ℯ𝒷𝓊ℊ(false),
 
     𝓌𝒾𝓃 (.is_windows = true)
     𝓂𝒶𝒸 (.is_mac     = true)
@@ -93,7 +91,7 @@ static void flags_set_optimize (rom optarg)
 
     ASSINP0 (!flag.optimize_dict_ids, "--optimize specified more than once");
 
-    ASSINP (n_dicts <= MAX_DICTS, "--optimize specified %u fields, beyond the maximum of %u", n_dicts, MAX_FIELDS);
+    ASSINP (n_dicts <= NUM_DICTS, "--optimize specified %u fields, beyond the maximum of %u", n_dicts, NUM_DICTS);
 
     flag.optimize_dict_ids = MALLOC (sizeof (DictId) * n_dicts);
     flag.optimize_dict_ids_len = n_dicts;
@@ -659,7 +657,6 @@ void flags_init_from_command_line (int argc, char **argv)
         #define _sB {"show-sag",         optional_argument, 0, 136                    }  
         #define _sP {"show-depn",        no_argument,       &fint.show_depn,        1 }  
         #define _sc {"show-codec",       optional_argument, 0, 159                    }  
-        #define _Dc {"debug-codec",      no_argument,       &fint.debug_codec,      1 }  
         #define _Sc {"show-cache",       no_argument,       &fint.show_cache,       1 }  
         #define _AL {"show-aligner",     no_argument,       &fint.show_aligner,     1 }  
         #define _Ad {"debug-aligner",    no_argument,       &fint.debug_aligner,    1 }  
@@ -762,10 +759,10 @@ void flags_init_from_command_line (int argc, char **argv)
         
         typedef struct option Option;
         const Option *long_options = 
-            is_genozip   ? (Option[]){ _lg, _i, _I, _d, _f, _h, _x, _D,    _L1, _L2, _q, _Q, _qq, _t, _Nt, _DL, _nb, _nc,_nu,  _V, _z,                                                                                 _m, _th,     _o, _p, _e, _E,                                                                       _H1,                                         _sL, _ss, _SS,           _sd, _sT,      _sN, _sb, _IS, _Sb, _Dz, _Ie, _lc, _lh, _lH,      _s7, _S7, _S0, _S8, _S9, _sa, _st, _sm, _sh, _si, _Si, _Sh, _sr,      _UM, _su,      _so, _gz, _sv, _sn, _pn, _ai,                    _B, _xt, _dm, _dp, _dL, _dD, _dq, _dB, _dt, _dw, _dM, _gn, _dr, _dR, _dP, _dG, _dN, _dF, _RR, _DF, _dQ, _fl, _dH, _Hh, _dC, _fQ, _fC, _fS, _fH, _fN, _dU, _dE, _do, _dz, _dl, _dc, _dg,      _dh,_dS, _dI, _dT, _ND, _SI, _bS, _iS, _tS, _9, _88, _98, _pe, _Np, _fa, _bs, _lm,                        _nh, _rg, _rG,                          _hC, _rA,           _rS, _me, _s5, _S5, _sM, _sA, _sB, _sP, _sc, _Dc, _Sc, _AL, _Ad, _sI, _cn,                          _s6,          _oe, _al, _as, _Lf, _dd, _T, _TT, _TL,      _wM, _wm, _WM, _WB, _WT, _bi, _bB, _bl, _sk, _VV, _DV,      _Dh, _Ds, _sp, _Du, _De, _DD, _DP, _BA, _SH, _Dd, _ba,      _to, _ts, _hc, _dv, _dA, _TR, _NE, _Sd, _St, _um,      _fP, _nF, _nS, _nI, _gg, _rs, _Xz, _Xb, _Xx, _eA, _fc, _md, _ps, _00 } 
-          : is_genounzip ? (Option[]){ _lg,         _d, _f, _h, _x, _D,    _L1, _L2, _q, _Q, _qq, _t,      _DL,      _nc,      _V, _z,                                                                                 _m, _th, _u, _o, _p, _e,                                                                                                                        _sL, _ss, _SS,      _sG, _sd, _sT, _sS,      _sb, _IS,                _lc, _lh, _lH,      _s7, _S7, _S0, _S8, _S9, _sa, _st, _sm, _sh, _si, _Si, _Sh, _sr, _SR,      _su,                _sv, _sn, _pn,      _ov,                   _xt, _dm, _dp,      _dD,      _dB, _dt,      _dM,           _dR,                                              _Hh,                               _dU,                _dl, _dc,                    _dI, _dT,                _iS, _tS,                              _bs, _lm,                                       _sR, _pR,                _hC, _rA,           _rS, _me, _s5, _S5, _sM, _sA, _sB,                _Sc, _AL, _Ad, _sI, _cn, _cN,                     _s6,          _oe,           _Lf, _dd, _T, _TT,                                                        _VV, _DV, _Dp,           _sp,           _DD,                _Dd, _ba,      _to, _ts,      _dv, _dA, _TR, _NE,      _St,      _np,                          _rs,                     _fc,      _ps, _00 }
-          : is_genocat   ? (Option[]){ _lg,         _d, _f, _h, _x, _D,    _L1, _L2, _q, _Q,                         _nc,      _V, _z, _zr, _zR, _zb, _zB, _zs, _zS, _za, _zA, _zq, _zQ, _zf, _zF, _zc, _zC, _zv, _zV, _m, _th,     _o, _p, _e,     _il, _r, _R, _Rg, _qf, _qF, _Qf, _QF, _SF, _s, _sf, _sq, _G, _1, _H0, _H1, _H2, _H3, _H4, _Gt, _So, _Io, _iu, _GT, _sL, _ss, _SS, _se, _sG, _sd, _sT, _sS,      _sb, _IS,                _lc, _lh, _lH, _s2, _s7, _S7, _S0, _S8, _S9, _sa, _st, _sm, _sh, _si, _Si, _Sh, _sr, _SR,      _su, _sO,           _sv, _sn, _pn,      _ov, _R1, _R2, _RX,    _xt, _dm, _dp,      _dD,      _dB, _dt,      _dM,           _dR,                                              _Hh,                                                        _dc,      _ds,                                                                               _lm, _fs, _g, _gw, _n, _nt, _nH,           _sR, _pR,      _sC, _pC, _hC, _rA, _rI, _pI, _rS, _me, _s5, _S5, _sM, _sA, _sB,                _Sc, _AL, _Ad, _sI, _cn, _cN, _pg, _PG, _ct, _vl, _s6,          _oe, _al,           _dd, _T,           _UL,                                                        _Dp,           _sp,           _DD,                _Dd, _ba, _DT,                _dv,      _TR, _NE,                _np,                          _rs,                     _fc,      _ps, _00 }
-          : is_genols    ? (Option[]){ _lg,             _f, _h,        _l, _L1, _L2, _q,                                       _V,                                                                                                      _p,                                                                                                                                                                                                                                                    _st, _sm,                                                                                                        _dm,                          _dt,                                                                                                                                                                                                                                                                                                                                            _sM,                                                                                 _b, _LC, _oe,                _dd, _T,                                                                                      _sp,           _DD,                                              _dv,           _NE,                                              _rs,                     _fc,      _ps, _00 }
+            is_genozip   ? (Option[]){ _lg, _i, _I, _d, _f, _h, _x, _D,    _L1, _L2, _q, _Q, _qq, _t, _Nt, _DL, _nb, _nc,_nu,  _V, _z,                                                                                 _m, _th,     _o, _p, _e, _E,                                                                       _H1,                                         _sL, _ss, _SS,           _sd, _sT,      _sN, _sb, _IS, _Sb, _Dz, _Ie, _lc, _lh, _lH,      _s7, _S7, _S0, _S8, _S9, _sa, _st, _sm, _sh, _si, _Si, _Sh, _sr,      _UM, _su,      _so, _gz, _sv, _sn, _pn, _ai,                    _B, _xt, _dm, _dp, _dL, _dD, _dq, _dB, _dt, _dw, _dM, _gn, _dr, _dR, _dP, _dG, _dN, _dF, _RR, _DF, _dQ, _fl, _dH, _Hh, _dC, _fQ, _fC, _fS, _fH, _fN, _dU, _dE, _do, _dz, _dl, _dc, _dg,      _dh,_dS, _dI, _dT, _ND, _SI, _bS, _iS, _tS, _9, _88, _98, _pe, _Np, _fa, _bs, _lm,                        _nh, _rg, _rG,                          _hC, _rA,           _rS, _me, _s5, _S5, _sM, _sA, _sB, _sP, _sc, _Sc, _AL, _Ad, _sI, _cn,                          _s6,          _oe, _al, _as, _Lf, _dd, _T, _TT, _TL,      _wM, _wm, _WM, _WB, _WT, _bi, _bB, _bl, _sk, _VV, _DV,      _Dh, _Ds, _sp, _Du, _De, _DD, _DP, _BA, _SH, _Dd, _ba,      _to, _ts, _hc, _dv, _dA, _TR, _NE, _Sd, _St, _um,      _fP, _nF, _nS, _nI, _gg, _rs, _Xz, _Xb, _Xx, _eA, _fc, _md, _ps, _00 } 
+          : is_genounzip ? (Option[]){ _lg,         _d, _f, _h, _x, _D,    _L1, _L2, _q, _Q, _qq, _t,      _DL,      _nc,      _V, _z,                                                                                 _m, _th, _u, _o, _p, _e,                                                                                                                        _sL, _ss, _SS,      _sG, _sd, _sT, _sS,      _sb, _IS,                _lc, _lh, _lH,      _s7, _S7, _S0, _S8, _S9, _sa, _st, _sm, _sh, _si, _Si, _Sh, _sr, _SR,      _su,                _sv, _sn, _pn,      _ov,                   _xt, _dm, _dp,      _dD,      _dB, _dt,      _dM,           _dR,                                              _Hh,                               _dU,                _dl, _dc,                    _dI, _dT,                _iS, _tS,                              _bs, _lm,                                       _sR, _pR,                _hC, _rA,           _rS, _me, _s5, _S5, _sM, _sA, _sB,           _Sc, _AL, _Ad, _sI, _cn, _cN,                     _s6,          _oe,           _Lf, _dd, _T, _TT,                                                        _VV, _DV, _Dp,           _sp,           _DD,                _Dd, _ba,      _to, _ts,      _dv, _dA, _TR, _NE,      _St,      _np,                          _rs,                     _fc,      _ps, _00 }
+          : is_genocat   ? (Option[]){ _lg,         _d, _f, _h, _x, _D,    _L1, _L2, _q, _Q,                         _nc,      _V, _z, _zr, _zR, _zb, _zB, _zs, _zS, _za, _zA, _zq, _zQ, _zf, _zF, _zc, _zC, _zv, _zV, _m, _th,     _o, _p, _e,     _il, _r, _R, _Rg, _qf, _qF, _Qf, _QF, _SF, _s, _sf, _sq, _G, _1, _H0, _H1, _H2, _H3, _H4, _Gt, _So, _Io, _iu, _GT, _sL, _ss, _SS, _se, _sG, _sd, _sT, _sS,      _sb, _IS,                _lc, _lh, _lH, _s2, _s7, _S7, _S0, _S8, _S9, _sa, _st, _sm, _sh, _si, _Si, _Sh, _sr, _SR,      _su, _sO,           _sv, _sn, _pn,      _ov, _R1, _R2, _RX,    _xt, _dm, _dp,      _dD,      _dB, _dt,      _dM,           _dR,                                              _Hh,                                                        _dc,      _ds,                                                                               _lm, _fs, _g, _gw, _n, _nt, _nH,           _sR, _pR,      _sC, _pC, _hC, _rA, _rI, _pI, _rS, _me, _s5, _S5, _sM, _sA, _sB,           _Sc, _AL, _Ad, _sI, _cn, _cN, _pg, _PG, _ct, _vl, _s6,          _oe, _al,           _dd, _T,           _UL,                                                        _Dp,           _sp,           _DD,                _Dd, _ba, _DT,                _dv,      _TR, _NE,                _np,                          _rs,                     _fc,      _ps, _00 }
+          : is_genols    ? (Option[]){ _lg,             _f, _h,        _l, _L1, _L2, _q,                                       _V,                                                                                                      _p,                                                                                                                                                                                                                                                    _st, _sm,                                                                                                        _dm,                          _dt,                                                                                                                                                                                                                                                                                                                                            _sM,                                                                            _b, _LC, _oe,                _dd, _T,                                                                                      _sp,           _DD,                                              _dv,           _NE,                                              _rs,                     _fc,      _ps, _00 }
           :                NULL;
 
         // include the option letter here for the short version (eg "-t") to work. ':' indicates an argument.
@@ -814,7 +811,7 @@ verify_command:
             case 'E' : ref_set_reference (optarg, REF_EXT_STORE, true); break;
             case 'f' : flag.force         = 1       ; break;
             case 'F' : flag.fast          = 1       ; break;
-            case 'g' : flag.grepw = true; // fall-through
+            case 'g' : flag.grepw = true;           [[fallthrough]];
             case 25  : flags_set_grep (optarg)      ; break;
             case 'G' : flag.drop_genotypes= 1       ; break;
             case 'H' : flag.no_header     = 1       ; break;
@@ -859,7 +856,7 @@ verify_command:
             case 13  : /* currently unused - previously show_coverage */ break;
             case 15  : flag.log_filename  = optarg;   break;
             case 16  : flags_set_dict (optarg, &flag.show_counts_δ); break;
-            case 155 : flags_set_dict (optarg, &flag.debug_huffman_δ); // fallthrough: debug_huffman implies show_huffman
+            case 155 : flags_set_dict (optarg, &flag.debug_huffman_δ); [[fallthrough]]; // debug_huffman implies show_huffman
             case 131 : flags_set_dict (optarg, &flag.show_huffman_δ); break;
             case 17  : sam_set_FLAG_filter (optarg) ; break; // filter by SAM FLAG
             case 18  : sam_set_MAPQ_filter (optarg) ; break; // filter by SAM MAPQ
@@ -1363,8 +1360,6 @@ void flags_update (unsigned num_files, rom *filenames)
     flag.no_lzma |= flag.fast; // --fast implies --no-lzma
     
     flag.no_upgrade |= (getenv (GENOZIP_NO_UPGRADE) != NULL);
-
-    flag.show_codec |= flag.debug_codec; // --debug-codec implies --show-codec
 
     // where progress, metadata etc messages should go. data always goes to stdout and errors/warning always go to stderr.
     if (flag.log_filename) {
@@ -1908,6 +1903,9 @@ void flags_store_command_line (int argc, char **argv)
 {
     STR0(pw);
     if ((pw = crypt_get_password())) pw_len = strlen (pw);
+
+    buf_alloc (evb, &command_line,    0, 256, char, 0, "command_line"); // add to evb buffer_list
+    buf_alloc (evb, &debugger_params, 0, 256, char, 0, "debugger_params"); 
 
     rom slash;
     for (int i=0; i < argc; i++) {

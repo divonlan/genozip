@@ -31,8 +31,6 @@ alignas(64) const bool is_fastq_seq[256] = {
     ['R']=true, ['S']=true, ['T']=true, ['V']=true, ['W']=true, ['Y']=true, ['U']=true, ['B']=true 
 };
 
-rom string_anchor = "(null_anchor)"; // corresponding to relative string value of 0
-
 char *str_tolower (rom in, char *out /* out allocated by caller - can be the same as in */)
 {
     char *startout = out;
@@ -101,7 +99,7 @@ StrText char_to_printable_json (char c)
 }
 
 // returns length (excluding \0). out should be allocated by caller to (in_len*4 + 1), out is null-terminated
-uint32_t str_to_printable (STR𐤐(in), char *restrict s, int s_len)
+uint32_t str_to_printable (STR𐤐(in), char *RESTRICT s, int s_len)
 {
     char *start = s;
 
@@ -125,7 +123,7 @@ uint32_t str_to_printable (STR𐤐(in), char *restrict s, int s_len)
     return s - start;
 }
 
-uint32_t str_to_telemetry_json_(STR𐤐(in), char *restrict s, int s_len)
+uint32_t str_to_telemetry_json_(STR𐤐(in), char *RESTRICT s, int s_len)
 {
     char *start = s;
 
@@ -134,14 +132,14 @@ uint32_t str_to_telemetry_json_(STR𐤐(in), char *restrict s, int s_len)
             case ' '   ... '"'-1 : 
             case '"'+1 ... ','-1 : 
             case ','+1 ... '\\'-1: 
-            case '\\'+1 ... 126  : *s++ = in[i];   ; s_len -= 1; break;
-            case '\t'    : memcpy (s, "\\\\t", 3)  ; s_len -= 3; break;
-            case '\n'    : memcpy (s, "\\\\n", 3)  ; s_len -= 3; break;
-            case '\r'    : memcpy (s, "\\\\r", 3)  ; s_len -= 3; break;
-            case '\b'    : memcpy (s, "\\\\b", 3)  ; s_len -= 3; break;
-            case '\\'    : *s++ = '\\'; *s++ = '\\'; s_len -= 2; break;
-            case '"'     : *s++ = '\\'; *s++ = '"' ; s_len -= 2; break;
-            case ','     : memcpy (s, "，", 3)     ; s_len -= 3; break; // full-width comman (U+FF0C = UTF8 0xEFBC8C) because spreadsheet interprets comma as "move down one cell"
+            case '\\'+1 ... 126  : *s = in[i];     ; STRinc(s,1); break;
+            case '\t'    : memcpy (s, "\\\\t", 3)  ; STRinc(s,3); break;
+            case '\n'    : memcpy (s, "\\\\n", 3)  ; STRinc(s,3); break;
+            case '\r'    : memcpy (s, "\\\\r", 3)  ; STRinc(s,3); break;
+            case '\b'    : memcpy (s, "\\\\b", 3)  ; STRinc(s,3); break;
+            case '\\'    : memcpy (s, "\\\\",  2)  ; STRinc(s,2); break;
+            case '"'     : memcpy (s, "\\\"",  2)  ; STRinc(s,2); break;
+            case ','     : memcpy (s, "，",    3)  ; STRinc(s,3); break; // full-width comman (U+FF0C = UTF8 0xEFBC8C) because spreadsheet interprets comma as "move down one cell"
             case 0 ... 7 : *s++ = '\\'; *s++ = '\\'; *s++ = '0' + in[i] ; s_len -= 3; break;
             default      : *s++ = '\\'; *s++ = '\\'; *s++ = 'x' ; 
                            *s++ = NUM2HEXDIGIT((uint8_t)in[i] >> 4); 
@@ -162,8 +160,8 @@ StrText str_size (uint64_t size)
     else if (size >= 1 GB) snprintf (s.s, sizeof (s.s), "%3.1lf GB", ((double)size) / (double)(1 GB));
     else if (size >= 1 MB) snprintf (s.s, sizeof (s.s), "%3.1lf MB", ((double)size) / (double)(1 MB));
     else if (size >= 1 KB) snprintf (s.s, sizeof (s.s), "%3.1lf KB", ((double)size) / (double)(1 KB));
-    else if (size >  0          ) snprintf (s.s, sizeof (s.s), "%3d B"    ,     (int)size)                       ;
-    else                          snprintf (s.s, sizeof (s.s), "-"                       )                       ;
+    else if (size >  0   ) snprintf (s.s, sizeof (s.s), "%3d B"    ,     (int)size)                  ;
+    else                   snprintf (s.s, sizeof (s.s), "-"                       )                  ;
 
     return s;
 }
@@ -184,7 +182,7 @@ StrText str_bases (uint64_t num_bases)
 }
 
 // returns length (excluding optional NUL)
-uint32_t str_hex_ex (int64_t n, char *restrict str, bool uppercase, bool add_nul_terminator)
+uint32_t str_hex_ex (int64_t n, char *RESTRICT str, bool uppercase, bool add_nul_terminator)
 {
     // 256-entry lookup tables for 2-hex-digit pairs ("00", "01", ..., "FF")
     static alignas(64) const char hex_lower[512] = 
@@ -248,7 +246,7 @@ uint32_t str_hex_ex (int64_t n, char *restrict str, bool uppercase, bool add_nul
 }
 
 // returns length, excluding optional NUL
-uint32_t str_int_ex (int64_t n, char *restrict str, bool add_nul_terminator)
+uint32_t str_int_ex (int64_t n, char *RESTRICT str, bool add_nul_terminator)
 {
     static alignas(64) const char digit_pairs[200] = 
         "00010203040506070809" "10111213141516171819"
@@ -394,7 +392,7 @@ bool str_get_int (STRp(str),
 }
 
 #define str_get_int_range_type(func_num,type) \
-bool str_get_int_range##func_num (rom𐤐 str, uint32_t str_len, int64_t min_val, int64_t max_val, type *restrict value /* optional */) \
+bool str_get_int_range##func_num (rom𐤐 str, uint32_t str_len, int64_t min_val, int64_t max_val, type *RESTRICT value /* optional */) \
 {                                                                                     \
     if (!str) return false;                                                           \
                                                                                       \
@@ -409,7 +407,7 @@ str_get_int_range_type(16,uint16_t) // unsigned
 str_get_int_range_type(32,int32_t)  // signed
 str_get_int_range_type(64,int64_t)  // signed
 
-bool str_get_uint16 (STRp(str), uint16_t *restrict value)
+bool str_get_uint16 (STRp(str), uint16_t *RESTRICT value)
 {
     int64_t v64;
     if (!str_get_int_range64 (STRa(str), 0, 0xffffffff, &v64)) return false;
@@ -418,7 +416,7 @@ bool str_get_uint16 (STRp(str), uint16_t *restrict value)
     return true;
 }
 
-bool str_get_uint32 (STRp(str), uint32_t *restrict value)
+bool str_get_uint32 (STRp(str), uint32_t *RESTRICT value)
 {
     int64_t v64;
     if (!str_get_int_range64 (STRa(str), 0, 0xffffffff, &v64)) return false;
@@ -429,7 +427,7 @@ bool str_get_uint32 (STRp(str), uint32_t *restrict value)
 
 // get a positive decimal integer, may have leading zeros eg 005
 bool str_get_int_dec (STR𐤐(str), 
-                      uint64_t *restrict value) // out - modified only if str is an integer
+                      uint64_t *RESTRICT value) // out - modified only if str is an integer
 {
     int64_t out = 0;
 
@@ -448,7 +446,7 @@ bool str_get_int_dec (STR𐤐(str),
 
 // get a positive hexadecimal integer, may have leading zeros eg 00FFF
 bool str_get_int_hex (STR𐤐(str), bool allow_hex, bool allow_HEX,
-                      uint64_t *restrict value) // out - modified only if str is an integer
+                      uint64_t *RESTRICT value) // out - modified only if str is an integer
 {
     uint64_t out = 0;
 
@@ -472,7 +470,7 @@ bool str_get_int_hex (STR𐤐(str), bool allow_hex, bool allow_HEX,
 
 // positive integer, may be hex prefixed with 0x
 #define str_get_int_range_allow_hex_bits(bits) \
-bool str_get_int_range_allow_hex##bits (rom𐤐 str, uint32_t str_len, uint##bits##_t min_val, uint##bits##_t max_val, uint##bits##_t *restrict value) \
+bool str_get_int_range_allow_hex##bits (rom𐤐 str, uint32_t str_len, uint##bits##_t min_val, uint##bits##_t max_val, uint##bits##_t *RESTRICT value) \
 {                                                                                             \
     if (!str) return false;                                                                   \
                                                                                               \
@@ -495,7 +493,7 @@ str_get_int_range_allow_hex_bits(32) // unsigned
 str_get_int_range_allow_hex_bits(64) // unsigned
 
 // caller should allocate hex_str[data_len*2+1] (or *3 if with_dot). returns nul-terminated string.
-rom str_to_hex_(bytes𐤐 data, uint32_t data_len, char *restrict hex_str, bool with_dot)
+rom str_to_hex_(bytes𐤐 data, uint32_t data_len, char *RESTRICT hex_str, bool with_dot)
 {
     char *s = hex_str;
 
@@ -563,7 +561,7 @@ StrText str_uint_commas_limit (uint64_t n, uint64_t limit)
 
 // returns double value and/or format: "3.123" -> "%5.3f" 
 bool str_get_float (STR𐤐(float_str), 
-                    double *restrict value, char format[FLOAT_FORMAT_LEN], uint32_t *restrict format_len) // optional outs (format allocated by caller)
+                    double *RESTRICT value, char format[FLOAT_FORMAT_LEN], uint32_t *RESTRICT format_len) // optional outs (format allocated by caller)
 {
     bool in_decimals=false;
     bool is_negative = (float_str[0] == '-');
@@ -715,8 +713,8 @@ differ:
 uint32_t str_split_do (STR𐤐(str), 
                        uint32_t max_items,    // optional - if not given, a count of sep is done first
                        char sep,              // separator
-                       rom𐤐 *restrict items,  // out - array of char* of length max_items - one more than the number of separators
-                       uint32_t *restrict item_lens, // optional out - corresponding lengths
+                       rom𐤐 *RESTRICT items,  // out - array of char* of length max_items - one more than the number of separators
+                       uint32_t *RESTRICT item_lens, // optional out - corresponding lengths
                        bool exactly,
                        rom𐤐 enforce_msg)      // non-NULL if enforcement of length is requested
 {
@@ -779,7 +777,7 @@ bool str_item_i (STR𐤐(str), char sep, uint32_t requested_item_i, 𐤐STR𐤐(
 }
 
 // get item i from an array - expected to be a float. returns false if array is too short, or item is not a float
-bool str_item_i_int (STRp(str), char sep, uint32_t requested_item_i, int64_t *restrict item)
+bool str_item_i_int (STRp(str), char sep, uint32_t requested_item_i, int64_t *RESTRICT item)
 {
     STR(item_str); // note: aliases str
 
@@ -790,7 +788,7 @@ bool str_item_i_int (STRp(str), char sep, uint32_t requested_item_i, int64_t *re
 }
 
 // get item i from an array - expected to be a float. returns false if array is too short, or item is not a float
-bool str_item_i_float (STRp(str), char sep, uint32_t requested_item_i, double *restrict item)
+bool str_item_i_float (STRp(str), char sep, uint32_t requested_item_i, double *RESTRICT item)
 {
     STR(item_str); // note: aliases str
 
@@ -803,9 +801,9 @@ bool str_item_i_float (STRp(str), char sep, uint32_t requested_item_i, double *r
 // splits a string by tab, ending with the first \n or \r\n. 
 // Returns the address of the byte after the \n if successful, or NULL if not.
 rom str_split_by_tab_do (STR𐤐(str), 
-                         uint32_t *restrict n_flds,  // in / out
-                         rom𐤐 *restrict flds, uint32_t *restrict fld_lens, // out - array of char* of length max_flds - one more than the number of separators
-                         bool *restrict has_13,      // optional out - true if line is terminated by \r\n instead of \n
+                         uint32_t *RESTRICT n_flds,  // in / out
+                         rom𐤐 *RESTRICT flds, uint32_t *RESTRICT fld_lens, // out - array of char* of length max_flds - one more than the number of separators
+                         bool *RESTRICT has_13,      // optional out - true if line is terminated by \r\n instead of \n
                          bool exactly,      // line should have at_least this number of flds (or exactly if allow_more=false)
                          bool ignore_excess,// if true, ignore fields beyond n_flds. if false, its an error if there are more the n_flds
                          bool enforce_msg)
@@ -872,7 +870,7 @@ rom str_split_by_tab_do (STR𐤐(str),
 // get up to n_lines from str. ignores subsequent lines.
 // returns lines, with their lengths excluding \n and \r
 // final line may or may not end with a \n
-uint32_t str_split_by_lines_do (STR𐤐(str), uint32_t max_lines, rom𐤐 *restrict lines, uint32_t *restrict line_lens, bool skip_final_line_if_no_newline)
+uint32_t str_split_by_lines_do (STR𐤐(str), uint32_t max_lines, rom𐤐 *RESTRICT lines, uint32_t *RESTRICT line_lens, bool skip_final_line_if_no_newline)
 {
     // IMPORTANT: restrict: since lines[] elements do actually alias str, they should never be dereferenced!
 
@@ -899,18 +897,17 @@ uint32_t str_split_by_lines_do (STR𐤐(str), uint32_t max_lines, rom𐤐 *restr
 // splits a string based on container items (doesn't need to be nul-terminated). 
 // returns the number on unskipped items if successful
 uint32_t str_split_by_container_do (STR𐤐(str), ContainerP con, STR𐤐(con_prefixes),
-                                    rom𐤐 *restrict items, // out - array of char* of length max_items - one more than the number of separators
-                                    uint32_t *restrict item_lens, // optional out - corresponding lengths
+                                    rom𐤐 *RESTRICT items, // out - array of char* of length max_items - one more than the number of separators
+                                    uint32_t *RESTRICT item_lens, // optional out - corresponding lengths
                                     rom𐤐 enforce_msg)     // non-NULL if enforcement of length is requested
 {
     // IMPORTANT: restrict: since items[] elements do actually alias str, they should never be dereferenced!
 
     if (!str) return 0; // note: str!=NULL + str_len==0 results in n_items=1 - one empty item
 
-    uint32_t num_items = con_nitems (con);
-    ASSERT0 (num_items, "Container has no items");
+    ASSERT0 (con.h->n_items, "Container has no items");
 
-    const rom𐤐 *restrict save_items = items;
+    const rom𐤐 *RESTRICT save_items = items;
     rom after_str = &str[str_len], save_str = str;
     rom px = 0, after_px=0;
 
@@ -922,7 +919,7 @@ uint32_t str_split_by_container_do (STR𐤐(str), ContainerP con, STR𐤐(con_pr
         px++; // skip CON_PX_SEP to first item prefix
     }
 
-    for (uint32_t item_i=0; item_i < num_items; item_i++) { 
+    for (uint32_t item_i=0; item_i < con.h->n_items; item_i++) { 
 
         char sep = con.h->items[item_i].separator[0];
                 
@@ -1003,7 +1000,7 @@ uint32_t str_split_by_container_do (STR𐤐(str), ContainerP con, STR𐤐(con_pr
             case CI0_VAR_0_PAD:
                 // case: e.g. 4-pad but item is 10342 (5 digits)
                 if (after_str - str > con.h->items[item_i].separator[1]) goto long_var_0_pad;
-                // fallthrough
+                [[fallthrough]];
 
             case CI0_FIXED_0_PAD: 
                 *item_lens = con.h->items[item_i].separator[1];
@@ -1128,7 +1125,7 @@ void str_trim (qSTR𐤐(str))
 // returns the actual number of items, or 0 is unsuccessful
 uint32_t str_split_ints_do (STR𐤐(str), uint32_t max_items, char sep, bool exactly, 
                             int base, // 0 means based 10 non-negative
-                            int64_t *restrict items)  // out - array of integers
+                            int64_t *RESTRICT items)  // out - array of integers
                        
 {
     rom after = &str[str_len];
@@ -1157,10 +1154,9 @@ uint32_t str_split_ints_do (STR𐤐(str), uint32_t max_items, char sep, bool exa
 
 // splits a string with up to (max_items-1) separators (doesn't need to be nul-terminated) to up to or exactly max_items floats
 // returns the actual number of items, or 0 is unsuccessful
-// WARNING: this function is slow! because strtod is very slow (atof is just as slow).
 uint32_t str_split_floats_do (STR𐤐(str), uint32_t max_items, char sep, bool exactly, 
                               char this_char_is_NAN,   // optional (if not 0): if this character is encountered, then the floating point value is NAN
-                              double *restrict items)  // out - array of floats                 
+                              double *RESTRICT items)  // out - array of floats                 
 {
     rom after = &str[str_len];
     SAFE_NUL (after); // this doesn't work on string literals
@@ -1217,7 +1213,7 @@ int str_print_text (rom *text, uint32_t num_lines,
 #else
         // in Linux and Mac, we can get the actual terminal width
         struct winsize w;
-        ioctl(0, TIOCGWINSZ, &w);
+        ioctl (0, TIOCGWINSZ, &w);
         line_width = MAX_(40, w.ws_col); // our wrapper cannot work with to small line widths 
 #endif
     }
@@ -1482,7 +1478,7 @@ void *memmem (const void *haystack, size_t haystack_len, // same as in gcc
 
 // add packed A,C,G,T data to a byte array. 
 // NOTE: bases should have accessible memory for reading 3 bytes before and 3 bytes after (i.e. always ok if bases on in a Buffer)
-uint32_t str_pack_bases (uint8_t *restrict packed, STR𐤐(bases), bool revcomp) // no aliasing!
+uint32_t str_pack_bases (uint8_t *RESTRICT packed, STR𐤐(bases), bool revcomp) // no aliasing!
 {
     uint32_t num_bytes = roundup_bits2bytes (bases_len * 2);
     uint32_t bases_in_partial_final_byte = bases_len % 4; // 0 if final byte is not partial
@@ -1523,7 +1519,7 @@ uint32_t str_pack_bases (uint8_t *restrict packed, STR𐤐(bases), bool revcomp)
 }
 
 // convert a bytes containing a series of 2-bits, a string of A,C,G,T
-uint32_t str_unpack_bases (char *restrict dst, bytes𐤐 packed, uint32_t num_bases)
+uint32_t str_unpack_bases (char *RESTRICT dst, bytes𐤐 packed, uint32_t num_bases)
 {
     char actg[4] = "ACTG"; // not ACGT!
 
@@ -1549,9 +1545,9 @@ uint32_t str_unpack_bases (char *restrict dst, bytes𐤐 packed, uint32_t num_ba
     uint8_t b = packed[bytes_consumed-1]; // this way, so read the last bytes again if no remainder, instead of the next byte which might be beyond the end of the array
     
     switch (num_bases % 4) {
-        case 3: dst[2] = actg[(b >> 4) & 3]; // fall through
-        case 2: dst[1] = actg[(b >> 2) & 3]; // fall through
-        case 1: dst[0] = actg[(b >> 0) & 3];        
+        case 3: dst[2] = actg[(b >> 4) & 3]; [[fallthrough]];
+        case 2: dst[1] = actg[(b >> 2) & 3]; [[fallthrough]];
+        case 1: dst[0] = actg[(b >> 0) & 3]; [[fallthrough]];
         default: break;
     }
 

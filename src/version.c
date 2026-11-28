@@ -27,9 +27,9 @@ static StreamP version_check_stream = NULL;
 // we are running in development - consider version to be next minor version
 bool version_is_devel (void)
 {
-    rom exe = arch_get_executable().s;
-    return (strstr (exe, "divon/genozip") || strstr (exe, "divon\\genozip")) && 
-            !strstr (exe, "releases") && !strstr (exe, "latest") && !strstr (exe, "windows");
+    StrText4K exe = arch_get_executable();
+    return (strstr (exe.s, "divon/genozip") || strstr (exe.s, "divon\\genozip")) && 
+            !strstr (exe.s, "releases") && !strstr (exe.s, "latest") && !strstr (exe.s, "windows");
 }
 
 Version code_version (void)

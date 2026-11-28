@@ -188,14 +188,14 @@ static bool vcf_seg_INFO_DP4_delta (VBlockP vb, ContextP ctx, STRp(value), uint3
 void vcf_seg_INFO_DP4 (VBlockVCFP vb, ContextP ctx, STRp(dp4))
 {
     static const Container_4 container_DP4 = {
-        .repeats      = 1, 
-        .nitems_lo    = 4, 
-        .items        = { { .dict_id.num = _INFO_DP4_RF, .separator = "," }, 
-                          { .dict_id.num = _INFO_DP4_RR, .separator = "," }, 
-                          { .dict_id.num = _INFO_DP4_AF, .separator = "," }, 
-                          { .dict_id.num = _INFO_DP4_AR                   } } };
+        .repeats = 1, 
+        .n_items = 4, 
+        .items   = { { .dict_id.num = _INFO_DP4_RF, .separator = "," }, 
+                     { .dict_id.num = _INFO_DP4_RR, .separator = "," }, 
+                     { .dict_id.num = _INFO_DP4_AF, .separator = "," }, 
+                     { .dict_id.num = _INFO_DP4_AR                   } } };
 
     static SegCallback callbacks[4] = { 0, vcf_seg_INFO_DP4_delta, 0, vcf_seg_INFO_DP4_delta }; 
 
-    seg_struct (VB, ctx, &container_DP4, STRa(dp4), callbacks, dp4_len, true);
+    seg_struct (VB, ctx, &container_DP4, STRa(dp4), callbacks, dp4_len, true, CALLBACKS_CAN_FAIL);
 }

@@ -24,7 +24,8 @@ StrText display_plan_item (ReconPlanItemP p)
 {
     StrText s;
     
-    rom comp = p->vb_i ? comp_name(sections_get_comp_of_vb(p->vb_i)) : NULL;
+    // note: comp and dropped_lines are macros, not variables, because temporary StrText object is destroyed at end of statement 
+    #define comp (p->vb_i ? comp_name(sections_get_comp_of_vb(p->vb_i)) : NULL)
     rom flav = recon_plan_flavors[p->flavor];
 
     rom no_recon = IS_ZIP                                                                         ? ""
@@ -39,7 +40,7 @@ StrText display_plan_item (ReconPlanItemP p)
 
     VbInfo *v = (IS_PIZ && p->vb_i) ? VBINFO(p->vb_i) : NULL;
     uint32_t num_dropped_lines = (v && v->is_dropped) ? bits_num_set_bits (v->is_dropped) : 0;
-    rom dropped_lines = cond_int (num_dropped_lines, " dropped_lines=", num_dropped_lines);
+    #define dropped_lines cond_int (num_dropped_lines, " dropped_lines=", num_dropped_lines)
 
     switch (p->flavor) {
         case PLAN_VB_PLAN    : snprintf (s.s, sizeof(s), "%-10s vb=%.12s/%u%.10s", flav, comp, p->vb_i, cond_int (IS_PIZ, "\tnum_lines=", p->num_lines)); break; // note: num_lines including integrated PRIM and DEPN lines
@@ -55,6 +56,8 @@ StrText display_plan_item (ReconPlanItemP p)
         default              : ABORT ("Unknown flavor %u", p->flavor);
     }  
 
+    #undef dropped_lines
+    #undef comp
     return s;
 }
 

@@ -16,11 +16,11 @@
 #define _RAW_DP2 DICT_ID_MAKE1_8("R2AW_DP2")  
 
 static const Container_3 RAW_MQandDP_con = {
-    .nitems_lo = 3, 
-    .repeats   = 1, 
-    .items     = { { .dict_id={ _RAW_DP }, .separator = { CI0_INVISIBLE } },
-                   { .dict_id={ _RAW_MQ }, .separator = {','            } },
-                   { .dict_id={ _RAW_DP2 }                                } }
+    .n_items = 3, 
+    .repeats = 1, 
+    .items   = { { .dict_id={ _RAW_DP }, .separator = { CI0_INVISIBLE } },
+                 { .dict_id={ _RAW_MQ }, .separator = {','            } },
+                 { .dict_id={ _RAW_DP2 }                                } }
 };
 
 sSTRl(RAW_MQandDP_snip, con_snip_sizeof(3));     
@@ -469,7 +469,8 @@ bool vcf_seg_INFO_SF_init (VBlockVCFP vb, ContextP ctx, STRp(sf))
 
         case unknown: 
             ctx->sf.SF_by_GT = yes; // first call to this function, after finding that we have an INFO/SF field - set and fall through
-
+            [[fallthrough]];
+            
         case yes: 
             seg_set_last_txt (VB, ctx, STRa(sf));
 
@@ -795,7 +796,7 @@ void vcf_piz_insert_INFO_QD (VBlockVCFP vb)
 
     int pred = 100.0 * qual_value / sum_dp + 0.5 + add; 
     qd_len = snprintf (qd, sizeof (qd), "%.2f", (double)pred / 100.0); // with trailing zeros if number is round
-
+ 
     // remove trailing zeros if we are obliged to
     if (qd[qd_len-1] == '0' && !ctx->flags.trailing_zero_ok)
         qd_len -= (qd[qd_len-2] != '0') ? 1 : 3; // if both are 0, remove decimal point too

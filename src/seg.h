@@ -26,7 +26,7 @@ extern rom seg_get_next_item (VBlockP vb, rom str, int *str_len, bool newline, b
                               rom item_name);
 extern rom seg_get_next_line (VBlockP vb, rom str, int *str_len, unsigned *len, bool must_have_newline, bool *has_13 /* out */, rom item_name);
 
-extern WordIndex seg_by_ctx_ex (VBlockP vb, STR𐤐(snip), ContextP ctx, uint32_t add_bytes, bool *restrict is_new);
+extern WordIndex seg_by_ctx_ex (VBlockP vb, STR𐤐(snip), ContextP ctx, uint32_t add_bytes, bool *RESTRICT is_new);
 static inline WordIndex seg_by_ctx (VBlockP vb, STR𐤐(snip), ContextP ctx, unsigned add_bytes)                 { return seg_by_ctx_ex (vb, STRa(snip), ctx, add_bytes, NULL); }
 static inline WordIndex seg_by_dict_id (VBlockP vb, STR𐤐(snip), DictId dict_id, unsigned add_bytes)           { return seg_by_ctx_ex (vb, STRa(snip), ctx_get_ctx (vb, dict_id), add_bytes, NULL); }
 static inline WordIndex seg_by_did_i_ex (VBlockP vb, STR𐤐(snip), Did did_i, unsigned add_bytes, bool *is_new) { return seg_by_ctx_ex (vb, STRa(snip), CTX(did_i), add_bytes, is_new); }
@@ -81,7 +81,7 @@ extern bool seg_add_to_local_string_cb (VBlockP vb, ContextP ctx, STRp(str), uin
 extern void seg_add_to_local_blob (VBlockP vb, ContextP ctx, const void *blob, uint32_t blob_len, Lookup with_lookup, unsigned add_bytes);
 extern bool seg_add_to_local_blob_cb (VBlockP vb, ContextP ctx, STRp(str), uint32_t repeat);
 
-extern void seg_integer_fixed (VBlockP vb, ContextP ctx, void *restrict number, Lookup with_lookup, unsigned add_bytes);
+extern void seg_integer_fixed (VBlockP vb, ContextP ctx, void *RESTRICT number, Lookup with_lookup, unsigned add_bytes);
 
 extern WordIndex seg_self_delta (VBlockP vb, ContextP ctx, int64_t value, char format, unsigned fixed_len, uint32_t add_bytes);
 
@@ -117,7 +117,9 @@ extern bool seg_do_nothing_cb (VBlockP vb, ContextP ctx, STRp(field), uint32_t r
 
 typedef void (*SplitCorrectionCallback) (uint32_t *n_repeats, rom *repeats, uint32_t *repeat_lens);
 
-extern bool seg_struct (VBlockP vb, ContextP ctx, ContainerP con, STR𐤐(snip), const SegCallback *restrict callbacks, unsigned add_bytes, bool account_in_subfields);
+typedef packed_enum { CALLBACKS_ALWAYS_SUCCEED, // rollback not activated
+                      CALLBACKS_CAN_FAIL } CallbacksType;
+extern bool seg_struct (VBlockP vb, ContextP ctx, ContainerP con, STR𐤐(snip), const SegCallback *RESTRICT callbacks, unsigned add_bytes, bool account_in_subfields, CallbacksType cb_type);
 
 extern int32_t seg_array_of_struct_ (VBlockP vb, ContextP ctx, ContainerP con, STRp(prefixes), STRp(snip), const SegCallback *callbacks, uint8_t con_rep_special, uint32_t expected_num_repeats, SplitCorrectionCallback split_correction_callback, unsigned add_bytes);
 
@@ -127,8 +129,6 @@ static inline int32_t seg_array_of_struct (VBlockP vb, ContextP ctx, ContainerP 
 }
 
 extern void seg_array_of_array_of_struct (VBlockP vb, ContextP ctx, char outer_sep, ContainerP inner_con, STRp(snip), const SegCallback *callbacks);
-
-extern bool seg_by_container (VBlockP vb, ContextP ctx, ContainerP con, STRp(value), STRp(container_snip), SegCallback item_seg, bool normal_seg_if_fail, unsigned add_bytes);
 
 // common SPECIAL methods
 extern void seg_LEN_OF (VBlockP vb, ContextP ctx, STRp(len_str), uint32_t other_str_len, STRp(special_snip));
@@ -269,8 +269,8 @@ extern ContextP seg_mux_get_channel_ctx (VBlockP vb, Did did_i, MultiplexerP mux
 // TAB separator between fields
 
 #define FIELD(f) \
-    rom f##_str UNUSED = field_start;  \
-    unsigned    f##_len UNUSED = field_len
+    rom f##_str 𝓊𝓃𝓊𝓈ℯ𝒹 = field_start;  \
+    unsigned    f##_len 𝓊𝓃𝓊𝓈ℯ𝒹 = field_len
 
 #define GET_NEXT_ITEM(f) \
     field_start = next_field; \

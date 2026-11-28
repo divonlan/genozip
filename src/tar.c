@@ -96,11 +96,11 @@ void tar_initialize (BufferP input_files_buf)
                 return; // name already exist - we can't add our directory
         }
 
-        rom exec = arch_get_executable().s;
-        tar_copy_file (exec, GENOZIP_TAR_DIR_NAME "/genozip");
-        tar_add_hard_link (exec, GENOZIP_TAR_DIR_NAME "/genozip", GENOZIP_TAR_DIR_NAME "/genocat");
-        tar_add_hard_link (exec, GENOZIP_TAR_DIR_NAME "/genozip", GENOZIP_TAR_DIR_NAME "/genounzip");
-        tar_add_hard_link (exec, GENOZIP_TAR_DIR_NAME "/genozip", GENOZIP_TAR_DIR_NAME "/genols");
+        StrText4K exec = arch_get_executable();
+        tar_copy_file (exec.s, GENOZIP_TAR_DIR_NAME "/genozip");
+        tar_add_hard_link (exec.s, GENOZIP_TAR_DIR_NAME "/genozip", GENOZIP_TAR_DIR_NAME "/genocat");
+        tar_add_hard_link (exec.s, GENOZIP_TAR_DIR_NAME "/genozip", GENOZIP_TAR_DIR_NAME "/genounzip");
+        tar_add_hard_link (exec.s, GENOZIP_TAR_DIR_NAME "/genozip", GENOZIP_TAR_DIR_NAME "/genols");
     }
 }
 
@@ -167,7 +167,7 @@ static void tar_fwrite (const void *data, uint32_t size, rom object)
     ASSERTNOTNULL (tar_file);
     ASSERTNOTNULL (data);
     
-    uint32_t bytes = fwrite (data, 1, size, tar_file); 
+    uint32_t bytes = file_fwrite (tar_file, data, size); 
 
     ASSERT (bytes == size, "Error writing %s to %s on filesystem=%s - requested %u bytes but wrote only %u: (%u)%s", 
             object, tar_name, arch_get_filesystem_type (txt_file).s, size, bytes, errno, arch_str_error());

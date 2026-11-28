@@ -29,11 +29,11 @@ void vcf_samples_zip_initialize_PS_PID (void)
             seg_prepare_snip_other_chari (SNIP_LOOKBACK, _VCF_LOOKBACK, 'T'+i, ps_lookback_snip, i);
 
         static const Container_3 con_PS_pos_ref_alt = {
-            .repeats   = 1,
-            .nitems_lo = 3,
-            .items     = { { .dict_id.num = _FORMAT_PSpos, .separator = "_"},
-                           { .dict_id.num = _FORMAT_PSref, .separator = "_"},
-                           { .dict_id.num = _FORMAT_PSalt                  } } };                       
+            .repeats = 1,
+            .n_items = 3,
+            .items   = { { .dict_id.num = _FORMAT_PSpos, .separator = "_"},
+                         { .dict_id.num = _FORMAT_PSref, .separator = "_"},
+                         { .dict_id.num = _FORMAT_PSalt                  } } };                       
 
         ps_pra_snip_len = sizeof (ps_pra_snip);
         container_prepare_snip (&con_PS_pos_ref_alt, 0, 0, ps_pra_snip, &ps_pra_snip_len); 

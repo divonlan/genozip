@@ -174,10 +174,10 @@ void seg_id_field (VBlockP vb, ContextP ctx, STRp(id),
             ContextP ctx_num2 = id_num2_ctx (vb, ctx);
             
             Container_2 con = {
-                .repeats   = 1,
-                .nitems_lo = 2,
-                .items = { { .dict_id = ctx_num1->dict_id, .separator[0] = '.' },  // alpha and num1
-                           { .dict_id = ctx_num2->dict_id                      } } // num2
+                .repeats = 1,
+                .n_items = 2,
+                .items   = { { .dict_id = ctx_num1->dict_id, .separator[0] = '.' },  // alpha and num1
+                             { .dict_id = ctx_num2->dict_id                      } } // num2
             };
 
             container_seg (vb, ctx, &con, 0, 0, 0);

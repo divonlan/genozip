@@ -24,40 +24,40 @@ void vcf_refalt_zip_initialize (void)
     DO_ONCE {
         static const Container_5 con_BND[4] = {
             [0] = { // REF=A ALT="AAACTCCT[hs37d5:33588521[" 
-                .repeats   = 1,
-                .nitems_lo = 5,
-                .items     = { { .dict_id.num = _ALT_BND_REF,    .separator[0] = '\t' },
-                               { .dict_id.num = _ALT_BND_REF2,                        },
-                               { .dict_id.num = _ALT_BND_INS,    .separator[0] = '['  },
-                               { .dict_id.num = _VCF_MATE_CHROM, .separator[0] = ':'  },
-                               { .dict_id.num = _VCF_MATE_POS,   .separator[0] = '['  } } 
+                .repeats = 1,
+                .n_items = 5,
+                .items   = { { .dict_id.num = _ALT_BND_REF,    .separator[0] = '\t' },
+                             { .dict_id.num = _ALT_BND_REF2,                        },
+                             { .dict_id.num = _ALT_BND_INS,    .separator[0] = '['  },
+                             { .dict_id.num = _VCF_MATE_CHROM, .separator[0] = ':'  },
+                             { .dict_id.num = _VCF_MATE_POS,   .separator[0] = '['  } } 
             },  
             [1] = { // REF=A ALT="AAACTCCT]hs37d5:33588521]"
-                .repeats   = 1,
-                .nitems_lo = 5,
-                .items     = { { .dict_id.num = _ALT_BND_REF,    .separator[0] = '\t' },
-                               { .dict_id.num = _ALT_BND_REF2,                        },
-                               { .dict_id.num = _ALT_BND_INS,    .separator[0] = ']'  },
-                               { .dict_id.num = _VCF_MATE_CHROM, .separator[0] = ':'  },
-                               { .dict_id.num = _VCF_MATE_POS,   .separator[0] = ']'  } } 
+                .repeats = 1,
+                .n_items = 5,
+                .items   = { { .dict_id.num = _ALT_BND_REF,    .separator[0] = '\t' },
+                             { .dict_id.num = _ALT_BND_REF2,                        },
+                             { .dict_id.num = _ALT_BND_INS,    .separator[0] = ']'  },
+                             { .dict_id.num = _VCF_MATE_CHROM, .separator[0] = ':'  },
+                             { .dict_id.num = _VCF_MATE_POS,   .separator[0] = ']'  } } 
             },
             [2] = { // REF=G ALT="[hs37d5:35428323[TAAGAGCCGCTGGCTGGCTGTCCGGGCAGGCCTCCTGGCTGCACCTGCCACAGTGCACAGGCTGACTGAGGTGCACG"
-                .repeats   = 1,
-                .nitems_lo = 5,
-                .items     = { { .dict_id.num = _ALT_BND_REF,    .separator  = "\t["  },
-                               { .dict_id.num = _VCF_MATE_CHROM, .separator[0] = ':'  },
-                               { .dict_id.num = _VCF_MATE_POS,   .separator[0] = '['  },
-                               { .dict_id.num = _ALT_BND_INS,                         },
-                               { .dict_id.num = _ALT_BND_REF2                         } } 
+                .repeats = 1,
+                .n_items = 5,
+                .items   = { { .dict_id.num = _ALT_BND_REF,    .separator  = "\t["  },
+                             { .dict_id.num = _VCF_MATE_CHROM, .separator[0] = ':'  },
+                             { .dict_id.num = _VCF_MATE_POS,   .separator[0] = '['  },
+                             { .dict_id.num = _ALT_BND_INS,                         },
+                             { .dict_id.num = _ALT_BND_REF2                         } } 
             },
             [3] = { // REF=G ALT="]hs37d5:35428323]TAAGAGCCGCTGGCTGGCTGTCCGGGCAGGCCTCCTGGCTGCACCTGCCACAGTGCACAGGCTGACTGAGGTGCACG"
-                .repeats   = 1,
-                .nitems_lo = 5,
-                .items     = { { .dict_id.num = _ALT_BND_REF,    .separator  = "\t]"  },
-                               { .dict_id.num = _VCF_MATE_CHROM, .separator[0] = ':'  },
-                               { .dict_id.num = _VCF_MATE_POS,   .separator[0] = ']'  },
-                               { .dict_id.num = _ALT_BND_INS,                         },
-                               { .dict_id.num = _ALT_BND_REF2                         } }
+                .repeats = 1,
+                .n_items = 5,
+                .items   = { { .dict_id.num = _ALT_BND_REF,    .separator  = "\t]"  },
+                             { .dict_id.num = _VCF_MATE_CHROM, .separator[0] = ':'  },
+                             { .dict_id.num = _VCF_MATE_POS,   .separator[0] = ']'  },
+                             { .dict_id.num = _ALT_BND_INS,                         },
+                             { .dict_id.num = _ALT_BND_REF2                         } }
             }
         };
 

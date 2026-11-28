@@ -152,7 +152,7 @@ static void dict_io_compress_one_fragment (VBlockP vb)
 
     if (flag.show_dict || dict_id_is_show (vb->fragment_ctx->dict_id)) 
         iprintf ("\nShowing dicts of %s (did=%u fragment_num_snips=%u fragment_vb=%u)\n", 
-                 ctx_tag_name_ex (vb->fragment_ctx).s, vb->fragment_ctx->did_i, vb->fragment_num_words, vb->vblock_i);
+                 ctx_tag_name_ex (vb->fragment_ctx).s, (unsigned)vb->fragment_ctx->did_i, vb->fragment_num_words, vb->vblock_i);
     
     if (dict_id_is_show (vb->fragment_ctx->dict_id))
         dict_io_print (info_stream, vb->fragment_ctx->dict_id, vb->fragment_start, vb->fragment_len, true, true, true, false);
@@ -373,7 +373,7 @@ void dict_io_read_all_dictionaries (void)
             
             if (flag.show_dict || (flag.show_one_dict && dict_id_is_show (ctx->dict_id))) 
                 iprintf ("%-8s\tdid_i=%-3u\tnum_snips=%u\tdict_size=%s\tall_the_same_wi=%u\tdeep_sam=%s\tdeep_fastq=%s\n", 
-                         ctx_tag_name_ex (ctx).s, did_i, ctx->word_list.len32, str_size (ctx->dict.len).s,
+                         ctx_tag_name_ex (ctx).s, (unsigned)did_i, ctx->word_list.len32, str_size (ctx->dict.len).s,
                          ctx->dict_flags.all_the_same_wi, TF(ctx->dict_flags.deep_sam), TF(ctx->dict_flags.deep_fastq));
 
             if (dict_id_is_show (ctx->dict_id))
@@ -458,7 +458,7 @@ StrText16K str_snip_ex (DataType dt, STRp(snip), bool add_quote)
 
         // decode
         struct __attribute__ ((packed)) { 
-            Container_MAX_FIELDS con;
+            Container_NUM_DICTS con;
             char overflow[BASE_DECODE_OVERFLOW];
         } con;
 
@@ -561,7 +561,7 @@ StrText16K str_snip_ex (DataType dt, STRp(snip), bool add_quote)
             dict_id_lst = base64_decode_dict_id (items[n_items-2]);
 
         SNPRINTF (s, " %.*s∈{%s%s}", STRfi (item, n_items-1), dis_dict_id (dict_id_1st).s, 
-                  cond_str (n_items > 2, " → ", dis_dict_id (dict_id_lst).s));
+                  cond_StrText (n_items > 2, " → ", dis_dict_id (dict_id_lst)));
 
         snip_len = start_at; // print the bytes before the dictionaries, if any
     }

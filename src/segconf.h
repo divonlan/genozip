@@ -48,9 +48,9 @@ typedef packed_enum { INFO_VT_UNKNOWN, INFO_VT_VAGrENT, INFO_VT_1KG, INFO_VT_CAL
 typedef packed_enum { RG_DEFAULT, RG_BY_ILLUM_QNAME, RG_BY_NCBI_QNAME } RGMethod; // part of the file format: values go into the snip of SAM_SPECIAL_RG_by_QNAME
 
 // SamMapperType is part of the file format and values should not be changed (new ones can be added)
-typedef packed_enum  {                 MP_UNKNOWN,       MP_BSBOLT,             MP_bwa,   MP_BWA,   MP_MINIMAP2,   MP_STAR,   MP_BOWTIE2,   MP_DRAGEN,    MP_GEM3,         MP_GEM2SAM,     MP_BISMARK,   MP_BSSEEKER2,     MP_WINNOWMAP,   MP_BAZ2BAM,    MP_BBMAP,   MP_TMAP,   MP_HISAT2,   MP_BOWTIE,   MP_NOVOALIGN,   MP_RAZER3,    MP_BLASR,   MP_NGMLR,           MP_DELVE,   MP_TOPHAT,   MP_CPU,   MP_LONGRANGER,          MP_CLC,              MP_PBMM2,   MP_CCS,  MP_SNAP,   MP_BWA_MEM2,   MP_PARABRICKS,     MP_ISAAC,   MP_ULTIMA, MP_TORRENT_BC,   MP_BIONANO,       MP_CRDNA,        MP_VG,   MP_CRATAC,            MP_CELLRANGER,   MP_DORADO,    MP_GUPPY,               NUM_MAPPERS } SamMapperType;
-#define SAM_MAPPER_NAME             { "Unknown_mapper", "bsbolt",              "bwa",    "BWA",    "minimap2",    "STAR",    "bowtie2",    "dragen",     "gem3",          "gem2sam",      "bismark",    "bsseeker2",      "Winnowmap",    "baz2bam",     "BBMap",    "tmap",    "hisat2",    "Bowtie1",   "NovoAlign",    "razers3",    "blasr",    "ngmlr",            "Delve",    "TopHat",    "cpu",    "longranger",           "CLCGenomicsWB",    "pbmm2",    "ccs",    "snap",    "bwa-mem2",    "parabricks",      "iSAAC",    "Ultima",  "Torrent_BC",    "Bionano",        "CellRangerDNA", "vg",    "CellRangerATAC",     "CellRanger",    "ONT_dorado", "ONT_GUPPY",                         }
-#define SAM_MAPPER_SIGNATURE        { "Unknown_mapper", "PN:bwa	VN:BSB"/*\t*/, "PN:bwa", "PN:BWA", "PN:minimap2", "PN:STAR", "PN:bowtie2", "ID: DRAGEN", "PN:gem-mapper", "PN:gem-2-sam", "ID:Bismark", "PN:BS Seeker 2", "PN:Winnowmap", "PN:baz2bam",  "PN:BBMap", "ID:tmap", "PN:hisat2", "ID:Bowtie", "PN:novoalign", "PN:razers3", "ID:BLASR", "PN:nextgenmap-lr", "ID:Delve", "ID:TopHat", "PN:cpu", "PN:longranger.lariat", "PN:clcgenomicswb", "PN:pbmm2", "PN:ccs", "PN:SNAP", "PN:bwa-mem2", "PN:pbrun fq2bam", "PN:iSAAC", "ID:UA-",  "PN:BaseCaller", "ID:xmap_to_bam", "ID:crdna",      "PN:vg", "VN:cellranger-atac", "ID:cellranger", "PN:dorado",  "ID:basecaller\tPN:guppy"            }   
+typedef packed_enum  {                 MP_UNKNOWN,       MP_BSBOLT,             MP_bwa,   MP_BWA,   MP_MINIMAP2,   MP_STAR,   MP_BOWTIE2,   MP_DRAGEN,    MP_GEM3,         MP_GEM2SAM,     MP_BISMARK,   MP_BSSEEKER2,     MP_WINNOWMAP,   MP_BAZ2BAM,    MP_BBMAP,   MP_TMAP,   MP_HISAT2,   MP_BOWTIE,   MP_NOVOALIGN,   MP_RAZER3,    MP_BLASR,   MP_NGMLR,           MP_DELVE,   MP_TOPHAT,   MP_CPU,   MP_LONGRANGER,          MP_CLC,              MP_PBMM2,   MP_CCS,  MP_SNAP,   MP_BWA_MEM2,   MP_PARABRICKS,     MP_ISAAC,   MP_ULTIMA, MP_TORRENT_BC,   MP_BIONANO,       MP_CRDNA,        MP_VG,   MP_CRATAC,            MP_CELLRANGER,   MP_DORADO,    MP_GUPPY,                 MP_EXPHUNTER,       NUM_MAPPERS } SamMapperType;
+#define SAM_MAPPER_NAME             { "Unknown_mapper", "bsbolt",              "bwa",    "BWA",    "minimap2",    "STAR",    "bowtie2",    "dragen",     "gem3",          "gem2sam",      "bismark",    "bsseeker2",      "Winnowmap",    "baz2bam",     "BBMap",    "tmap",    "hisat2",    "Bowtie1",   "NovoAlign",    "razers3",    "blasr",    "ngmlr",            "Delve",    "TopHat",    "cpu",    "longranger",           "CLCGenomicsWB",    "pbmm2",    "ccs",    "snap",    "bwa-mem2",    "parabricks",      "iSAAC",    "Ultima",  "Torrent_BC",    "Bionano",        "CellRangerDNA", "vg",    "CellRangerATAC",     "CellRanger",    "ONT_dorado", "ONT_GUPPY",               "DRAGEN_ExpHunter",             }
+#define SAM_MAPPER_SIGNATURE        { "Unknown_mapper", "PN:bwa	VN:BSB"/*\t*/, "PN:bwa", "PN:BWA", "PN:minimap2", "PN:STAR", "PN:bowtie2", "ID: DRAGEN", "PN:gem-mapper", "PN:gem-2-sam", "ID:Bismark", "PN:BS Seeker 2", "PN:Winnowmap", "PN:baz2bam",  "PN:BBMap", "ID:tmap", "PN:hisat2", "ID:Bowtie", "PN:novoalign", "PN:razers3", "ID:BLASR", "PN:nextgenmap-lr", "ID:Delve", "ID:TopHat", "PN:cpu", "PN:longranger.lariat", "PN:clcgenomicswb", "PN:pbmm2", "PN:ccs", "PN:SNAP", "PN:bwa-mem2", "PN:pbrun fq2bam", "PN:iSAAC", "ID:UA-",  "PN:BaseCaller", "ID:xmap_to_bam", "ID:crdna",      "PN:vg", "VN:cellranger-atac", "ID:cellranger", "PN:dorado",  "ID:basecaller\tPN:guppy", "DRAGEN_ExpHunter",             }   
 #define MP(x) (segconf.sam_mapper == MP_##x)
 
 #define MAX_SHORT_READ_LEN 1500
@@ -118,7 +118,7 @@ typedef struct __attribute__((gcc_struct)) {
 
     // bit fields applicable to multiple data types (frequent)
     #define segconf_has(did_i) bitset_get (segconf.has_bits, (did_i))
-    const uint64_t has_bits[(MAX_DICTS+63)/64]; // bit array: true if did_i was encountered during segconf
+    const uint64_t has_bits[(NUM_DICTS+63)/64]; // bit array: true if did_i was encountered during segconf
 
     uint64_t running                : 1; // currently in segconf_calculate() (first bit: no shift)
     SeqTech tech                    : 6; // sequencer technology
@@ -205,7 +205,7 @@ typedef struct __attribute__((gcc_struct)) {
     char BC_sep, RX_sep, CR_CB_seperator;
     
     // each container and its snip are accessed together - store them in proximity (frequent)
-    Container_MAX_CB_ITEMS CB_con; STRl(CB_con_snip, con_snip_sizeof(MAX_CB_ITEMS));     
+    Container_MAX_CB_ITEMS CB_con; 
     Container_1 CY_con;            STRl(CY_con_snip, con_snip_sizeof(1)); 
     Container_1 QT_con;            STRl(QT_con_snip, con_snip_sizeof(1));
     Container_2 MM_con;            STRl(MM_con_snip, con_snip_sizeof(2));     
@@ -344,7 +344,7 @@ typedef struct __attribute__((gcc_struct)) {
     QualHisto qual_histo[NUM_QHT][NUM_QUAL_SCORES]; // histogram of qual values in segconf data for each QHT. Also accessed when in initiazing HOMP and reported in Stats
 
     #define segconf_optimize(did_i) bitset_get (segconf.needs_optimize, (did_i))
-    const uint64_t needs_optimize[(MAX_DICTS+63)/64]; // bitmap: 1 if --optimize indicates that this field should be optimized 
+    const uint64_t needs_optimize[(NUM_DICTS+63)/64]; // bitmap: 1 if --optimize indicates that this field should be optimized 
     double smux_max_stdv;                // for a particular quality score q - stdv across the 5 values (corresponding to b=A,C,T,G,other) which are the % of qual data which has score q, looking only at the quality values of associated with b. smux_max_stdv is maximal of the 94 stdv's asscoiated with all q's.
     #define SAM_FACTOR_MULT 32           // multiplication for storing est_sam_factor as an int in SectionHeaderGenozipHeader
     double est_sam_factor;               // BAM only: calculated in Segconf and used in PIZ: est size factor when translating BAM to SAM based on segconf data
@@ -440,17 +440,6 @@ extern void segconf_set_vb_size (VBlockP vb, uint64_t curr_vb_size);
 extern bool segconf_is_long_reads(void);
 extern void segconf_set_use_insertion_ctxs (void);
 extern void segconf_mark_as_used (VBlockP vb, unsigned num_ctxs, ...);
-extern rom segconf_sam_mapper_name (void);
-extern rom tech_name (SeqTech tech);
-extern rom segconf_deep_trimming_name (void);
-extern rom VCF_QUAL_method_name (VcfQualMethod method);
-extern rom VCF_INFO_method_name (VcfInfoMethod method);
-extern rom FMT_GQ_method_name (GQMethodType method);
-extern rom FMT_ROAO_method_name (ROAOMethodType method);
-extern rom FMT_DP_method_name (FormatDPMethod method);
-extern rom INFO_DP_method_name (InfoDPMethod method);
-extern rom FMT_GP_content_name (GPContentType method);
-extern rom RG_method_name (RGMethod method);
 extern void segconf_test_sorted (VBlockP vb, WordIndex prev_line_chrom, PosType32 pos, PosType32 prev_line_pos);
 extern void segconf_test_multiseq (VBlockP vb);
 extern StrText segconf_get_qual_histo (QualHistType qht);
@@ -461,3 +450,15 @@ extern void segconf_piz_initialize (void);
 #define segconf_running __builtin_expect (segconf.running, false)
 
 static inline bool tech_is_unknown (void) { return TECH(UNKNOWN) || TECH(CONS) || TECH(NCBI); }
+
+extern rom segconf_sam_mapper_name (void) 𝓊𝓃𝓈ℯ𝓆𝓊ℯ𝓃𝒸ℯ𝒹;
+extern rom tech_name (SeqTech tech) 𝓊𝓃𝓈ℯ𝓆𝓊ℯ𝓃𝒸ℯ𝒹;
+extern rom segconf_deep_trimming_name (void) 𝓊𝓃𝓈ℯ𝓆𝓊ℯ𝓃𝒸ℯ𝒹;
+extern rom VCF_QUAL_method_name (VcfQualMethod method) 𝓊𝓃𝓈ℯ𝓆𝓊ℯ𝓃𝒸ℯ𝒹;
+extern rom VCF_INFO_method_name (VcfInfoMethod method) 𝓊𝓃𝓈ℯ𝓆𝓊ℯ𝓃𝒸ℯ𝒹;
+extern rom FMT_GQ_method_name (GQMethodType method) 𝓊𝓃𝓈ℯ𝓆𝓊ℯ𝓃𝒸ℯ𝒹;
+extern rom FMT_ROAO_method_name (ROAOMethodType method) 𝓊𝓃𝓈ℯ𝓆𝓊ℯ𝓃𝒸ℯ𝒹;
+extern rom FMT_DP_method_name (FormatDPMethod method) 𝓊𝓃𝓈ℯ𝓆𝓊ℯ𝓃𝒸ℯ𝒹;
+extern rom INFO_DP_method_name (InfoDPMethod method) 𝓊𝓃𝓈ℯ𝓆𝓊ℯ𝓃𝒸ℯ𝒹;
+extern rom FMT_GP_content_name (GPContentType method) 𝓊𝓃𝓈ℯ𝓆𝓊ℯ𝓃𝒸ℯ𝒹;
+extern rom RG_method_name (RGMethod method) 𝓊𝓃𝓈ℯ𝓆𝓊ℯ𝓃𝒸ℯ𝒹;

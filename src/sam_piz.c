@@ -247,6 +247,7 @@ IS_SKIP (sam_piz_is_skip_section)
         case _SAM_NONREF   : case _SAM_NONREF_X : case _SAM_GPOS     : case _SAM_STRAND :
         case _SAM_SEQMIS_A : case _SAM_SEQMIS_C : case _SAM_SEQMIS_G : case _SAM_SEQMIS_T : 
         case _SAM_SEQINS_A : case _SAM_SEQINS_C : case _SAM_SEQINS_G : case _SAM_SEQINS_T : 
+        case _SAM_LAST_NIBBLE :
             SKIPIF (is_prim || qonly); // in PRIM, we skip sections that we used for loading the SA Groups in sam_piz_load_sags, but not needed for reconstruction
                            // (during PRIM SA Group loading, skip function is temporarily changed to sam_plsg_only). see also: sam_load_groups_add_grps
             SKIPIFF (cnt && !flag.bases && !has_sa);
@@ -267,12 +268,12 @@ IS_SKIP (sam_piz_is_skip_section)
 
         case _SAM_TLEN    :
             SKIPIF (qonly); 
-            // fallthrough
+            [[fallthrough]];
 
         case _SAM_BAM_BIN :
         case _SAM_EOL     :
             SKIPIF (deep_fq);
-            // fallthrough
+            [[fallthrough]];
 
         case _SAM_QUALSA  :
             SKIPIFF (preproc || qonly || (cnt && !(flag.bases && (OUT_DT(BAM) || OUT_DT(CRAM)))));
@@ -598,7 +599,7 @@ TRANSLATOR_FUNC (sam_piz_sam2bam_AUX_SELF)
     char *prefixes_before = (char *)con.h + con_sizeof (con) + 2; // +2 to skip the empty prefixes of container wide, and item[0] ; access through con.h and not recon to keep strict aliasing rule
     char *prefixes_after = prefixes_before;
 
-    uint32_t num_items = con_nitems (con);
+    uint32_t num_items = con.h->n_items;
 
     for (unsigned i=1; i < num_items; i++, prefixes_before+=6, prefixes_after+=4) {
         prefixes_after[0] = prefixes_before[0]; // tag[0] 

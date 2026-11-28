@@ -92,7 +92,7 @@ rom bam_show_line (VBlockSAMP vb, rom alignment, uint32_t remaining_txt_len)
     fprintf (info_stream, "qual=\"%s\" ", textual_qual); next_field += l_seq; FREE (textual_qual);
 
     // split auxillary fields
-    STR_ARRAY (aux, MAX_FIELDS) = bam_split_aux (vb, alignment, next_field, after, auxs, aux_lens);
+    STR_ARRAY (aux, MAX_AUX) = bam_split_aux (vb, alignment, next_field, after, auxs, aux_lens);
     for (int i=0; i < n_auxs; i++)
         bam_show_one_aux (auxs[i], aux_lens[i]);
 
@@ -161,7 +161,7 @@ rom bam_assseg_line (VBlockP vb)
         FREE (textual_qual);
 
         // split auxillary fields
-        STR_ARRAY (aux, MAX_FIELDS) = bam_split_aux (VB_SAM, alignment, next_field, after, auxs, aux_lens);
+        STR_ARRAY (aux, MAX_AUX) = bam_split_aux (VB_SAM, alignment, next_field, after, auxs, aux_lens);
         for (int i=0; i < n_auxs; i++)
             bam_show_one_aux (auxs[i], aux_lens[i]);
 

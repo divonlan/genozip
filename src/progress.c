@@ -145,7 +145,7 @@ void progress_update (Task task, double portion, double portion_of_task, bool do
     // else 
     if (last_seconds_so_far < seconds_so_far) { 
         // time remaining
-        uint32_t secs_remaining = (100.0 - pc) * ((double)seconds_so_far / (double)pc);
+        uint32_t secs_remaining = pc ? (100.0 - pc) * ((double)seconds_so_far / (double)pc) : 0;
 
         // note: timer doesn't go up unless estimate changed by a good fews seconds
         if (pc != last_percent || secs_remaining <= last_secs_remaining || secs_remaining >= last_secs_remaining+15) {

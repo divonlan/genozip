@@ -52,14 +52,14 @@ extern const uint8_t _nuke_encode[256];
 extern StrText char_to_printable (char c);
 extern StrText char_to_printable_json (char c);
 
-extern uint32_t str_to_printable (STR𐤐(in), char *restrict out, int out_len);
+extern uint32_t str_to_printable (STR𐤐(in), char *RESTRICT out, int out_len);
 static inline StrText4K str_to_printable_(STRp(in)) { // for bound-length short texts
     StrText4K s;
     str_to_printable (STRa(in), s.s, sizeof (s.s));
     return s;
 }
 
-extern uint32_t str_to_telemetry_json_(STR𐤐(in), char *restrict s, int s_len);
+extern uint32_t str_to_telemetry_json_(STR𐤐(in), char *RESTRICT s, int s_len);
 static inline StrText16K str_to_telemetry_json (STRp(in)) { // for bound-length short texts
     StrText16K s;
     str_to_telemetry_json_ (STRa(in), s.s, sizeof (s.s));
@@ -69,27 +69,27 @@ static inline StrText16K str_to_telemetry_json (STRp(in)) { // for bound-length 
 extern char *str_tolower (rom in, char *out /* out allocated by caller - can be the same as in */);
 extern char *str_toupper (rom in, char *out);
 
-static inline bool str_islower (STRp (str))
+𝓇ℯ𝓅𝓇ℴ𝒹𝓊𝒸𝒾𝒷𝓁ℯ static inline bool str_islower (STRp (str))
 {
     for (uint32_t i=0; i < str_len; i++)
         if (!IS_SLETTER(str[i])) return false;
     return true;
 }
 
-static inline bool str_issame_(STRp(str1), STRp(str2)) // true if the same
+𝓇ℯ𝓅𝓇ℴ𝒹𝓊𝒸𝒾𝒷𝓁ℯ static inline bool str_issame_(STRp(str1), STRp(str2)) // true if the same
 {
     return (str1_len == str2_len) && !memcmp (str1, str2, str1_len);
 }
 #define str_issame(str1,str2) str_issame_ (str1, str1##_len, str2, str2##_len)
 
-static inline bool str_isprefix_(STRp(long_str), STRp(short_str)) // true short_str is a prefix of long_str
+𝓇ℯ𝓅𝓇ℴ𝒹𝓊𝒸𝒾𝒷𝓁ℯ static inline bool str_isprefix_(STRp(long_str), STRp(short_str)) // true short_str is a prefix of long_str
 {
     return (long_str_len >= short_str_len) && !memcmp (long_str, short_str, short_str_len);
 }
 #define str_isprefix(long_str,short_str) str_isprefix_ (long_str, long_str##_len, short_str, short_str##_len)
 
 // same as str_issame, but internally it searches in reverse - good for strings that are known to differ at their end
-static inline bool str_issameR_ (STRp(str1), STRp(str2)) // true if the same
+𝓇ℯ𝓅𝓇ℴ𝒹𝓊𝒸𝒾𝒷𝓁ℯ static inline bool str_issameR_ (STRp(str1), STRp(str2)) // true if the same
 {
     if (str1_len != str2_len) return false;
 
@@ -100,7 +100,7 @@ static inline bool str_issameR_ (STRp(str1), STRp(str2)) // true if the same
 }
 #define str_issameR(str1,str2) str_issameR_ (str1, str1##_len, str2, str2##_len)
 
-extern bool str_is_zero (STR𐤐(str));
+extern bool str_is_zero (STR𐤐(str)) 𝓇ℯ𝓅𝓇ℴ𝒹𝓊𝒸𝒾𝒷𝓁ℯ;
 
 extern bool str_case_compare (rom str1, rom str2, bool *identical); // similar to stricmp that doesn't exist on all platforms
 
@@ -116,7 +116,7 @@ static inline char *str_toupper_(rom in, char *out, uint32_t len)
     return out;
 }
 
-static inline char *str_reverse (char *restrict dst, rom𐤐 src, uint32_t len) // dst and src must be different!
+static inline char *str_reverse (char *RESTRICT dst, rom𐤐 src, uint32_t len) // dst and src must be different!
 {
     for (uint32_t i=0; i < len; i++) dst[len-1-i] = src[i]; 
     return dst;
@@ -142,9 +142,9 @@ extern char *str_revcomp (char *dst_seq, rom src_seq, uint32_t seq_len);
 static inline char *str_revcomp_in_place (STRc(seq)) { return str_revcomp (seq, seq, seq_len); }
 extern char *str_revcomp_ACGT (char *dst_seq, rom src_seq, uint32_t seq_len);
 
-extern uint32_t str_count_char (STR𐤐(str), char c);
+extern uint32_t str_count_char (STR𐤐(str), char c) 𝓇ℯ𝓅𝓇ℴ𝒹𝓊𝒸𝒾𝒷𝓁ℯ;
 
-static inline uint32_t str_count_mismatches (rom str1, rom str2, uint32_t len)
+𝓇ℯ𝓅𝓇ℴ𝒹𝓊𝒸𝒾𝒷𝓁ℯ static inline uint32_t str_count_mismatches (rom str1, rom str2, uint32_t len)
 {
     uint32_t count=0;
     for (uint32_t i=0; i < len; i++)
@@ -154,7 +154,7 @@ static inline uint32_t str_count_mismatches (rom str1, rom str2, uint32_t len)
 }
 
 // count the number of consecutive occurances of a character
-static inline uint32_t str_count_consecutive_char (rom str, uint32_t len, char c)
+𝓇ℯ𝓅𝓇ℴ𝒹𝓊𝒸𝒾𝒷𝓁ℯ static inline uint32_t str_count_consecutive_char (rom str, uint32_t len, char c)
 {
     uint32_t i=0;
     for (i=0; i < len; i++)
@@ -163,18 +163,18 @@ static inline uint32_t str_count_consecutive_char (rom str, uint32_t len, char c
     return i;
 }
 
-static inline unsigned homopolymer_len (STRp(seq), uint32_t start)
+𝓇ℯ𝓅𝓇ℴ𝒹𝓊𝒸𝒾𝒷𝓁ℯ static inline unsigned homopolymer_len (STRp(seq), uint32_t start)
 {
     return str_count_consecutive_char (&seq[start], seq_len - start, seq[start]);
 }
 
-static inline rom str_a_an (rom s) {
+𝓇ℯ𝓅𝓇ℴ𝒹𝓊𝒸𝒾𝒷𝓁ℯ static inline rom str_a_an (rom s) {
     return (s[0]=='a' || s[0]=='e' || s[0]=='i' || s[0]=='o' || s[0]=='u' ||  
             s[0]=='A' || s[0]=='E' || s[0]=='I' || s[0]=='O' || s[0]=='U') ? "an" : "a";  
 }
 
 // very fast integer parser - no negatives
-static inline int64_t fast_atoi (rom src, char **endptr) 
+𝓇ℯ𝓅𝓇ℴ𝒹𝓊𝒸𝒾𝒷𝓁ℯ static inline int64_t fast_atoi (rom src, char **endptr)
 {
     int64_t out = 0;
     while (IS_DIGIT(*src)) 
@@ -186,18 +186,18 @@ static inline int64_t fast_atoi (rom src, char **endptr)
 
 extern StrText str_size (uint64_t size);
 extern StrText str_bases (uint64_t num_bases);
-extern StrText str_int_commas (int64_t n);
+extern StrText str_int_commas (int64_t n) 𝓊𝓃𝓈ℯ𝓆𝓊ℯ𝓃𝒸ℯ𝒹;
 extern StrText str_uint_commas_limit (uint64_t n, uint64_t limit);
-extern StrText str_int_s (int64_t n);
-extern StrText1K str_int_s_(rom label, int64_t n);
+extern StrText str_int_s (int64_t n) 𝓊𝓃𝓈ℯ𝓆𝓊ℯ𝓃𝒸ℯ𝒹;
+extern StrText1K str_int_s_(rom label, int64_t n) 𝓇ℯ𝓅𝓇ℴ𝒹𝓊𝒸𝒾𝒷𝓁ℯ;
 #define cond_int(cond, label, n) ((cond) ? str_int_s_((label), (n)).s : "") // note: n does not evaluate if cond is false!
 
-extern StrText1K str_str_s_(rom label, STRp(str));
-#define cond_str(cond, label, str)  ((cond) ? ({ rom str_=(str); str_str_s_((label), str_, strlen (str_)).s; }) : "") /* note: str evaluates once, but only if cond is true */
-#define cond_stra(cond, label, str) ((cond) ? str_str_s_((label), str, str_len).s : "") 
+extern StrText1K str_str_s_(rom label, STRp(str)) 𝓇ℯ𝓅𝓇ℴ𝒹𝓊𝒸𝒾𝒷𝓁ℯ;
+#define cond_str(cond, label, str)  ((cond) ? ({ rom str_=(str); StrText1K s = str_str_s_((label), str_, strlen (str_)); s; }).s : "") /* note: str evaluates once, but only if cond is true */
+#define cond_StrText(cond, label, str) ((cond) ? ({ typeof(str) str_=(str); StrText1K s = str_str_s_((label), str_.s, strlen (str_.s)); s; }).s : "")
 
-extern rom str_to_hex_(bytes𐤐 data, uint32_t data_len, char *restrict hex_str, bool with_dot);
-static inline StrText str_to_hex (bytes data, uint32_t data_len) // note: for data_len up to 39 (truncated if longer)
+extern rom str_to_hex_(bytes𐤐 data, uint32_t data_len, char *RESTRICT hex_str, bool with_dot);
+𝓇ℯ𝓅𝓇ℴ𝒹𝓊𝒸𝒾𝒷𝓁ℯ static inline StrText str_to_hex (bytes data, uint32_t data_len) // note: for data_len up to 39 (truncated if longer)
 {
     StrText s;
     str_to_hex_(data, MIN_(data_len, sizeof(s)/2 - 1), s.s, false);
@@ -206,7 +206,7 @@ static inline StrText str_to_hex (bytes data, uint32_t data_len) // note: for da
 
 // string length of an integer. #include <math.h> if using this.
 // note: we don't use a lookup table approach because calls aren't frequent enough to keep table in L1 cache
-static inline unsigned str_int_len (int64_t n_)
+static inline unsigned str_int_len (int64_t n_) 
 { 
     uint64_t n = ABS64(n_); // longest possible number: -9,223,372,036,854,775,808 - 20 characters (without commas)
     return (n_ < 0) +
@@ -216,58 +216,58 @@ static inline unsigned str_int_len (int64_t n_)
           : n<100000000000000000ULL?17: n<1000000000000000000ULL?18 : 19); 
 }
 
-extern uint32_t str_int_ex (int64_t n, char *restrict str /* out */, bool add_nul_terminator);
-static inline uint32_t str_int (int64_t n, char *restrict str /* out */) { return str_int_ex (n, str, true); }
+extern uint32_t str_int_ex (int64_t n, char *RESTRICT str /* out */, bool add_nul_terminator);
+static inline uint32_t str_int (int64_t n, char *RESTRICT str /* out */) { return str_int_ex (n, str, true); }
 
-extern uint32_t str_hex_ex (int64_t n, char *restrict str /* out */, bool uppercase, bool add_nul_terminator);
-static inline uint32_t str_hex (int64_t n, char *restrict str /* out */, bool uppercase) { return str_hex_ex (n, str, uppercase, true); }
+extern uint32_t str_hex_ex (int64_t n, char *RESTRICT str /* out */, bool uppercase, bool add_nul_terminator);
+static inline uint32_t str_hex (int64_t n, char *RESTRICT str /* out */, bool uppercase) { return str_hex_ex (n, str, uppercase, true); }
 
-extern bool str_get_int (STR𐤐(str), int64_t *restrict value); 
-extern bool str_get_uint16 (STR𐤐(str), uint16_t *restrict value);
-extern bool str_get_uint32 (STR𐤐(str), uint32_t *restrict value); 
-extern bool str_get_int_range8  (STR𐤐(str), int64_t min_val, int64_t max_val, uint8_t  *restrict value); // unsigned
-extern bool str_get_int_range16 (STR𐤐(str), int64_t min_val, int64_t max_val, uint16_t *restrict value); // unsigned
-extern bool str_get_int_range64 (STR𐤐(str), int64_t min_val, int64_t max_val, int64_t  *restrict value); // signed
-extern bool str_get_int_range32 (STR𐤐(str), int64_t min_val, int64_t max_val, int32_t  *restrict value); // signed
+extern bool str_get_int (STR𐤐(str), int64_t *RESTRICT value); 
+extern bool str_get_uint16 (STR𐤐(str), uint16_t *RESTRICT value);
+extern bool str_get_uint32 (STR𐤐(str), uint32_t *RESTRICT value); 
+extern bool str_get_int_range8  (STR𐤐(str), int64_t min_val, int64_t max_val, uint8_t  *RESTRICT value); // unsigned
+extern bool str_get_int_range16 (STR𐤐(str), int64_t min_val, int64_t max_val, uint16_t *RESTRICT value); // unsigned
+extern bool str_get_int_range64 (STR𐤐(str), int64_t min_val, int64_t max_val, int64_t  *RESTRICT value); // signed
+extern bool str_get_int_range32 (STR𐤐(str), int64_t min_val, int64_t max_val, int32_t  *RESTRICT value); // signed
 
-extern bool str_get_int_dec (STR𐤐(str), uint64_t *restrict value); 
-extern bool str_get_int_hex (STR𐤐(str), bool allow_hex, bool allow_HEX, uint64_t *restrict value); 
+extern bool str_get_int_dec (STR𐤐(str), uint64_t *RESTRICT value); 
+extern bool str_get_int_hex (STR𐤐(str), bool allow_hex, bool allow_HEX, uint64_t *RESTRICT value); 
 extern bool str_get_int_range_allow_hex8  (STR𐤐(str), uint8_t  min_val, uint8_t  max_val, uint8_t  *value);
 extern bool str_get_int_range_allow_hex16 (STR𐤐(str), uint16_t min_val, uint16_t max_val, uint16_t *value);
 extern bool str_get_int_range_allow_hex32 (STR𐤐(str), uint32_t min_val, uint32_t max_val, uint32_t *value);
 extern bool str_get_int_range_allow_hex64 (STR𐤐(str), uint64_t min_val, uint64_t max_val, uint64_t *value);
 
-static inline bool str_is_int(STRp(str))       { return str_get_int (STRa(str), NULL); } // integer - leading zeros not allowed
+static 𝓇ℯ𝓅𝓇ℴ𝒹𝓊𝒸𝒾𝒷𝓁ℯ inline bool str_is_int(STRp(str))        { return str_get_int (STRa(str), NULL); } // integer - leading zeros not allowed
 extern bool str_is_simple_float (STRp(str), uint32_t *decimals);
-static inline bool str_is_hexlo(STRp(str))     { for (uint32_t i=0; i<str_len; i++) if (!IS_HEXDIGITlo(str[i])) return false; return true; } 
-static inline bool str_is_hexup(STRp(str))     { for (uint32_t i=0; i<str_len; i++) if (!IS_HEXDIGITUP(str[i])) return false; return true; } 
-static inline bool str_is_printable(STRp(str)) { for (uint32_t i=0; i<str_len; i++) if (!IS_PRINTABLE(str[i]))  return false; return true; } 
-static inline bool str_is_ascii(STRp(str))     { for (uint32_t i=0; i<str_len; i++) if (!IN_RANGX(str[i],32,126)) return false; return true; } 
-static inline bool str_is_fastq_seq(STRp(str)) { for (uint32_t i=0; i<str_len; i++) if (!IS_FASTQ_SEQ(str[i]))  return false; return true; } 
-extern bool str_is_utf8 (STRp(str));
-static inline bool str_is_no_ws(STRp(str))     { for (uint32_t i=0; i<str_len; i++) if (!IS_NON_WS(str[i]))     return false; return true; } 
-static inline bool str_is_ACGT(STRp(str), uint32_t *bad_i) { for (uint32_t i=0; i<str_len; i++) if (!IS_ACGT(str[i])) { if(bad_i) *bad_i = i; return false; } return true; } 
-static inline bool str_is_ACGTN(STRp(str))     { for (uint32_t i=0; i<str_len; i++) if (!IS_ACGTN(str[i]))      return false; return true; } 
+static 𝓇ℯ𝓅𝓇ℴ𝒹𝓊𝒸𝒾𝒷𝓁ℯ inline bool str_is_hexlo(STRp(str))     { for (uint32_t i=0; i<str_len; i++) if (!IS_HEXDIGITlo(str[i])) return false; return true; } 
+static 𝓇ℯ𝓅𝓇ℴ𝒹𝓊𝒸𝒾𝒷𝓁ℯ inline bool str_is_hexup(STRp(str))     { for (uint32_t i=0; i<str_len; i++) if (!IS_HEXDIGITUP(str[i])) return false; return true; } 
+static 𝓇ℯ𝓅𝓇ℴ𝒹𝓊𝒸𝒾𝒷𝓁ℯ inline bool str_is_printable(STRp(str)) { for (uint32_t i=0; i<str_len; i++) if (!IS_PRINTABLE(str[i]))  return false; return true; } 
+static 𝓇ℯ𝓅𝓇ℴ𝒹𝓊𝒸𝒾𝒷𝓁ℯ inline bool str_is_ascii(STRp(str))     { for (uint32_t i=0; i<str_len; i++) if (!IN_RANGX(str[i],32,126)) return false; return true; } 
+static 𝓇ℯ𝓅𝓇ℴ𝒹𝓊𝒸𝒾𝒷𝓁ℯ inline bool str_is_fastq_seq(STRp(str)) { for (uint32_t i=0; i<str_len; i++) if (!IS_FASTQ_SEQ(str[i]))  return false; return true; } 
+extern bool str_is_utf8 (STRp(str)) 𝓇ℯ𝓅𝓇ℴ𝒹𝓊𝒸𝒾𝒷𝓁ℯ;
+static 𝓇ℯ𝓅𝓇ℴ𝒹𝓊𝒸𝒾𝒷𝓁ℯ inline bool str_is_no_ws(STRp(str))     { for (uint32_t i=0; i<str_len; i++) if (!IS_NON_WS(str[i]))     return false; return true; } 
+static 𝓇ℯ𝓅𝓇ℴ𝒹𝓊𝒸𝒾𝒷𝓁ℯ inline bool str_is_ACGT(STRp(str), uint32_t *bad_i) { for (uint32_t i=0; i<str_len; i++) if (!IS_ACGT(str[i])) { if(bad_i) *bad_i = i; return false; } return true; } 
+static 𝓇ℯ𝓅𝓇ℴ𝒹𝓊𝒸𝒾𝒷𝓁ℯ inline bool str_is_ACGTN(STRp(str))     { for (uint32_t i=0; i<str_len; i++) if (!IS_ACGTN(str[i]))      return false; return true; } 
 
-extern bool str_is_in_range (STRp(str), char first_c, char last_c);
-static inline bool str_is_qual_scores(STRp(str)) { return str_is_in_range (STRa(str), '!', '~'); }
-static inline bool str_is_upper (STRp(str))      { return str_is_in_range (STRa(str), 'A', 'Z'); }
-static inline bool str_is_lower (STRp(str))      { return str_is_in_range (STRa(str), 'a', 'z'); }
-static inline bool str_is_numeric(STRp(str))     { return str_is_in_range (STRa(str), '0', '9'); } // numeric - leading zeros ok
+extern bool str_is_in_range (STRp(str), char first_c, char last_c) 𝓇ℯ𝓅𝓇ℴ𝒹𝓊𝒸𝒾𝒷𝓁ℯ;
+static 𝓇ℯ𝓅𝓇ℴ𝒹𝓊𝒸𝒾𝒷𝓁ℯ inline bool str_is_qual_scores(STRp(str)) { return str_is_in_range (STRa(str), '!', '~'); }
+static 𝓇ℯ𝓅𝓇ℴ𝒹𝓊𝒸𝒾𝒷𝓁ℯ inline bool str_is_upper (STRp(str))      { return str_is_in_range (STRa(str), 'A', 'Z'); }
+static 𝓇ℯ𝓅𝓇ℴ𝒹𝓊𝒸𝒾𝒷𝓁ℯ inline bool str_is_lower (STRp(str))      { return str_is_in_range (STRa(str), 'a', 'z'); }
+static 𝓇ℯ𝓅𝓇ℴ𝒹𝓊𝒸𝒾𝒷𝓁ℯ inline bool str_is_numeric(STRp(str))     { return str_is_in_range (STRa(str), '0', '9'); } // numeric - leading zeros ok
 
-extern bool str_is_monochar_(STRp(str), uint8_t mono);
+extern bool str_is_monochar_(STRp(str), uint8_t mono) 𝓇ℯ𝓅𝓇ℴ𝒹𝓊𝒸𝒾𝒷𝓁ℯ;
 static inline bool str_is_monochar (STRp(str))   { return str_is_monochar_(STRa(str), str_len ? (uint8_t)str[0] : 0); }
 
-extern uint32_t str_pack_bases (uint8_t *restrict packed, STR𐤐(bases), bool revcomp);
-extern uint32_t str_unpack_bases (char *restrict bases, bytes𐤐 packed, uint32_t num_bases);
+extern uint32_t str_pack_bases (uint8_t *RESTRICT packed, STR𐤐(bases), bool revcomp);
+extern uint32_t str_unpack_bases (char *RESTRICT bases, bytes𐤐 packed, uint32_t num_bases);
 
 extern StrText1K str_time (void);
 extern StrText str_human_time (unsigned secs, bool compact);
 
 #define FLOAT_FORMAT_LEN 12
-extern bool str_get_float (STR𐤐(float_str), double *restrict value, char format[FLOAT_FORMAT_LEN], uint32_t *restrict format_len);
+extern bool str_get_float (STR𐤐(float_str), double *RESTRICT value, char format[FLOAT_FORMAT_LEN], uint32_t *RESTRICT format_len);
 
-extern uint32_t str_split_do (STR𐤐(str), uint32_t max_items, char sep, rom𐤐 *restrict items, uint32_t *restrict item_lens, bool exactly, rom𐤐 enforce_msg);
+extern uint32_t str_split_do (STR𐤐(str), uint32_t max_items, char sep, rom𐤐 *RESTRICT items, uint32_t *RESTRICT item_lens, bool exactly, rom𐤐 enforce_msg);
 
 #define str_split_enforce(str,str_len,max_items,sep,name,exactly,enforce) \
     uint32_t n_##name##s = (max_items) ? (max_items) : (sep)==0 ? 1 : str_count_char ((str), (str_len), (sep)) + 1; /* 0 if str is NULL */ \
@@ -278,12 +278,12 @@ extern uint32_t str_split_do (STR𐤐(str), uint32_t max_items, char sep, rom�
 // max_items : maximum allowed items, or 0 if not known
 #define str_split(str,str_len,max_items,sep,name,exactly) str_split_enforce((str),(str_len),(max_items),(sep),name,(exactly),NULL)
 
-extern uint32_t str_split_by_container_do (STR𐤐(str), ContainerP con, STR𐤐(con_prefixes), rom𐤐 *restrict items, uint32_t *restrict item_lens, rom𐤐 enforce_msg);
+extern uint32_t str_split_by_container_do (STR𐤐(str), ContainerP con, STR𐤐(con_prefixes), rom𐤐 *RESTRICT items, uint32_t *RESTRICT item_lens, rom𐤐 enforce_msg);
 
 #define str_split_by_container(str,str_len,container,prefix,prefix_len,name,enforce_msg) \
-    STR_ARRAY (name, MAX_(con_nitems(container), 1)) = str_split_by_container_do ((str), (str_len), (container), (prefix), (prefix_len), name##s, name##_lens, (enforce_msg))
+    STR_ARRAY (name, MAX_((int)to_ContainerP(container).h->n_items, 1)) = str_split_by_container_do ((str), (str_len), (container), (prefix), (prefix_len), name##s, name##_lens, (enforce_msg))
 
-extern rom str_split_by_tab_do (STR𐤐(str), uint32_t *restrict n_flds, rom𐤐 *restrict flds, uint32_t *restrict fld_lens, bool *restrict has_13, bool exactly, bool ignore_excess, bool enforce);
+extern rom str_split_by_tab_do (STR𐤐(str), uint32_t *RESTRICT n_flds, rom𐤐 *RESTRICT flds, uint32_t *RESTRICT fld_lens, bool *RESTRICT has_13, bool exactly, bool ignore_excess, bool enforce);
 #define str_split_by_tab(str,max_len,max_flds,has_13,exactly,ignore_excess,enforce) \
     STR_ARRAY (fld, (max_flds)) = (max_flds);   \
     str = str_split_by_tab_do ((str), (max_len), &n_flds, flds, fld_lens, (has_13), (exactly), (ignore_excess), (enforce))
@@ -291,13 +291,13 @@ extern rom str_split_by_tab_do (STR𐤐(str), uint32_t *restrict n_flds, rom𐤐
 
 // returns lines. final line may or may not be \n-terminated.
 #define MAX_STRINGS_IN_ARRAY 250000 // limit to prevent stack overflow (we should probably limit by actual stack size and/or allocate dynamically if too big)
-extern uint32_t str_split_by_lines_do (STR𐤐(str), uint32_t max_lines, rom𐤐 *restrict lines, uint32_t *restrict line_lens, bool skip_final_line_if_no_newline);
+extern uint32_t str_split_by_lines_do (STR𐤐(str), uint32_t max_lines, rom𐤐 *RESTRICT lines, uint32_t *RESTRICT line_lens, bool skip_final_line_if_no_newline);
 #define str_split_by_lines(str,str_len,max_lines_,skip_final_line_if_no_newline) \
     uint32_t max_lines = max_lines_ ? max_lines_ : ((!skip_final_line_if_no_newline) + str_count_char ((str), (str_len), '\n')); \
     ASSERT (max_lines <= MAX_STRINGS_IN_ARRAY, "Too many lines for %s: %u. Genozip can handle up to %u.", #str, max_lines-(!skip_final_line_if_no_newline), MAX_STRINGS_IN_ARRAY);\
     STR_ARRAY (line, max_lines) = str_split_by_lines_do ((str), (str_len), max_lines, lines, line_lens, (skip_final_line_if_no_newline))
 
-extern uint32_t str_split_ints_do (STR𐤐(str), uint32_t max_items, char sep, bool exactly, int base, int64_t *restrict items);
+extern uint32_t str_split_ints_do (STR𐤐(str), uint32_t max_items, char sep, bool exactly, int base, int64_t *RESTRICT items);
 
 #define str_split_ints(str,str_len,max_items,sep,name,exactly) \
     uint32_t n_##name##s = (max_items) ? (max_items) : str_count_char ((str), (str_len), (sep)) + 1; \
@@ -314,15 +314,15 @@ extern uint32_t str_split_ints_do (STR𐤐(str), uint32_t max_items, char sep, b
     int64_t name##s[n_##name##s]; \
     n_##name##s = str_split_ints_do ((str), (str_len), n_##name##s, (sep), (exactly), 16, name##s); 
 
-extern uint32_t str_split_floats_do (STR𐤐(str), uint32_t max_items, char sep, bool exactly, char this_char_is_NAN, double *restrict items);
+extern uint32_t str_split_floats_do (STR𐤐(str), uint32_t max_items, char sep, bool exactly, char this_char_is_NAN, double *RESTRICT items);
 #define str_split_floats(str,str_len,max_items,sep,name,exactly,this_char_is_NAN) \
     uint32_t n_##name##s = (max_items) ? (max_items) : str_count_char ((str), (str_len), (sep)) + 1; \
     double name##s[n_##name##s]; \
     n_##name##s = str_split_floats_do ((str), (str_len), n_##name##s, (sep), (exactly), (this_char_is_NAN), name##s); 
 
 extern bool str_item_i (STR𐤐(str), char sep, uint32_t requested_item_i, 𐤐STR𐤐(item));
-extern bool str_item_i_int (STRp(str), char sep, uint32_t requested_item_i, int64_t *restrict item);
-extern bool str_item_i_float (STRp(str), char sep, uint32_t requested_item_i, double *restrict item);
+extern bool str_item_i_int (STRp(str), char sep, uint32_t requested_item_i, int64_t *RESTRICT item);
+extern bool str_item_i_float (STRp(str), char sep, uint32_t requested_item_i, double *RESTRICT item);
 
 extern void str_nul_separate_do (STR𐤐s(item));
 #define str_nul_separate(name) str_nul_separate_do (n_##name##s, name##s, name##_lens)
@@ -343,7 +343,7 @@ extern void str_query_user (rom query, STRc(response), bool allow_empty, Respons
 typedef enum { QDEF_NONE, QDEF_NO, QDEF_YES } DefAnswerType;
 extern bool str_query_user_yn (rom query, DefAnswerType def_answer);
 
-extern char *memchr2 (const void *p, char ch1, char ch2, uint32_t count);
+extern char *memchr2 (const void *p, char ch1, char ch2, uint32_t count) 𝓇ℯ𝓅𝓇ℴ𝒹𝓊𝒸𝒾𝒷𝓁ℯ;
 
 // implementing memrchr, as it doesn't exist in Windows libc (msvcrt.dll) or Darwin (at least clang)
 #if defined _WIN32 || defined __APPLE__
@@ -351,27 +351,27 @@ extern void *memrchr (const void *s, int c, size_t n);
 #endif
 
 #ifdef __APPLE__ // mempcpy not available on clang
-static inline void *mempcpy(void *restrict dst, const void *restrict src, size_t n)
+static inline void *mempcpy(void *RESTRICT dst, const void *RESTRICT src, size_t n)
 {
     memcpy (dst, src, n);
     return dst + n;
 }
 #endif
 
-static inline char *strpcpy(char *restrict dst, const void *restrict src)
+static inline char *strpcpy(char *RESTRICT dst, const void *RESTRICT src)
 {
     int len = strlen (src);
     return mempcpy (dst, src, len);
 }
 
 #ifdef __MINGW64__
-extern void *memmem (const void *haystack, size_t haystack_len, const void *needle, size_t needle_len);
+extern void *memmem (const void *haystack, size_t haystack_len, const void *needle, size_t needle_len) 𝓇ℯ𝓅𝓇ℴ𝒹𝓊𝒸𝒾𝒷𝓁ℯ;
 #endif
 
 extern rom str_win_error_(uint32_t error);
 extern rom str_win_error (void);
 
-extern uint64_t crc64 (uint64_t crc, bytes data, uint64_t data_len); // implementation is in crc64.c
+extern uint64_t crc64 (uint64_t crc, bytes data, uint64_t data_len) 𝓇ℯ𝓅𝓇ℴ𝒹𝓊𝒸𝒾𝒷𝓁ℯ; // implementation is in crc64.c
 
 // example: #define my_buf codec_bufs[0] --> stringfy(my_buf) will generate "codec_bufs[0]"
 #define stringfy_(x) #x

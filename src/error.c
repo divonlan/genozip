@@ -213,7 +213,7 @@ void error_print_call_stack (void)
 }
 
 // signal handler of SIGINT (CTRL-C) - flag.debug_or_test only 
-static noreturn void signal_handler_INT (int signum) 
+[[noreturn]] static void signal_handler_INT (int signum) 
 {
     fprintf (stderr, "\n%s process %u Received SIGINT (usually caused by Ctrl-C)\n", global_cmd, getpid()); 
 
@@ -236,7 +236,7 @@ static noreturn void signal_handler_INT (int signum)
 }
 
 // signal handler of SIGSEGV, SIGBUS, SIGFPE, SIGILL, SIGSYS
-static noreturn void signal_handler_bug (int signum) 
+[[noreturn]] static void signal_handler_bug (int signum) 
 {
     if (catch_msg) {
         progress_newline(); 
@@ -308,7 +308,7 @@ void uncatch_exception (void)
     catch_msg  = NULL; 
 }
 
-noreturn void stall (void) 
+[[noreturn]] void stall (void) 
 { 
     while (1) 
         usleep (100000); // cancelation point for pthread_cancel per POSIX requirement (tested upon entry)
@@ -341,7 +341,7 @@ static void error_free_all (void)
     vb_destroy_vb (&evb);
 }
 
-noreturn void error_exit (bool show_stack, bool is_error) 
+[[noreturn]] void error_exit (bool show_stack, bool is_error) 
 {
     DO_ONCE { // prevent recursive entry due to a failed ASSERT in the cleanup process
 
@@ -416,7 +416,7 @@ noreturn void error_exit (bool show_stack, bool is_error)
     exit (is_error ? EXIT_GENERAL_ERROR : EXIT_OK);
 } 
 
-noreturn void error_assert_failed (Caller caller, rom format, ...)
+[[noreturn]] void error_assert_failed (Caller caller, rom format, ...)
 {
     progress_newline();    
     fprintf (stderr, "%s "_ERR"%s:%u %s%s: ", str_time().s, CALLERf, version_str().s, license_get_number().s);
@@ -433,7 +433,7 @@ noreturn void error_assert_failed (Caller caller, rom format, ...)
     error_exit (true, true);
 }
 
-noreturn void error_assertinp_failed (rom format, ...)
+[[noreturn]] void error_assertinp_failed (rom format, ...)
 {
     progress_newline(); 
     fprintf (stderr, "%s: ", global_cmd); 
@@ -465,7 +465,7 @@ void warn (rom format, ...)
     fflush (stderr);     
 }
 
-noreturn void error_asspiz (VBlockP vb, Caller caller, rom format, ...)
+[[noreturn]] void error_asspiz (VBlockP vb, Caller caller, rom format, ...)
 {
     DO_ONCE_OR_STALL { /* first thread to fail at this point prints error and starts exit flow, other threads stall */ \
         StrText4K s;
@@ -497,7 +497,7 @@ noreturn void error_asspiz (VBlockP vb, Caller caller, rom format, ...)
     }
 }
 
-noreturn void error_restart (rom add_cmd_option, rom format, ...)
+[[noreturn]] void error_restart (rom add_cmd_option, rom format, ...)
 {
     progress_newline();                  
     fprintf (stderr, _WRN "%s: ", global_cmd);

@@ -16,10 +16,10 @@
 static bool vcf_seg_INFO_ANN_pos_len (VBlockP vb, ContextP ctx, STRp(value), uint32_t repeat) 
 {
     static const Container_2 con = {
-        .repeats      = 1, 
-        .nitems_lo    = 2, 
-        .items        = { { .dict_id.num = DICT_ID_MAKE2_8("A0NN_pos"), .separator = "/" }, 
-                          { .dict_id.num = DICT_ID_MAKE2_8("A1NN_len")                   } } };
+        .repeats = 1, 
+        .n_items = 2, 
+        .items   = { { .dict_id.num = DICT_ID_MAKE2_8("A0NN_pos"), .separator = "/" }, 
+                     { .dict_id.num = DICT_ID_MAKE2_8("A1NN_len")                   } } };
 
     // check if format is "pos" or "pos/len"
     if (!ctx->is_initialized && value_len) {
@@ -40,7 +40,7 @@ static bool vcf_seg_INFO_ANN_pos_len (VBlockP vb, ContextP ctx, STRp(value), uin
         seg_by_ctx (vb, "", 0, ctx, 0);
 
     else if (ctx->has_len)
-        seg_struct (vb, ctx, &con, STRa(value), NULL, value_len, false);
+        seg_struct (vb, ctx, &con, STRa(value), NULL, value_len, false, 0);
     
     else
         seg_integer_or_not (vb, ctx, STRa(value), value_len);
@@ -54,26 +54,26 @@ static bool vcf_seg_INFO_ANN_pos_len (VBlockP vb, ContextP ctx, STRp(value), uin
 void vcf_seg_INFO_ANN (VBlockVCFP vb, ContextP ctx, STRp(value))
 {
     static const Container_16 ann = {
-        .nitems_lo   = 16, 
-        .repeats     = 1,  // faster seg if this happens to be correct
+        .n_items = 16, 
+        .repeats = 1,  // faster seg if this happens to be correct
         .drop_final_repsep = true,
-        .repsep      = {','},
-        .items       = { { .dict_id.num=_INFO_ANN_Allele,                       .separator = {'|'} }, 
-                         { .dict_id.num=DICT_ID_MAKE1_L("Annotation"),          .separator = {'|'} }, 
-                         { .dict_id.num=DICT_ID_MAKE1_L("Annotation_Impact"),   .separator = {'|'} }, 
-                         { .dict_id.num=DICT_ID_MAKE1_L("Gene_Name"),           .separator = {'|'} }, 
-                         { .dict_id.num=DICT_ID_MAKE1_7("Gene_ID"),             .separator = {'|'} }, 
-                         { .dict_id.num=DICT_ID_MAKE1_L("Feature_Type"),        .separator = {'|'} }, 
-                         { .dict_id.num=DICT_ID_MAKE1_L("Feature_ID"),          .separator = {'|'} }, 
-                         { .dict_id.num=DICT_ID_MAKE1_L("Transcript_BioType"),  .separator = {'|'} }, 
-                         { .dict_id.num=DICT_ID_MAKE1_4("Rank"),                .separator = {'|'} }, 
-                         { .dict_id.num=DICT_ID_MAKE1_6("HGVS_c"),              .separator = {'|'} }, 
-                         { .dict_id.num=DICT_ID_MAKE1_6("HGVS_p"),              .separator = {'|'} }, 
-                         { .dict_id.num=DICT_ID_MAKE1_4("cDNA"),                .separator = {'|'} }, 
-                         { .dict_id.num=DICT_ID_MAKE1_3("CDS"),                 .separator = {'|'} }, 
-                         { .dict_id.num=DICT_ID_MAKE1_2("AA"),                  .separator = {'|'} }, 
-                         { .dict_id.num=DICT_ID_MAKE1_8("Distance"),            .separator = {'|'} }, 
-                         { .dict_id.num=DICT_ID_MAKE1_6("Errors")                                  } } };
+        .repsep  = {','},
+        .items   = { { .dict_id.num=_INFO_ANN_Allele,                       .separator = {'|'} }, 
+                     { .dict_id.num=DICT_ID_MAKE1_L("Annotation"),          .separator = {'|'} }, 
+                     { .dict_id.num=DICT_ID_MAKE1_L("Annotation_Impact"),   .separator = {'|'} }, 
+                     { .dict_id.num=DICT_ID_MAKE1_L("Gene_Name"),           .separator = {'|'} }, 
+                     { .dict_id.num=DICT_ID_MAKE1_7("Gene_ID"),             .separator = {'|'} }, 
+                     { .dict_id.num=DICT_ID_MAKE1_L("Feature_Type"),        .separator = {'|'} }, 
+                     { .dict_id.num=DICT_ID_MAKE1_L("Feature_ID"),          .separator = {'|'} }, 
+                     { .dict_id.num=DICT_ID_MAKE1_L("Transcript_BioType"),  .separator = {'|'} }, 
+                     { .dict_id.num=DICT_ID_MAKE1_4("Rank"),                .separator = {'|'} }, 
+                     { .dict_id.num=DICT_ID_MAKE1_6("HGVS_c"),              .separator = {'|'} }, 
+                     { .dict_id.num=DICT_ID_MAKE1_6("HGVS_p"),              .separator = {'|'} }, 
+                     { .dict_id.num=DICT_ID_MAKE1_4("cDNA"),                .separator = {'|'} }, 
+                     { .dict_id.num=DICT_ID_MAKE1_3("CDS"),                 .separator = {'|'} }, 
+                     { .dict_id.num=DICT_ID_MAKE1_2("AA"),                  .separator = {'|'} }, 
+                     { .dict_id.num=DICT_ID_MAKE1_8("Distance"),            .separator = {'|'} }, 
+                     { .dict_id.num=DICT_ID_MAKE1_6("Errors")                                  } } };
 
     SegCallback callbacks[16] = { [0]         = vcf_seg_INFO_allele,
                                   [9]         = vcf_seg_INFO_HGVS,
@@ -94,7 +94,7 @@ void vcf_seg_INFO_EFF (VBlockVCFP vb, ContextP ctx, STRp(value))
     bool is_xstream = value_len > 10 && (!memcmp (value, "UPSTREAM", 8) || !memcmp (value, "DOWNSTREAM", 10));
 
     Container_12 eff = {
-        .nitems_lo   = 12, 
+        .n_items     = 12, 
         .repeats     = 1,  // faster seg if this happens to be correct
         .repsep      = {','},
         .drop_final_repsep = true,

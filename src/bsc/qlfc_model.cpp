@@ -32,8 +32,10 @@ See also the bsc and libbsc web site:
 
 #include <stdlib.h>
 #include <memory.h>
-#include "libbsc.h"
+
 #include "qlfc_model.h"
+
+#include "libbsc.h"
 #include "platform.h"
 
 QlfcStatisticalModel1 g_QlfcStatisticalModel1;

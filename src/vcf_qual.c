@@ -41,29 +41,29 @@ static inline void str_float_remove_trailing_zeros (qSTRp(str))
 // changes the number of decimals in a floating point number, where if number of decimals is decreased,
 // number if rounded up or down to the nearest lesser-granularity float. 
 // This function is MUCH faster than converting the string to double and then rounding.
-static StrText str_round (STRp(in), 
-                          bool boundary_round_down, // if excess decimals are 50000... round down if true, up if false
-                          int out_decimals,  // number of digits after the period required 
-                          bool truncate_trailing_zeros,
-                          uint32_t *out_len)
+static void str_round (STR𐤐(in), 
+                       bool boundary_round_down, // if excess decimals are 50000... round down if true, up if false
+                       int out_decimals,  // number of digits after the period required 
+                       bool truncate_trailing_zeros,
+                       qSTR𐤐(out)) // caller allocates 32B 
 {
     ASSERT (in_len < 20, "in_len=%u too big", in_len);
     ASSERT (out_decimals <= 7, "out_decimals=%u too big", out_decimals);
     
-    StrText out = {};
     uint32_t in_decimals;
+    *out_len = 0;
 
     if (str_is_simple_float (STRa(in), &in_decimals)) {
 
         // case: no rounding is needed, because out granularity is not less than in granularity
         if (in_decimals <= out_decimals) {
-            memcpy (out.s, in, in_len);
+            memcpy (out, in, in_len);
             *out_len = in_len;
 
             // zero pad if needed
             if (in_decimals < out_decimals && !truncate_trailing_zeros) {
-                if (!in_decimals) out.s[in_len] = '.';
-                memset (&out.s[in_len + !in_decimals], '0', out_decimals - in_decimals); 
+                if (!in_decimals) out[in_len] = '.';
+                memset (&out[in_len + !in_decimals], '0', out_decimals - in_decimals); 
                 *out_len += (out_decimals - in_decimals) + !in_decimals;
             }
         }
@@ -72,7 +72,7 @@ static StrText str_round (STRp(in),
         else {
             // copy the integer and as many decimals as requested (if any) from in to out
             *out_len = (in_len - in_decimals - !out_decimals) + out_decimals;
-            memcpy (out.s, in, *out_len);
+            memcpy (out, in, *out_len);
 
             // "redundant" decimal digits 
             rom red = (in[*out_len] == '.') ? &in[*out_len + 1] : &in[*out_len]; // first redundant digit
@@ -83,16 +83,16 @@ static StrText str_round (STRp(in),
                 (*red == '5' && (!boundary_round_down || (red_len > 1 && !str_is_monochar_(red+1, red_len-1, '0'))))) 
                 
                 for (int i=*out_len-1; i >= 0; i--) {
-                    if (out.s[i] == '.') continue;
-                    else if (out.s[i] <= '8') {
-                        out.s[i]++;
+                    if (out[i] == '.') continue;
+                    else if (out[i] <= '8') {
+                        out[i]++;
                         break;
                     }
                     else { // '9'
-                        out.s[i] = '0';
+                        out[i] = '0';
                         if (i == 0) {
-                            memmove (out.s + 1, out.s, *out_len);
-                            out.s[0] = '1';
+                            memmove (out + 1, out, *out_len);
+                            out[0] = '1';
                             (*out_len)++;
                         }
                     }
@@ -100,25 +100,21 @@ static StrText str_round (STRp(in),
 
             // remove trailing zeros
             if (out_decimals && truncate_trailing_zeros) 
-                str_float_remove_trailing_zeros (out.s, out_len);
+                str_float_remove_trailing_zeros (out, out_len);
         }
     }
 
     // not a simple float: either an exponent/mantisa float, or not a float at all.
     else {
         double in_value;
-        SAFE_NULT (in); // MUCH faster atof (at least in mingw)
-        in_value = atof (in); // float string terminated by comma (or colon or newline) (add epsilon so that sprintf rounds up - eg .005 to .01)
-        SAFE_RESTORE; 
+        str_get_float (STRa(in), &in_value, NULL, NULL);
 
-        *out_len = snprintf (out.s, sizeof (out.s), "%.*f", out_decimals, in_value + (boundary_round_down ? -0.000000001 : 0.000000001));
+        *out_len = snprintf (out, 32, "%.*f", out_decimals, in_value + (boundary_round_down ? -0.000000001 : 0.000000001));
 
         // remove trailing zeros
         if (out_decimals && truncate_trailing_zeros) 
-            str_float_remove_trailing_zeros (out.s, out_len);
+            str_float_remove_trailing_zeros (out, out_len);
     }
-
-    return out;
 }
 
 static inline void vcf_seg_QUAL_by_GP (VBlockVCFP vb, ContextP ctx, STRp(qual))
@@ -129,8 +125,8 @@ static inline void vcf_seg_QUAL_by_GP (VBlockVCFP vb, ContextP ctx, STRp(qual))
         str_item_i (STRlst(FORMAT_GP), ',', 0, pSTRa (gp1_str)); // always returns true for item_i=0
 
         // test first with rounding boundary cases down
-        uint32_t prediction_len;
-        rom prediction = str_round (STRa(gp1_str), true, segconf.vcf_QUAL_decimals, segconf.vcf_QUAL_truncate_trailing_zeros, &prediction_len).s;
+        STRl(prediction, 32);
+        str_round (STRa(gp1_str), true, segconf.vcf_QUAL_decimals, segconf.vcf_QUAL_truncate_trailing_zeros, qSTRa(prediction));
 
         if (str_issame (qual, prediction)) {
             seg_special3 (VB, VCF_SPECIAL_QUAL_BY_GP, 'D', '0' + segconf.vcf_QUAL_decimals, '0' + segconf.vcf_QUAL_truncate_trailing_zeros, ctx, qual_len+1);
@@ -138,7 +134,7 @@ static inline void vcf_seg_QUAL_by_GP (VBlockVCFP vb, ContextP ctx, STRp(qual))
         }
 
         // test first with rounding boundary cases up
-        prediction = str_round (STRa(gp1_str), false, segconf.vcf_QUAL_decimals, segconf.vcf_QUAL_truncate_trailing_zeros, &prediction_len).s;
+        str_round (STRa(gp1_str), false, segconf.vcf_QUAL_decimals, segconf.vcf_QUAL_truncate_trailing_zeros, qSTRa(prediction));
 
         if (str_issame (qual, prediction)) {
             seg_special3 (VB, VCF_SPECIAL_QUAL_BY_GP, 'U', '0' + segconf.vcf_QUAL_decimals, '0' + segconf.vcf_QUAL_truncate_trailing_zeros, ctx, qual_len+1);
@@ -179,16 +175,17 @@ void vcf_piz_insert_QUAL_by_GP (VBlockVCFP vb)
         STR(gp1_str);
         str_item_i (STRlst(FORMAT_GP), ',', 0, pSTRa (gp1_str)); // always returns true for item_i=0
 
-        uint32_t qual_len;
-        rom qual = str_round (STRa(gp1_str), ctx->QUAL.is_rounddown, ctx->QUAL.decimals, ctx->QUAL.truncate_trailing_zeros, &qual_len).s;
-
+        STRl(qual, 32);
+        str_round (STRa(gp1_str), ctx->QUAL.is_rounddown, ctx->QUAL.decimals, ctx->QUAL.truncate_trailing_zeros, qSTRa(qual));
+        
         if (IS_RECON_INSERTION(ctx)) 
             vcf_piz_insert_field (vb, ctx, STRa(qual));
 
-        if (ctx->flags.store == STORE_FLOAT)
-            // note: atof again, bc value might be slightly different than gp1 due to rounding in sprintf        
-            // note: we explicitly build a ValueType union bc just passing a double doesn't work in clang
-            ctx_set_last_value (VB, ctx, (ValueType){ .f = atof (qual) }); 
+        if (ctx->flags.store == STORE_FLOAT) {
+            double qual_f;
+            str_get_float (STRa(qual), &qual_f, NULL, NULL);
+            ctx_set_last_value (VB, ctx, qual_f); 
+        }
     }
 
     else {

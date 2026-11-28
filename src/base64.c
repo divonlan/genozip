@@ -11,6 +11,7 @@
 //
 
 #include "base64.h"
+#include "file.h"
 
 static alignas(64) const char encode[64] =
     "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
@@ -37,7 +38,7 @@ static alignas(64) const uint8_t decode[256] = {
 
 // returns length of encoded (which is at most base64_sizeof)
 // data must be allocated base64_sizeof bytes
-unsigned base64_encode (STR8𐤐(data), char *restrict b64)
+unsigned base64_encode (STR8𐤐(data), char *RESTRICT b64)
 {
     ASSERTNOTNULL (data);
 
@@ -124,8 +125,17 @@ DictId base64_decode_dict_id (rom b64)
 
 uint32_t base64_get_container_nitems (rom b64)
 {
-	uint8_t nitems_hi = ((decode[(int)b64[0]] << 2) | (decode[(int)b64[1]] >> 4)) & (CONTAINER_MAX_DICTS >> 8);
-	uint8_t nitems_lo = (decode[(int)b64[5]] << 4) | (decode[(int)b64[6]] >> 2);
+	uint8_t nitems_lo, nitems_hi;
 
+	if (VER2(15,101)) {
+		nitems_lo = (decode[(int)b64[5]] << 4) | (decode[(int)b64[6]] >> 2); // 4 MSb : 4 lower bits of sixbit[5] ; LSb: 4 higher bits (i.e. bits 2-5) of sixbit[6]
+		nitems_hi = (decode[(int)b64[6]] << 6) | decode[(int)b64[7]]; // 2 MSb : 2 lower bits of sixbit[6] ; 6 LSb: all of sixbit[7]
+	}
+
+	else {
+		nitems_lo =  (decode[(int)b64[5]] << 4) | (decode[(int)b64[6]] >> 2);
+		nitems_hi = ((decode[(int)b64[0]] << 2) | (decode[(int)b64[1]] >> 4)) & (NUM_DICTS >> 8);
+	}
+	
 	return ((uint32_t)nitems_hi << 8) | (uint32_t)nitems_lo;
 }

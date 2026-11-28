@@ -466,7 +466,7 @@ void reconstruct_one_snip (VBlockP vb, ContextP snip_ctx,
     bool store_delta     = VER(12) && snip_ctx->flags.store_delta; // note: the flag was used for something else in v8
     
     if (flag_show_snips)
-        iprintf ("%s %s[%u] %s%s%s%s%s%s\n", LN_NAME, snip_ctx->tag_name, snip_ctx->did_i, str_snip,
+        iprintf ("%s %s[%u] %s%s%s%s%s%s\n", LN_NAME, snip_ctx->tag_name, (unsigned)snip_ctx->did_i, str_snip,
                  cond_int (word_index!=WORD_INDEX_NONE, " wi=", word_index), 
                  cond_str (word_index==WORD_INDEX_NONE, " ", unר(caller.funcר)), 
                  cond_int (word_index==WORD_INDEX_NONE, ":", caller.code_line), 

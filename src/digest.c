@@ -108,7 +108,7 @@ static void digest_update_do (VBlockP vb, DigestState *state, rom data, uint64_t
     }
 
     if (state->log) {
-        FILE *f=fopen (DIGEST_LOG_FILENAME, "ab");
+        FILE *f = fopen (DIGEST_LOG_FILENAME, "ab");
         fwrite (data, data_len, 1, f);
         fclose (f);
     }

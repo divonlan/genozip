@@ -35,10 +35,10 @@ static bool vcf_seg_INFO_HGVS_snp (VBlockVCFP vb, ContextP ctx, STRp(value))
     if (memcmp (v, pos_str, pos_str_len)) return false; // POS differs
 
     static const Container_2 con = { 
-        .repeats   = 1,
-        .nitems_lo = 2,
-        .items = { { .dict_id.num = _INFO_HGVS_snp_pos    },
-                   { .dict_id.num = _INFO_HGVS_snp_refalt } }
+        .repeats = 1,
+        .n_items = 2,
+        .items   = { { .dict_id.num = _INFO_HGVS_snp_pos    },
+                     { .dict_id.num = _INFO_HGVS_snp_refalt } }
      }; 
 
     // temporarily surround prefix by separators, and seg container with prefix
@@ -129,11 +129,11 @@ static bool vcf_seg_INFO_HGVS_indel (VBlockVCFP vb, ContextP ctx, STRp(value), r
     static const uint8_t special_payload[NUM_HGVS_TYPES]  = { VCF_SPECIAL_HGVS_DEL_PAYLOAD, VCF_SPECIAL_HGVS_INS_PAYLOAD, VCF_SPECIAL_HGVS_DELINS_PAYLOAD, 0                           , 0 };
 
     const Container_3 con = { 
-        .repeats   = 1,
-        .nitems_lo = 3,
-        .items = { { .dict_id = dict_id_start_pos[t], .separator = "_" }, // separator deleted in container_reconstruct() if end_pos is missing
-                   { .dict_id = dict_id_end_pos[t]                     },
-                   { .dict_id = dict_id_payload[t]                     } } }; 
+        .repeats = 1,
+        .n_items = 3,
+        .items   = { { .dict_id = dict_id_start_pos[t], .separator = "_" }, // separator deleted in container_reconstruct() if end_pos is missing
+                     { .dict_id = dict_id_end_pos[t]                     },
+                     { .dict_id = dict_id_payload[t]                     } } }; 
 
     // preper prefixes - a container-wide prefix, and the op is the prefix for item [2]
     // note: header_len, op_len and renamed_len prefixes_len to be int64_t to avoid -Wstringop-overflow warning in gcc 10

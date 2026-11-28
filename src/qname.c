@@ -51,8 +51,8 @@ static void qname_remove_skipped_mate (QnameContainer *con_no_skip, uint32_t *pr
 {
     // remove last item, if it is an unused QmNAME (i.e. with a CI0_SKIP) 
     *con_no_skip = *con;
-    if (con->items[con->nitems_lo-1].separator[0] == CI0_SKIP) {
-        con_no_skip->nitems_lo--;
+    if (con->items[con->n_items-1].separator[0] == CI0_SKIP) {
+        con_no_skip->n_items--;
 
         // copy prefix, except last item if it is a SKIP 
         rom px_skip = con_prefix ? memchr (con_prefix, CI0_SKIP, con_prefix_len) : 0;
@@ -63,7 +63,7 @@ static void qname_remove_skipped_mate (QnameContainer *con_no_skip, uint32_t *pr
 static void qname_generate_qfs_with_mate (QnameFlavorStruct *qfs)
 {
     // mate item is always the final item
-    int mate_item_i = qfs->con.nitems_lo-1;
+    int mate_item_i = qfs->con.n_items-1;
 
     ASSERT (qfs->con.items[mate_item_i].dict_id.num == _SAM_QmNAME, "Expecting the last item of qfs=%s to be a mate item", qfs->name);
     ASSERT (qfs->con.items[mate_item_i].separator[0] == CI0_SKIP, "Expecting QmNAME of %s to have a CI0_SKIP separator", qfs->name);
@@ -147,16 +147,16 @@ void qname_zip_initialize (void)
                 // verify container dict_id and separators are valid
                 con_verify_items (&qfs->con, NULL, qfs->name);
 
-                char item_sep = qfs->con.items[qfs->con.nitems_lo-1].separator[0];
+                char item_sep = qfs->con.items[qfs->con.n_items-1].separator[0];
                 ASSERT (item_sep == CI0_SKIP, "In flavor=\"%s\", expecting separator of %s to be I_AM_MATE since it is mated, but it is '%c'(%u)", 
-                        qfs->name, dis_dict_id (qfs->con.items[qfs->con.nitems_lo-1].dict_id).s, item_sep, item_sep);
+                        qfs->name, dis_dict_id (qfs->con.items[qfs->con.n_items-1].dict_id).s, item_sep, item_sep);
 
-                ASSERT (qfs->con.nitems_lo < 2 || 
-                        (qfs->con.items[qfs->con.nitems_lo-2].separator[0] != CI0_FIXED_0_PAD && qfs->con.items[qfs->con.nitems_lo-2].separator[0] != CI0_VAR_0_PAD) || 
-                        (qfs->px_strs[qfs->con.nitems_lo-1] && qfs->px_strs[qfs->con.nitems_lo-1][0] == CI0_SKIP), 
+                ASSERT (qfs->con.n_items < 2 || 
+                        (qfs->con.items[qfs->con.n_items-2].separator[0] != CI0_FIXED_0_PAD && qfs->con.items[qfs->con.n_items-2].separator[0] != CI0_VAR_0_PAD) || 
+                        (qfs->px_strs[qfs->con.n_items-1] && qfs->px_strs[qfs->con.n_items-1][0] == CI0_SKIP), 
                         "In flavor=\"%s\", since %s has separator CI0_FIXED_0_PAD or CI0_VAR_0_PAD, prefix[%u] must be PX_MATE_FIXED_0_PAD, but it is \"%s\"", 
-                        qfs->name, dis_dict_id (qfs->con.items[qfs->con.nitems_lo-2].dict_id).s, qfs->con.nitems_lo-1,
-                        qfs->px_strs[qfs->con.nitems_lo-1] ? qfs->px_strs[qfs->con.nitems_lo-1] : "(NULL)");
+                        qfs->name, dis_dict_id (qfs->con.items[qfs->con.n_items-2].dict_id).s, qfs->con.n_items-1,
+                        qfs->px_strs[qfs->con.n_items-1] ? qfs->px_strs[qfs->con.n_items-1] : "(NULL)");
 
                 qname_generate_qfs_with_mate (qfs);
             }
@@ -166,12 +166,12 @@ void qname_zip_initialize (void)
             // verify that the fields are consecutive Q*NAME contexts, and verify QmNAME requirements
             if (!flag.show_flavor) { // no z_file in --show-flavor
                 ContextP expected_zctx = ZCTX(SAM_Q0NAME);
-                for (int item_i=0; item_i < qfs->con.nitems_lo; item_i++) {
+                for (int item_i=0; item_i < qfs->con.n_items; item_i++) {
                     uint64_t dnum = qfs->con.items[item_i].dict_id.num;
 
                     // verify QmNAME requirements
                     if (dnum == _SAM_QmNAME) 
-                        ASSERT (item_i == qfs->con.nitems_lo - 1, "Item=%d QmNAME of %s is not the last item in the container", item_i, qfs->name);
+                        ASSERT (item_i == qfs->con.n_items - 1, "Item=%d QmNAME of %s is not the last item in the container", item_i, qfs->name);
 
                     // verify Q*NAME requirements
                     else { 
@@ -393,7 +393,7 @@ void qname_seg_initialize (VBlockP vb, QType q, Did st_did_i)
     // when pairing, we cannot have singletons, bc a singleton in R1, when appearing in R2 will not
     // be a singleton (since not the first appearance), causing both b250 and local to differ between the R's. 
     if (flag.pair)
-        for (int i=0; i < qfs->con.nitems_lo; i++) 
+        for (int i=0; i < qfs->con.n_items; i++) 
             ctx_by_item (i)->no_stons = true;
 }
 
@@ -730,7 +730,7 @@ static bool qname_seg_qf (VBlockP vb, QType q, STRp(qname), unsigned add_additio
     // seg container
     seg_by_ctx (vb, STRi(qfs->con_snip, q), qname_ctx, qfs->num_seps + add_additional_bytes); // account for container separators, prefixes and caller-requested add_additional_bytes 
 
-    for (unsigned item_i=0; item_i < qfs->con.nitems_lo; item_i++) {
+    for (unsigned item_i=0; item_i < qfs->con.n_items; item_i++) {
 
         // get item ctx - Q?NAME did_i are immediately following QNAME, and QmNAME si the last.
         const ContainerItem *item = &qfs->con.items[item_i];
@@ -987,7 +987,7 @@ rom qtype_name (QType q)
 
     q += -QTYPE_LOWEST_VALUE; // shift q to 0 -> NUM_QTYPES + |QTYPE_LOWEST_VALUE|
 
-    return (q >= 0 && q < ARRAY_LEN (qtype_names)) ? qtype_names[q] :"Invalid_qtype";
+    return IN_RANGE(q, 0, ARRAY_LEN(qtype_names)) ? qtype_names[q] : "Invalid_qtype";
 }
 
 Did qf_get_barcode_did (int bc_i/*1 or 2*/) 

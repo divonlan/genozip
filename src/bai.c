@@ -215,7 +215,7 @@ static inline rom bai_get_line_vcf (rom next, rom after_vb,
                                     WordIndex *rname, PosType32 *pos, 
                                     BaiBinType *bin, uint32_t *ref_consumed, pSTRp(id))
 {
-    typedef enum { RNAME, POS, ID, REF, ALT, QUAL, FILTER, INFO, FORMAT } VcfFields UNUSED; // quick way to define constants
+    typedef enum { RNAME, POS, ID, REF, ALT, QUAL, FILTER, INFO, FORMAT } VcfFields 𝓊𝓃𝓊𝓈ℯ𝒹; // quick way to define constants
     extern uint32_t vcf_num_samples; 
 
     // get the fields efficiently (10x faster than str_split_by_tab) taking advantage of the data already tested during seg and verified in recon
@@ -986,7 +986,7 @@ void bai_write (void)
     vb->data_type = DT_GNRIC; // to avoid error in piz_dis_qname that can be called by RECONSTRUCT->ASSPIZ
 
     char filename[strlen(txt_file->name) + 5];
-    sprintf (filename, "%s.%s", txt_file->name, IS_BAI ? "bai" : "tbi");
+    snprintf (filename, sizeof(filename), "%s.%s", txt_file->name, IS_BAI ? "bai" : "tbi");
 
     file_remove (filename, true);
 
@@ -1080,14 +1080,14 @@ void bai_write (void)
             "txt_file->bai_linear not perfectly consumed: len=%u next=%u", txt_file->bai_linear.len32, (int)txt_file->bai_linear.next);
 
     if (IS_BAI)
-        ASSGOTO (fwrite (vb->txt_data.data, vb->txt_data.len, 1, fp) == 1, 
+        ASSGOTO (file_fwrite (fp, vb->txt_data.data, vb->txt_data.len) == vb->txt_data.len,  
                  _WRN"Failed to write %s. fwrite: %s", filename, arch_str_error());
 
     // TBI needs to be BGZF-compressed
     else {
         bgzf_compress_tbi();
 
-        ASSGOTO (fwrite (vb->comp_txt_data.data, vb->comp_txt_data.len, 1, fp) == 1, 
+        ASSGOTO (file_fwrite (fp, vb->comp_txt_data.data, vb->comp_txt_data.len) == vb->comp_txt_data.len, 
                  _WRN"Failed to write %s. fwrite: %s", filename, arch_str_error());
         
         buf_destroy (vb->comp_txt_data);

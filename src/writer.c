@@ -417,14 +417,14 @@ static inline void writer_drop_lines (VbInfo *v, uint32_t start_line, uint32_t n
     if (!v->is_dropped)
         v->is_dropped = writer_get_is_dropped (v->vblock_i);
 
-    #define DROPL(l) bits_set (v->is_dropped, start_line + (l))
+    #define DROPL(l) bits_set (v->is_dropped, start_line + (l));
     
     // shortcuts for the most common cases
     switch (num_lines) {
-        case 5  : DROPL(4); // fall through
-        case 4  : DROPL(3); 
-        case 3  : DROPL(2); 
-        case 2  : DROPL(1); 
+        case 5  : DROPL(4); [[fallthrough]];
+        case 4  : DROPL(3); [[fallthrough]];
+        case 3  : DROPL(2); [[fallthrough]];
+        case 2  : DROPL(1); [[fallthrough]];
         case 1  : DROPL(0); break;
         default : bits_set_region (v->is_dropped, start_line, num_lines);
     }
@@ -803,7 +803,7 @@ static void writer_add_SAM_plan (void)
         writer_add_trivial_plan (SAM_COMP_MAIN, PLAN_FULL_VB);
 }
 
-static noreturn void writer_report_count (void)
+[[noreturn]] static void writer_report_count (void)
 {
     uint64_t count=0;
     for_buf (ReconPlanItem, p, z_file->recon_plan) 

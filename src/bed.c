@@ -84,7 +84,7 @@ void bed_seg_finalize (VBlockP vb)
     Container_13 top_level = { 
         .repeats      = vb->lines.len32,
         .is_toplevel  = true,
-        .nitems_lo    = 13,
+        .n_items      = 13,
         .items        = { { .dict_id = { _BED_CHROM   }, .separator = "\t" },
                           { .dict_id = { _BED_START   }, .separator = "\t" },
                           { .dict_id = { _BED_END     }, .separator = "\t" },
@@ -103,7 +103,7 @@ void bed_seg_finalize (VBlockP vb)
     // BED can have between 3 and 12 columns - remove redundant columns
     if (segconf.bed_num_flds < 12) {
         memmove (&top_level.items[segconf.bed_num_flds], &top_level.items[12], sizeof (ContainerItem));
-        top_level.nitems_lo = segconf.bed_num_flds + 1;
+        top_level.n_items = segconf.bed_num_flds + 1;
         top_level.items[segconf.bed_num_flds-1].separator[0] = 0;    
     }
 
@@ -161,7 +161,7 @@ SPECIAL_RECONSTRUCTOR (bed_piz_special_BCOUNT)
 
 rom bed_seg_txt_line (VBlockP vb, rom line, uint32_t remaining_txt_len, bool *has_13)     // index in vb->txt_data where this line starts
 {
-    typedef enum { BED_CHROM, START, END, NAME, SCORE, STRAND, TSTART, TEND, RGB, BCOUNT, BSIZES, BSTARTS } Columns UNUSED;
+    typedef enum { BED_CHROM, START, END, NAME, SCORE, STRAND, TSTART, TEND, RGB, BCOUNT, BSIZES, BSTARTS } Columns 𝓊𝓃𝓊𝓈ℯ𝒹;
     #define MAYBE_END_HERE(f) if (segconf.bed_num_flds == (f)+1) goto eol;
 
     str_split_by_tab (line, remaining_txt_len, segconf.bed_num_flds ? segconf.bed_num_flds : 12, 

@@ -1023,8 +1023,8 @@ void mgzip_uncompress_one_block (VBlockP vb, GzBlockZip *bb, Codec codec)
     if (flag_show_bgzf)
         iprintf ("UNCOMPRESS %s thread=%-7s%-11s digest=%08x %s%s%s\n",
                  codec_name (codec), threads_am_i_main_thread() ? "MAIN" : "COMPUTE", 
-                 cond_str (vb->vblock_i, " vb=", VB_NAME), this_block_digest, dis_GzBlockZip(vb, bb).s, 
-                 cond_str (bb->txt_size, " uncomp[5]=", str_to_printable_(Btxt(bb->txt_index), MIN_(5, Ltxt - bb->txt_index)).s),
+                 cond_StrText (vb->vblock_i, " vb=", vb_name(VB)), this_block_digest, dis_GzBlockZip(vb, bb).s, 
+                 cond_StrText (bb->txt_size, " uncomp[5]=", str_to_printable_(Btxt(bb->txt_index), MIN_(5, Ltxt - bb->txt_index))),
                  bb->gz_size == BGZF_EOF_LEN ? " EOF" : "");
 
     // discover which gzip library and compression level were used (testing the first few BGZF blocks)
@@ -1270,7 +1270,7 @@ void mgzip_zip_init_vb (VBlockP vb)
 
         if (flag_show_bgzf)
             iprintf ("MOVE_PREV  %-4s thread=MAIN   %-11s                 %s\n",
-                     codec_name (txt_file->effective_codec), cond_str (vb->vblock_i, " vb=", VB_NAME), 
+                     codec_name (txt_file->effective_codec), cond_StrText (vb->vblock_i, " vb=", vb_name(VB)), 
                      dis_GzBlockZip(vb, bb).s);
     }
 
@@ -1287,7 +1287,7 @@ static void bgzf_show_compress (VBlockP vb, int32_t gz_blk_i/*# of block in file
     iprintf ("COMPRESS thread=%-7s %-7s gz_blk_i=%-3d comp_txt_data.i=%-8u bsize=%-5u txt_data.i=%-8d isize=%-5u gz_digest=%08x%s%s\n",
              threads_am_i_main_thread() ? "MAIN" : threads_am_i_writer_thread() ? "WRITER" : "COMPUTE", VB_NAME, gz_blk_i,
              comp_index, comp_len, txt_index, isize, gz_digest,
-             cond_str (isize, " uncomp[5]=", str_to_printable_(txt, MIN_(isize, 5)).s),
+             cond_StrText (isize, " uncomp[5]=", str_to_printable_(txt, MIN_(isize, 5))),
              comp_len == BGZF_EOF_LEN ? " EOF" : "");
 }
 
@@ -1302,7 +1302,7 @@ static void bgzf_failed_exact_verification (void)
     WARN (_FYI "%s %s A different gz-recompression method was used.", z_file->basename, NON_EXACT_ERROR);
 }
 
-static void bgzf_failed_exact_verification_one_block (VBlockP vb, const BgzfBlockPiz *restrict block, uint32_t this_block_digest, STRp(gz_data))
+static void bgzf_failed_exact_verification_one_block (VBlockP vb, const BgzfBlockPiz *RESTRICT block, uint32_t this_block_digest, STRp(gz_data))
 {
     if (!test_and_set_relaxed (txt_file->exact_failed_verification)) { // once per file
         uint64_t gz_blk_i = vb->vb_mgzip_i + BNUM64(vb->gz_blocks, block);
@@ -1324,7 +1324,7 @@ static void bgzf_failed_exact_verification_one_block (VBlockP vb, const BgzfBloc
 }
 
 // BGZF compute thread (in PIZ)
-static void bgzf_compress_one_block (VBlockP vb, const BgzfBlockPiz *restrict block)
+static void bgzf_compress_one_block (VBlockP vb, const BgzfBlockPiz *RESTRICT block)
 {
     START_TIMER;
 

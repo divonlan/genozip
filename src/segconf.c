@@ -342,7 +342,6 @@ void segconf_zip_initialize (void)
             .PL_mux_by_DP          = flag.force_PLy ? yes : unknown,
             .CY_con_snip_len       = sizeof (segconf.CY_con_snip),
             .QT_con_snip_len       = sizeof (segconf.QT_con_snip),
-            .CB_con_snip_len       = sizeof (segconf.CB_con_snip),
 
             // FASTQ stuff
             .deep_qtype            = QNONE,     // no deep

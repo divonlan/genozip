@@ -240,7 +240,7 @@ COMPRESSOR_CALLBACK (sam_zip_BD_BI)
     ctx = CTX(OPTION_BD_BI);
     buf_alloc_exact (vb, ctx->interlaced, bd_len * 2, uint8_t, "interlaced");
 
-    uint8_t *restrict next = B1ST8 (ctx->interlaced);
+    uint8_t *RESTRICT next = B1ST8 (ctx->interlaced);
     rom after = bd + bd_len;
     while (bd < after) {
         *next++ = *bd;
@@ -272,9 +272,9 @@ SPECIAL_RECONSTRUCTOR (sam_piz_special_BD_BI)
         ctx_set_encountered (vb, bdbi_ctx);
     }
 
-    char *restrict dst = BAFTtxt;
+    char *RESTRICT dst = BAFTtxt;
     char *after = dst + vb->seq_len;
-    int8_t *restrict src = B1ST(int8_t, bdbi_ctx->interlaced);
+    int8_t *RESTRICT src = B1ST(int8_t, bdbi_ctx->interlaced);
 
     if (ctx->dict_id.num == _OPTION_BD_Z)
         for (; dst < after; src+=2, dst++) *dst = *src;
@@ -628,7 +628,7 @@ done:
     return NO_NEW_VALUE;
 }
 
-// also called for YA:Z and YO:Z
+// also called for YA:Z and YO:Z Dragen-XG:Z
 bool sam_seg_0A_pos_cb (VBlockP vb, ContextP ctx, STRp(oa_pos), uint32_t repeat)
 {
     seg_pos_field (vb, ctx->did_i, SAM_POS, 0, 0, STRa(oa_pos), 0, oa_pos_len);
@@ -641,15 +641,15 @@ bool sam_seg_0A_pos_cb (VBlockP vb, ContextP ctx, STRp(oa_pos), uint32_t repeat)
 static void sam_seg_OA_Z (VBlockSAMP vb, STRp(field), unsigned add_bytes)
 {
     static const Container_6 container_OA = { 
-        .nitems_lo = 6,          
-        .repeats   = 1,  // faster seg if this happens to be correct 
-        .repsep    = { ';' }, // including on last repeat    
-        .items     = { { .dict_id = { _OPTION_OA_RNAME  }, .separator = {','} },  
-                       { .dict_id = { _OPTION_OA_POS    }, .separator = {','} },  
-                       { .dict_id = { _OPTION_OA_STRAND }, .separator = {','} },  
-                       { .dict_id = { _OPTION_OA_CIGAR  }, .separator = {','} },  
-                       { .dict_id = { _OPTION_OA_MAPQ   }, .separator = {','} },  
-                       { .dict_id = { _OPTION_OA_NM     },                    } } 
+        .n_items = 6,          
+        .repeats = 1,  // faster seg if this happens to be correct 
+        .repsep  = { ';' }, // including on last repeat    
+        .items   = { { .dict_id = { _OPTION_OA_RNAME  }, .separator = {','} },  
+                     { .dict_id = { _OPTION_OA_POS    }, .separator = {','} },  
+                     { .dict_id = { _OPTION_OA_STRAND }, .separator = {','} },  
+                     { .dict_id = { _OPTION_OA_CIGAR  }, .separator = {','} },  
+                     { .dict_id = { _OPTION_OA_MAPQ   }, .separator = {','} },  
+                     { .dict_id = { _OPTION_OA_NM     },                    } } 
     };
 
     SegCallback callbacks[6] = { [SA_RNAME]=sam_seg_0A_rname_cb, [SA_POS]=sam_seg_0A_pos_cb, [SA_CIGAR]=sam_seg_0A_cigar_cb, [SA_MAPQ]=sam_seg_0A_mapq_cb };
@@ -1581,7 +1581,8 @@ DictId sam_seg_aux_field (VBlockSAMP vb, ZipDataLineSAM𐤐 dl, bool is_bam,
         case _OPTION_XO_Z: COND (MP(BSSEEKER2), sam_seg_bsseeker2_XO_Z (vb, dl, STRa(value), add_bytes));
 
         case _OPTION_XG_Z: COND0 (segconf.sam_has_bismark_XM_XG_XR, sam_seg_bismark_XG_Z (vb, dl, STRa(value), add_bytes))
-                           COND (MP(BSSEEKER2), sam_seg_bsseeker2_XG_Z (vb, dl, STRa(value), add_bytes));
+                           COND0 (MP(BSSEEKER2), sam_seg_bsseeker2_XG_Z (vb, dl, STRa(value), add_bytes))
+                           COND (MP(EXPHUNTER) || segconf.running, sam_exphunter_XG_Z (vb, dl, STRa(value), add_bytes));
 
         case _OPTION_XM_Z: COND0 (segconf.sam_has_bismark_XM_XG_XR, sam_seg_bismark_XM_Z (vb, dl, OPTION_XM_Z, SAM_SPECIAL_BISMARK_XM, STRa(value), add_bytes))
                            COND (MP(BSSEEKER2), sam_seg_bsseeker2_XM_Z (vb, dl, STRa(value), add_bytes));

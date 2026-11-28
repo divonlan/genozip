@@ -95,7 +95,7 @@ void ref_make_create_range (VBlockP vb)
     r->range_id = vb->vblock_i-1;
 
     // NEW
-    uint64_t *restrict bitmap_words = r->ref.words;
+    uint64_t *RESTRICT bitmap_words = r->ref.words;
     uint64_t word_i=0, current_word=0, len_so_far=0;
     int bits_in_word = 0;
 

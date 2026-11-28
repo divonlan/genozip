@@ -548,17 +548,19 @@ int huffman_uncompress (Did did_i, bytes comp, STRc(uncomp))
     }
 
     // new codec starting 15.0.68. Files up to 15.0.64 didn't have SEC_HUFFMAN and a trival new codec huffman was produced in huffman_piz_read_all
-    bool new_codec = VER2(15,68) || !VER2(15,65); 
+    if (VER2(15,68) || !VER2(15,65)) 
+        for (int i=prefix_len; i < uncomp_len; i++) 
+            uncomp[i] = huffman_uncompress_get_c;
 
-    for (int i=prefix_len; i < uncomp_len; i++) {
-        uint8_t c = huffman_uncompress_get_c;
-                    
-        uncomp[i] = new_codec           ? c
-                  // backcomp for QNAME 15.0.65-15.0.67
-                  : (!h->master_len)    ? c
-                  : (i < h->master_len) ? (c ^ (uint8_t)h->master[i])
-                  :                       (c ^ (uint8_t)h->master[h->master_len-1]); // xor with last master char as to hopefully bring the range of the uncomp characters beyond the master to the similar range as the characters xored with the master                        
-    }
+    // backcomp for QNAME 15.0.65-15.0.67
+    else
+        for (int i=prefix_len; i < uncomp_len; i++) {
+            uint8_t c = huffman_uncompress_get_c;
+                        
+            uncomp[i] = (!h->master_len)    ? c
+                      : (i < h->master_len) ? (c ^ (uint8_t)h->master[i])
+                      :                       (c ^ (uint8_t)h->master[h->master_len-1]); // xor with last master char as to hopefully bring the range of the uncomp characters beyond the master to the similar range as the characters xored with the master                        
+        }
 
     return huffman_uncompress_comp_len;
 }

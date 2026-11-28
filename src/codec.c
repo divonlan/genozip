@@ -17,6 +17,7 @@
 #include "mgzip.h"
 #include "sorter.h"
 #include "arch.h"
+#include "sorter.h"
 
 #define BEST_LOCK_IN_THREASHOLD 4 // --best: number of VBs that agree on the codec, after which we lock it in --best
 #define DATA_LEN_HTS_OK (1 KB)    // --best: if data is smaller than this, switching between RANs and ARITH codecs is still considered consistent
@@ -122,70 +123,32 @@ void codec_initialize (void)
 
 typedef struct {
     Codec codec;
-    float size;
-    float clock; // POSIX clock ticks (CLOCKS_PER_SEC=1000000)
+    double size;
+    double clock; // POSIX clock ticks (CLOCKS_PER_SEC=1000000)
 } CodecTest;
 
-static rom curr_tag;
-static SORTER (codec_assign_sorter)
+ASCENDING_SORTER (sort_by_size, CodecTest, size)
+
+static Codec codec_pick_winner (CodecTest *tests, int num_tests, double tolerance, Codec preferred_codec)
 {
-    int winner, line, level=-1;
-    #define DECIDE(x) ({ winner = (x); line=__LINE__; goto done; })
+    // pass 1: find smallest size
+    double min_size = 16 MB;
+    for (int i=0; i < num_tests; i++)
+        MINIMIZE(min_size, tests[i].size);
 
-    CodecTest *t1 = (CodecTest *)a;
-    CodecTest *t2 = (CodecTest *)b;
-    
-    // in --fast mode - if one is significantly faster with a modest size hit, take it. Otherwise, take the best.
-    if (flag.fast) {
-        if (t1->clock < t2->clock * 0.80 && t1->size < t2->size * 1.3) DECIDE (-1); // t1 has 20% or more better time with at most 30% size hit
-        if (t2->clock < t1->clock * 0.80 && t2->size < t1->size * 1.3) DECIDE (1); 
-    }
+    // past 2: pick a codec from those smaller than (tolerance * min_size): either the fastest or preferred_codec
+    int fastest = -1;
+    for (int i=0; i < num_tests; i++)
+        if (tests[i].size <= tolerance * min_size) {
+            // prefered codec is acceptable - pick it. used for --best: so it doesn't oscillate between very similar codecs
+            if (tests[i].codec == preferred_codec)  
+                return preferred_codec;
 
-    // in --best mode, or in normal mode if speed is fast enough in both cases, we take the smallest size, regardless of speed
-    if (flag.best || (t1->clock <= 150 && t2->clock <= 150)) {
-        if (t1->size != t2->size) DECIDE (ASCENDING (CodecTest, size));
-        else                      DECIDE (ASCENDING (CodecTest, clock));
-    }
+            else if (fastest == -1 || tests[i].clock < tests[fastest].clock) 
+                fastest = i;
+        }
 
-    // if both are tiny, take the fastest
-    if (t1->size < 500 && t2->size < 500 && t1->clock != t2->clock)
-        DECIDE (ASCENDING (CodecTest, clock));
-
-    static struct { float size, time; } threasholds[] = {
-    //    size   time
-        { 0.96,  0.20 }, 
-        { 0.97,  0.33 }, 
-        { 0.98,  0.50 }, 
-        { 0.985, 0.67 },
-        { 0.99,  0.85 } 
-    };
-
-    for (level=0; level < ARRAY_LEN(threasholds); level++) {
-        if (t1->size  < t2->size  * threasholds[level].size) DECIDE (-1); // t1 has significantly better size
-        if (t2->size  < t1->size  * threasholds[level].size) DECIDE (1); // t2 has significantly better size
-
-        // case: size is similar, select for significant difference in time 
-        if (t1->clock < t2->clock * threasholds[level].time) DECIDE (-1); // t1 has significantly better time
-        if (t2->clock < t1->clock * threasholds[level].time) DECIDE (1); // t2 has significantly better time
-    }
-
-    // if size is exactly the same - choose the lower-index codec (so to pick non-packing version of RAN and ART)
-    if (t1->size == t2->size)
-        DECIDE (ASCENDING(CodecTest, codec));
-
-    // time and size are very similar (within %1 and 15% respectively) - select for smaller size
-    DECIDE (ASCENDING(CodecTest, size));
-
-done:
-    if (flag.debug_codec) {
-        rom c1 = codec_name (t1->codec), c2 = codec_name (t2->codec);
-        iprintf ("%-15s winner=%-4s line=%u %7s | %4s.size=%-5.0f %4s.size=%-5.0f %4s/%-4s=%-6.2f %4s/%-4s=%-6.2f | clock: %4s.time=%-6.0f %4s.time=%-6.0f %4s/%-4s=%-5.2f %4s/%-4s=%-5.2f\n",
-                curr_tag, (winner < 0)?c1 : (winner > 0)?c2 : "-", line, cond_int (level>=0, "level=", level), 
-                c1, t1->size,  c2, t2->size,  c1, c2, t1->size  / t2->size,  c2, c1, t2->size  / t1->size,
-                c1, t1->clock, c2, t2->clock, c1, c2, t1->clock / t2->clock, c2, c1, t2->clock / t1->clock);
-    }
-    
-    return winner;
+    return tests[fastest].codec;
 }
 
 // this function tests each of our generic codecs on a 100KB sample of local or b250 data, and assigns the best one based on 
@@ -228,23 +191,21 @@ static inline bool vb_1_not_representative (VBlockP vb, ContextP ctx, bool is_lo
 // note: must be called with zctx->assign_codec_mutex[] locked
 static void codec_commit_to_zf_ctx (uint32_t data_len, Codec v_codec, Codec *z_codec, uint8_t *z_codec_count)
 {
-    // not best: just commit the z_codec without discretion
-    if (!flag.best)
-        *z_codec = v_codec; 
-
     // case: --best: codec remains (at least within codec family) - increment counter
-    else if (v_codec == *z_codec || 
-        (is_rans (v_codec) && is_rans (*z_codec)) || 
-        (is_arith (v_codec) && is_arith (*z_codec)) || 
-        (data_len < DATA_LEN_HTS_OK && is_hts (v_codec) && is_hts (*z_codec))) // if data size for this field in this VB is tiny, accept as consistent even if flipping between rans and arith
-        
-        *z_codec_count = MIN_(255, 1+(int)*z_codec_count);    
-   
-    // codec family changed - update z_codec and reset counter
-    else { 
-        *z_codec_count = 0; 
-        *z_codec = v_codec; 
-    }
+    if (flag.best) {
+        if (v_codec == *z_codec || 
+            (is_rans (v_codec) && is_rans (*z_codec)) || 
+            (is_arith (v_codec) && is_arith (*z_codec)) || 
+            (data_len < DATA_LEN_HTS_OK && is_hts (v_codec) && is_hts (*z_codec))) // if data size for this field in this VB is tiny, accept as consistent even if flipping between rans and arith
+            
+            *z_codec_count = MIN_(BEST_LOCK_IN_THREASHOLD, 1+(int)*z_codec_count);    
+    
+        // codec family changed - update z_codec and reset counter
+        else  
+            *z_codec_count = 1;
+    } 
+
+    *z_codec = v_codec; 
 }
 
 // pulls buf->data into L1/L2 cache
@@ -265,7 +226,7 @@ static void codec_warm_cache (VBlockP vb, ContextP ctx, Buffer *buf, LocalGetLin
             sum += data[i];
     }
     
-    asm volatile ("" : : "r"(sum) : "memory"); // ensure calcualtion doesn't get optimized out;
+    asm volatile ("" : : "r"(sum) : "memory"); // ensure calculation doesn't get optimized out;
 }
 
 static Codec codec_ART_codec_matching_best_RAN (CodecTest *tests) // the 4 RAN* tests
@@ -307,7 +268,7 @@ Codec codec_assign_best_codec (VBlockP vb,
     // THREAD SAFETY: 
     // - zctx->{lcodec,bcodec,lcodec_count,bcodec_count}: access protected by zctx->assign_codec_mutex[]
     // - zctx->lcodec_hard_coded immutable after segconf
-    Codec *restrict selected_codec = is_local?&ctx->lcodec       : is_b250?&ctx->bcodec       : &non_ctx_codec;
+    Codec *RESTRICT selected_codec = is_local?&ctx->lcodec       : is_b250?&ctx->bcodec       : &non_ctx_codec;
     Codec zselected_codec          = is_local?zctx->lcodec       : is_b250?zctx->bcodec       : CODEC_UNKNOWN ;
     uint8_t zselected_codec_count  = is_local?zctx->lcodec_count : is_b250?zctx->bcodec_count : 0;
 
@@ -323,7 +284,7 @@ Codec codec_assign_best_codec (VBlockP vb,
         *selected_codec = CODEC_RANB;
 
     // if --best, we accept a codec that's been selected by 5 previous VBs in a row
-    else if (flag.best && zselected_codec != CODEC_UNKNOWN && zselected_codec_count >= BEST_LOCK_IN_THREASHOLD)
+    else if (flag.best && zselected_codec && zselected_codec_count == BEST_LOCK_IN_THREASHOLD)
         *selected_codec = zselected_codec;
 
     // if --best, we invalidate (=re-test) a codec previously seleceted if its not yet been selected by (BEST_LOCK_IN_THREASHOLD) VBs in row
@@ -336,7 +297,7 @@ Codec codec_assign_best_codec (VBlockP vb,
         *selected_codec = CODEC_UNKNOWN;
 
     // if not reassigning, we inherit from z_file if its set by a previous VB
-    else if (!flag.best && zselected_codec != CODEC_UNKNOWN) 
+    else if (!flag.best && zselected_codec) 
         *selected_codec = zselected_codec;
 
     if (*selected_codec != CODEC_UNKNOWN) 
@@ -344,8 +305,9 @@ Codec codec_assign_best_codec (VBlockP vb,
 
     CodecTest tests[] = { { CODEC_NONE }, 
                           { CODEC_RAN0 }, { CODEC_RANA }, { CODEC_RANB }, { CODEC_RANV }, { CODEC_RANW }, // must be before ART*, and CODEC_RANW must be last
-                          { }, // placeholder for the ART* codec corresponding to the best RAN* codec (always comes after CODEC_RANW)
-                          { CODEC_BZ2  }, { CODEC_BSC  }, { CODEC_LZMA } 
+                          { .size = 16 MB }, // placeholder for the ART* codec corresponding to the best RAN* codec (always comes after CODEC_RANW) (16 MB makes sure it doesn't get selected if not populated)
+                          { .size = 16 MB }, // 2nd placeholder: used if --best: placeholder previous codec if ART that doesn't match corresponding ART
+                          { CODEC_BZ2  },  { CODEC_ST  }, { CODEC_BSC  }, { CODEC_LZMA } 
                         }; 
     
     unsigned num_tests = ARRAY_LEN(tests);
@@ -354,7 +316,7 @@ Codec codec_assign_best_codec (VBlockP vb,
     if (!flag.best && vb == evb) 
         num_tests -= 2;
 
-    // --no-lzma: remove LZMA if not already
+    // --no-lzma (including --fast): remove LZMA if not already removed
     else if (flag.no_lzma)
         num_tests--;
 
@@ -375,13 +337,19 @@ Codec codec_assign_best_codec (VBlockP vb,
     if (data->len < MIN_LEN_FOR_COMPRESSION) 
         goto done; // if too small - don't assign - compression will use CODEC_NONE and the next VB can try to select
 
+    // warm L1/L2 cache for both input and output buffer, so we don't disadvantage the first codec
     LocalGetLineCB *callback = (is_local && !data_override && !ctx->no_callback) ? zip_get_local_data_callback (vb->data_type, ctx) : NULL;
     codec_warm_cache (vb, ctx, callback ? NULL : data, callback); // pull buf->data into L1/L2 cache
 
+    buf_alloc_exact (vb, vb->z_data_test, CODEC_ASSIGN_SAMPLE_SIZE * 2, char, "z_data_test");
+    codec_warm_cache (vb, ctx, &vb->z_data_test, NULL);
+    vb->z_data_test.len = 0;
     vb->z_data_test.param = true; // testing
         
     // measure the compressed size and duration for a small sample of of the local data, for each codec
-    for (unsigned t=0; t < num_tests; t++) {
+    for (int t=0; t < num_tests; t++) {
+        if (!tests[t].codec) continue; // skip the 2nd placeholder if not used
+
         *selected_codec = tests[t].codec;
 
         if (flag.show_time) codec_show_time (vb, "Assign", ctx->tag_name, *selected_codec);
@@ -402,28 +370,29 @@ Codec codec_assign_best_codec (VBlockP vb,
 
         // the best ART* codec almost always corresponds to the best RAN* codec: now that we have tested all 4 RAN* 
         // codecs (which are *much* faster than ART*), we test just the single ART codec corresponding to the best RAN codec
-        if (*selected_codec == CODEC_RANW) // last of the 4 RAN codecs (ex. RAN0)
+        if (*selected_codec == CODEC_RANW) { // last of the 4 RAN codecs (ex. RAN0)
             tests[t+1].codec = codec_ART_codec_matching_best_RAN (&tests[t-3]);  
+    
+            // if --best and previously selected a different ART - the old ART is a candidate as well
+            if (flag.best && zselected_codec != tests[t+1].codec && is_arith (zselected_codec))
+                tests[t+2].codec = zselected_codec;
+        }
     }
 
-    // sort codec by our selection criteria
-    curr_tag = ctx ? ctx->tag_name : st_name (st);
-    qsort (tests, num_tests, sizeof (CodecTest), codec_assign_sorter);
-
-    // --best: if we already have an assigned codec and this codec came in 2nd but has the
-    // compression as the first, then keep it - so we don't constantly oscillate between two very similar codecs (eg. ARTb and ARTB)
-    if (flag.best && zselected_codec != CODEC_UNKNOWN && zselected_codec == tests[1].codec && tests[0].size == tests[1].size)
-        *selected_codec = zselected_codec;
-
-    // assign the best codec - the first one in the sorted array - and commit it to zctx
-    else
-        *selected_codec = tests[0].codec;
+    // we choose the fastest codec from all codecs up to this much worse size than the best codec
+    #define TOLERANCE_FAST    1.15  // --fast:  15% 
+    #define TOLERANCE_DEFAULT 1.02  // default: 2%
+    #define TOLERANCE_BEST    1.005 // --best:  0.5%
+    *selected_codec = codec_pick_winner (
+        tests, num_tests,
+        flag.fast?TOLERANCE_FAST : flag.best?TOLERANCE_BEST : TOLERANCE_DEFAULT,    
+        flag.best ? zselected_codec : CODEC_UNKNOWN); // --best: if we already have an assigned codec, prefer it if it acceptible
 
     // save the assignment for future VBs, but not in --best, where each VB tests on its own.
     // note: for local (except in --fast), we don't commit for vb=1 if vb_1_not_representative  
     // (ok for --best as we count (BEST_LOCK_IN_THREASHOLD) anyway))
     if (vb->txt_data.len > MIN_(4 MB, segconf.vb_size / 2) && // don't let tiny VBs (e.g. SAM PRIM/DEPN or final VB of the file) set the codec for everyone
-        *selected_codec != CODEC_UNKNOWN && zctx) {
+        *selected_codec && zctx) {
 
         if (is_b250)
             codec_commit_to_zf_ctx (save_data_len, ctx->bcodec, &zctx->bcodec, &zctx->bcodec_count);
@@ -436,16 +405,22 @@ Codec codec_assign_best_codec (VBlockP vb,
     }
 
     if (flag_is_set (show_codec, zctx ? zctx->dict_id : DICT_ID_NONE)) {
-        iprintf ("%-8s %-12s %-5s %6.1fX   *[%-4s %5d B %6d μs]  [%-4s %5d B %6d μs]  [%-4s %5d B %6d μs]  [%-4s %5d B %6d μs]  [%-4s %5d B %6d μs]  [%-4s %5d B %6d μs]%s\n", 
+
+        qsort (tests, num_tests, sizeof(CodecTest), sort_by_size);
+        
+        int count = (!flag.best)?0 : is_local?zctx->lcodec_count : is_b250?zctx->bcodec_count : 0; // in --best: count how many consecutive (out of order) VBs agree on the best codec
+
+        #define AS(n) ((*selected_codec == tests[n].codec) ? "*" : " ")
+        iprintf ("%-8s %-12.12s %-5s %6.1fX   %s[%-4s %5d B %6d μs] %s[%-4s %5d B %6d μs] %s[%-4s %5d B %6d μs] %s[%-4s %5d B %6d μs] %s[%-4s %5d B %6d μs] %s[%-4s %5d B %6d μs]%s\n", 
                  VB_NAME, ctx ? ctx->tag_name : &st_name (st)[4], ctx ? &st_name (st)[4] : "SECT",
-                 (float)data->len / tests[0].size,
-                 codec_name (tests[0].codec), (int)tests[0].size, (int)tests[0].clock,
-                 codec_name (tests[1].codec), (int)tests[1].size, (int)tests[1].clock,
-                 codec_name (tests[2].codec), (int)tests[2].size, (int)tests[2].clock,
-                 codec_name (tests[3].codec), (int)tests[3].size, (int)tests[3].clock,
-                 codec_name (tests[4].codec), (int)tests[4].size, (int)tests[4].clock,
-                 codec_name (tests[5].codec), (int)tests[5].size, (int)tests[5].clock,
-                 ((is_local && flag.best && zctx->lcodec_count >= BEST_LOCK_IN_THREASHOLD) || (is_b250 && flag.best && zctx->bcodec_count >= BEST_LOCK_IN_THREASHOLD)) ? " --best-LOCK-IN" : "");
+                 (double)data->len / tests[0].size,
+                 AS(0), codec_name (tests[0].codec), (int)tests[0].size, (int)tests[0].clock,
+                 AS(1), codec_name (tests[1].codec), (int)tests[1].size, (int)tests[1].clock,
+                 AS(2), codec_name (tests[2].codec), (int)tests[2].size, (int)tests[2].clock,
+                 AS(3), codec_name (tests[3].codec), (int)tests[3].size, (int)tests[3].clock,
+                 AS(4), codec_name (tests[4].codec), (int)tests[4].size, (int)tests[4].clock,
+                 AS(5), codec_name (tests[5].codec), (int)tests[5].size, (int)tests[5].clock,
+                 (count == BEST_LOCK_IN_THREASHOLD) ? " --best:🔒" : cond_int (count, " --best:count=", count));
         fflush (info_stream);
     }
 

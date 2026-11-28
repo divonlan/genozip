@@ -35,7 +35,7 @@ void vcf_reset_line (VBlockP vb_)
         CTX(reset_ctx_specific[i])->ctx_specific = 0;
     
     if (IS_ZIP) {
-        memset (B1ST16(CTX(VCF_FORMAT)->sf_i), 0xff, MAX_DICTS * sizeof (uint16_t));  // set all sf_i to NO_SF_I
+        memset (B1ST16(CTX(VCF_FORMAT)->sf_i), 0xff, NUM_DICTS * sizeof (uint16_t));  // set all sf_i to NO_SF_I
         memset (&vb->idx, 0xff, sizeof (vb->idx)); // set all idx to -1
     }
 

@@ -338,7 +338,7 @@ static void *gencomp_do_offload (void *info_)
     info->comp_len = compress_depn_buf (&depn.thread_data_comp);
 
     START_TIMER;
-    ASSERT (1 == fwrite (STRb(depn.thread_data_comp), 1, depn.fp), 
+    ASSERT (depn.thread_data_comp.len == file_fwrite (depn.fp, STRb(depn.thread_data_comp)), 
             "Failed to write %"PRIu64" bytes to temporary file %s: %s", depn.thread_data_comp.len, depn.name, arch_str_error());
     COPY_TIMER_EVB (gencomp_do_offload_write);
 

@@ -93,9 +93,9 @@ void vcf_add_line_numbers_seg_initialize (VBlockVCFP vb)
 {
     // container just for adding a prefix to the delta-encoded line number (the container is all_the_same)
     static const Container_1 line_number_container = {
-        .repeats   = 1,
-        .nitems_lo = 1,
-        .items     = { { .dict_id = { _VCF_LINE_NUM } } }
+        .repeats = 1,
+        .n_items = 1,
+        .items   = { { .dict_id = { _VCF_LINE_NUM } } }
     };
 
     // create a b250 and dict entry for VCF_LINE_NUM, VCF_ID - these become "all_the_same" so no need to seg them explicitly hereinafter        

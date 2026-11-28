@@ -25,7 +25,7 @@
 
 #define profiled \
         file_open_z, file_close, buf_low_level_free, buflist_find_buf, buflist_sort, buflist_test_overflows_do,\
-        read, compute, compressor_bz2, compressor_lzma, compressor_bsc, \
+        read, compute, compressor_bz2, compressor_lzma, compressor_bsc, compressor_st, \
         write, zriter_write, piz_read_one_vb, vb_get_vb, segconf_calculate,\
         compressor_domq, compressor_acgt, codec_acgt_pack, compressor_xcgt, mgzip_uncompress_during_read, igzip_uncompress_during_read, \
         b250_zip_generate, zip_generate_local, zip_compress_ctxs, ctx_merge_in_vb_ctx, wait_for_merge,\
@@ -98,10 +98,10 @@
         gencomp_absorb_vb_gencomp_lines, gencomp_flush, gencomp_offload_DEPN_to_disk, gencomp_reread_lines_as_prescribed, gencomp_do_offload_write, \
         compress_depn_buf,  \
         bai_write, bai_calculate_one_vb, bai_get_line, \
-        show_bai, \
+        show_bai, bitulim_worker, bitulim_do, \
         tmp0, tmp1, tmp2, tmp3, tmp4, tmp5, tmp6, tmp7, tmp8, tmp9, \
-        compress_field[MAX_DICTS], /* ZIP: measures codec compress time */ \
-        seg_recon_field[MAX_DICTS] /* ZIP: seg time of each field, PIZ: recon time of each field */ 
+        compress_field[NUM_DICTS], /* ZIP: measures codec compress time */ \
+        seg_recon_field[NUM_DICTS] /* ZIP: seg time of each field, PIZ: recon time of each field */ 
 
 typedef union {
     struct { uint64_t count:26, time:38; }; 
@@ -193,6 +193,9 @@ extern void profiler_account (VBlockP vb, rom res_name, VbProfiledRes *res, Prof
 #define COPY_TIMER_COMPRESS_BY_CODEC(res) \
     ({ if (HAS_SHOW_TIME(vb) && !in_assign_codec) COPY_TIMER(res); }) // account only if not running from codec_assign_best_codec, because it accounts for itself
 
+#define COPY_TIMER_COMPRESS_BY_CODEC2(cond,resT,resF) \
+    ({ if (HAS_SHOW_TIME(vb) && !in_assign_codec) { if (cond) COPY_TIMER(resT); else COPY_TIMER(resF); } }) // account only if not running from codec_assign_best_codec, because it accounts for itself
+
 #define COPY_TIMER_COMPRESS_BY_FIELD(ctx) \
     ({ if (HAS_SHOW_TIME(vb) && ctx) COPY_TIMER(compress_field[ctx->did_i]); })
 
@@ -218,7 +221,7 @@ extern void profiler_account (VBlockP vb, rom res_name, VbProfiledRes *res, Prof
 
 #else // no PROFILE
 #define HAS_SHOW_TIME(vb) false
-#define START_TIMER UNUSED ProfilerTime profiler_timer=0
+#define START_TIMER 𝓊𝓃𝓊𝓈ℯ𝒹 ProfilerTime profiler_timer=0
 #define COPY_TIMER_FULL(vb,res,atomic)
 #define COPY_TIMER(res)
 #define COPY_TIMER_EVB(res)

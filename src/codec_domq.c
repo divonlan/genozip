@@ -33,10 +33,10 @@
 #define NUM_Qs (LAST_Q-FIRST_Q+1)
 
 #define declare_domq_contexts(ctx)               \
-             qual_ctx     UNUSED = (ctx);        \
-    ContextP domqruns_ctx UNUSED = qual_ctx + 1; \
-    ContextP qualmplx_ctx UNUSED = qual_ctx + 2; \
-    ContextP divrqual_ctx UNUSED = qual_ctx + 3
+             qual_ctx     𝓊𝓃𝓊𝓈ℯ𝒹 = (ctx);        \
+    ContextP domqruns_ctx 𝓊𝓃𝓊𝓈ℯ𝒹 = qual_ctx + 1; \
+    ContextP qualmplx_ctx 𝓊𝓃𝓊𝓈ℯ𝒹 = qual_ctx + 2; \
+    ContextP divrqual_ctx 𝓊𝓃𝓊𝓈ℯ𝒹 = qual_ctx + 3
  
 static void show_denormalize (VBlockP vb, ContextP qual_ctx, bytes denormalize, const uint32_t lines_with_dom[NUM_Qs], rom cdom_to_dom, uint8_t width, uint8_t num_cdoms)
 {
@@ -718,10 +718,10 @@ static void codec_domq_reconstruct_runs (VBlockP vb, ContextP qual_ctx, ContextP
 
     uint32_t expected_qual_len = missing_qual ? 1 : len; 
     
-    uint8_t *restrict next_in = B8(qual_ctx->local, qual_ctx->next_local);
+    uint8_t *RESTRICT next_in = B8(qual_ctx->local, qual_ctx->next_local);
     uint8_t *after_in = BAFT8(qual_ctx->local);
 
-    char *restrict out = BAFTtxt;
+    char *RESTRICT out = BAFTtxt;
     char *after_out = out + expected_qual_len;
 
     // case: all non-diverse lines contain only dom (after possibly a few initial characters - see defect 2023-04-27). 
@@ -805,7 +805,7 @@ static void codec_domq_reconstruct_divr (VBlockP vb, ContextP divrqual_ctx, Cont
                 len, divrqual_ctx->tag_name, divrqual_ctx->next_local, divrqual_ctx->local.len32);
  
         rom𐤐 divr = Bc(divrqual_ctx->local, divrqual_ctx->next_local);
-        char *restrict next = BAFTtxt;
+        char *RESTRICT next = BAFTtxt;
         for (uint32_t i=0; i < len; i++)
             *next++ = denormalize[(int)divr[i]];
             

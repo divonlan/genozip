@@ -64,7 +64,7 @@ uint16_t buf_decrement_user_count (BufferP buf)
 
 #define reset_memory_pointer(buf)                                                       \
     /* careful to make sure that instructions are not re-ordered in either direction */ \
-    char *old_memory UNUSED = (buf)->memory;                           \
+    char *old_memory 𝓊𝓃𝓊𝓈ℯ𝒹 = (buf)->memory;                           \
     store_release ((buf)->memory, (void*)0);                                            \
     __atomic_thread_fence (__ATOMIC_ACQ_REL); 
 
@@ -90,8 +90,8 @@ rom buf_type_name (ConstBufferP buf)
 
 const StrText1K buf_desc (ConstBufferP buf)
 {
-    #define IS_CONTEXT(obj) ((rom)buf >= (rom)obj->ca.contexts && (rom)buf < (rom)&obj->ca.contexts[MAX_DICTS])
-    #define TAG_NAME(obj) obj->ca.contexts[((rom)buf - (rom)obj->ca.contexts) / (sizeof (obj->ca.contexts) / MAX_DICTS /*note: may be different than sizeof(Context) due to word alignment*/)].tag_name
+    #define IS_CONTEXT(obj) ((rom)buf >= (rom)obj->ca.contexts && (rom)buf < (rom)&obj->ca.contexts[NUM_DICTS])
+    #define TAG_NAME(obj) obj->ca.contexts[((rom)buf - (rom)obj->ca.contexts) / (sizeof (obj->ca.contexts) / NUM_DICTS /*note: may be different than sizeof(Context) due to word alignment*/)].tag_name
 
     if (!buf) return (StrText1K){ .s = "NULL" };
 
@@ -110,7 +110,7 @@ const StrText1K buf_desc (ConstBufferP buf)
              TF(buf->shared), cond_int (buf->memory && vb, " users=", BOLCOUNTER(buf)), TF(buf->promiscuous),
              buf->spinlock, // note: access spinlock fields only if vb is set. If vb=NULL, buf was destroyed, and spinlock should be NULL - if its not, its likely a memory corruption
              cond_int (buf->spinlock && vb, " locked=", buf->spinlock->lock), cond_int (buf->spinlock && vb, " link_count=", buf->spinlock->link_count),
-             unר(buf->funcר), buf->code_line, cond_int (vb, " by vb=", vb->vblock_i));
+             CALLERff(buf->caller), cond_int (vb, " by vb=", vb->vblock_i));
     return desc;
 }
 
@@ -164,7 +164,7 @@ void buf_verify_do (ConstBufferP buf, rom msg, Caller caller)
     BufferSpinlockP spinlock = buf->promiscuous ? buf_lock_promiscuous (buf, caller) : NULL; // prevent frees or reallocs while we're testing
     if (buf->promiscuous && !spinlock) return; // by the time we acquired the lock, buf was already freed
 
-    buf_verify_integrity (buf, THIS_CODE_LINE, msg);
+    buf_verify_integrity (buf, caller, msg);
 
     buf_unlock;
 }
@@ -175,26 +175,23 @@ static void buf_reset (BufferP buf)
     reset_memory_pointer (buf);
 
     VBlockP save_vb    = buf->vb;        // preserve vb because still in vb->buffer_list
-    int32_t save_funcר = buf->funcר;     // preserve func and code_line for buf_list* error reporting
-    int save_line      = buf->code_line;
+    Caller save_caller = buf->caller;     // preserve func and code_line for buf_list* error reporting
 
     memset (buf, 0, sizeof (Buffer)); // make this buffer UNALLOCATED
 
-    buf->vb        = save_vb;
-    buf->funcר     = save_funcר;
-    buf->code_line = save_line;
+    buf->vb     = save_vb;
+    buf->caller = save_caller;
 }
 
 static void buf_init (BufferP buf, char *memory, uint64_t size, bool aligned_64B, Caller caller, rom name)
 {
     // set some parameters before allocation so they can go into the error message in case of failure
-    buf->funcר     = caller.funcר;
-    buf->code_line = caller.code_line;
+    buf->caller = caller;
 
     if (name) 
         buf->nameר = ר(name);
     else
-        ASSERT (buf->nameר, "buffer has no name. func=%s:%u", unר(buf->funcר), buf->code_line);
+        ASSERT (buf->nameר, "buffer has no name. func=%s:%u", CALLERff(buf->caller));
 
     if (!memory) { // malloc or realloc failed
         buflist_show_memory (true, 0, 0);
@@ -297,10 +294,20 @@ void buf_alloc_do (VBlockP vb, BufferP buf, uint64_t requested_size,
 
         buf_verify_integrity (buf, caller, "buf_alloc_do");
 
+        uint64_t old_offset=0, old_size=0;
+        if (aligned_64B && buf->data) {
+            old_offset = buf->data - buf->memory;
+            old_size   = buf->size;
+        }
+
         reset_memory_pointer (buf);
          
         char *new_memory = (char *)buf_low_level_realloc (old_memory, new_size + CTL_SIZE, name, caller);
         buf_init (buf, new_memory, new_size, aligned_64B, caller, name);
+    
+        // case: realloced an aligned_64B buffer and offset changed: move existing data to new offset 
+        if (old_offset/*fast fail*/ && old_offset != buf->data - buf->memory) 
+            memmove (buf->data, buf->memory + old_offset, old_size);
     
         buf_unlock;
     }
@@ -425,13 +432,12 @@ void buf_overlay_do (VBlockP vb,
     ASSERT (bottom_buf->type == BUF_REGULAR,
             "%s: Call from %s:%u: bottom_buf %s in buf_overlay must be a bottom or shm buffer", VB_NAME, CALLERf, buf_desc (bottom_buf).s);
 
-    top_buf->type      = BUF_REGULAR;
-    top_buf->nameר     = ר(name);
-    top_buf->len       = bottom_buf->len;
-    top_buf->funcר     = caller.funcר;
-    top_buf->code_line = caller.code_line;
-    top_buf->shared    = true;
-    top_buf->spinlock  = bottom_buf->spinlock;
+    top_buf->type     = BUF_REGULAR;
+    top_buf->nameר    = ר(name);
+    top_buf->len      = bottom_buf->len;
+    top_buf->caller   = caller;
+    top_buf->shared   = true;
+    top_buf->spinlock = bottom_buf->spinlock;
 
     // note: while we're waiting for the lock, bottom_buf may be reallocing - but this doesn't change spin_lock
     buf_lock (bottom_buf); // locking spinlock shared between top, bottom buffers and all other overlayers
@@ -469,14 +475,14 @@ void buf_superimpose_do (VBlockP vb, BufferP top_buf, BufferP bottom_buf, uint64
             CALLERf, start_in_bottom, (uint64_t)bottom_buf->size);
             
     *top_buf = (Buffer){
-        .type      = BUF_SUPERIMPOSED,
-        .nameר     = ר(name),
-        .funcר     = caller.funcר,
-        .code_line = caller.code_line,
-        .size      = bottom_buf->size - start_in_bottom,
-        .data      = bottom_buf->data + start_in_bottom,
-        .len       = start_in_bottom ? 0 : bottom_buf->len, // copy len if superimposing the entire buffer
-        .memory    = NULL
+        .type   = BUF_SUPERIMPOSED,
+        .nameר  = ר(name),
+        .caller = caller,
+        .size   = bottom_buf->size - start_in_bottom,
+        .data   = bottom_buf->data + start_in_bottom,
+        .len    = start_in_bottom ? 0 : bottom_buf->len, // copy len if superimposing the entire buffer
+        .memory = NULL,
+        .vb     = NULL // not in buf_list
     };
 }
 
@@ -491,17 +497,17 @@ void buf_attach_to_shm_do (VBlockP vb, BufferP buf, void *memory, uint64_t size,
         buf_destroy (*buf);
 
     *buf = (Buffer){
-        .type      = BUF_SHM,
-        .nameר     = ר(name),
-        .funcר     = caller.funcר,
-        .code_line = caller.code_line,
-        .vb        = vb,
-        .memory    = memory,
-        .data      = memory + start, // note: no control area in shm buffers
-        .size      = size,
-        .len       = save_len,
-        .param     = save_param
+        .type   = BUF_SHM,
+        .nameר  = ר(name),
+        .caller = caller,
+        .vb     = vb,
+        .memory = memory,
+        .data   = memory + start, // note: no control area in shm buffers
+        .size   = size,
+        .len    = save_len,
+        .param  = save_param
     };
+    // note: BUF_SHM buffers are not added to buf_list
 }
 
 void buf_free_do (BufferP buf, Caller caller) 
@@ -526,10 +532,10 @@ void buf_free_do (BufferP buf, Caller caller)
                 user_count = buf_decrement_user_count (buf);
 
                 reset_memory_pointer (buf);
-                buf->size = 0;
-                buf->nameר = buf->funcר = 0;
-                buf->code_line = 0;
-                buf->type = BUF_UNALLOCATED;
+                buf->size   = 0;
+                buf->nameר  = 0;
+                buf->caller = (Caller){};
+                buf->type   = BUF_UNALLOCATED;
                 // preserved: vb, promiscuous, shared, spinlock + still on its VB's buffer_list
             }
 
@@ -627,19 +633,11 @@ void buf_destroy_do (BufferP buf, Caller caller)
 
     BufListEnt *ent;
 
-    if (buf->type == BUF_DISOWNED) {
-        buf_low_level_free (buf->memory, false, caller);
-        *buf = (Buffer){};  
-    }
-
-    else if (buf->type == BUF_SUPERIMPOSED)
-        *buf = (Buffer){};  
-
-    else if ((ent = buflist_find_buf (buf->vb, buf, SOFT_FAIL))) 
+    if ((ent = buflist_find_buf (buf->vb, buf, SOFT_FAIL))) 
         buf_destroy_do_do (ent, caller);
     
     else
-        *buf = (Buffer){};  
+        *buf = (Buffer){}; // also includes SUPERIMPOSED
 }
 
 // similar to buf_move, but also moves buffer between buf_lists. can be run by the main thread only.
@@ -687,8 +685,7 @@ void buf_move_do (VBlockP vb, BufferP dst_buf, rom dst_name/*optional*/, BufferP
 
     if (!dst_name) dst_name = unר(src_buf->nameר);
 
-    *dst_buf = (Buffer){ .funcר      = caller.funcר,
-                         .code_line  = caller.code_line,
+    *dst_buf = (Buffer){ .caller     = caller,
                          .nameר      = ר(dst_name),
                          .data       = src_buf->data,
                          .size       = src_buf->size,
@@ -707,47 +704,6 @@ void buf_move_do (VBlockP vb, BufferP dst_buf, rom dst_name/*optional*/, BufferP
 
     reset_memory_pointer (src_buf);
     *src_buf = (Buffer){};
-}
-
-// move buffer struct to a new location, without adding it the buffer list 
-void buf_disown_do (VBlockP vb, BufferP src_buf, BufferP dst_buf, bool make_a_copy, Caller caller)
-{
-    ASSERT (vb == src_buf->vb, "called from %s:%u: buf->vb mismatches vb. vb->vblock_i=%u", CALLERf, vb->vblock_i);
-    ASSERT (src_buf->type == BUF_REGULAR, "called from %s:%u: expecting src_buf to be BUF_REGULAR, buf_type=%s", CALLERf, buf_type_name(src_buf));
-    ASSERT (!src_buf->promiscuous, "called from %s:%u: src_buf cannot be promiscuous", CALLERf);
-    ASSERT (!src_buf->shared, "called from %s:%u: src_buf cannot be shared", CALLERf);
-    ASSERT (dst_buf->type == BUF_UNALLOCATED, "called from %s:%u: expecting dst_buf to be BUF_UNALLOCATED, buf_type=%s", CALLERf, buf_type_name(dst_buf));
-
-    buf_verify_integrity (src_buf, caller, "buf_disown_do");
-
-    *dst_buf = (Buffer) {
-        .memory     = src_buf->memory,
-        .data       = src_buf->data,
-        .len        = src_buf->len,
-        .param      = src_buf->param,
-        .can_be_big = src_buf->can_be_big,
-        .nameר      = src_buf->nameר,
-        .size       = src_buf->size,
-        .type       = BUF_DISOWNED,
-        .funcר      = caller.funcר,
-        .code_line  = caller.code_line };
-    
-    // dst is a disowned copy of src
-    if (make_a_copy) {
-        dst_buf->memory = MALLOC (dst_buf->size);
-        dst_buf->data   = src_buf->data ? (dst_buf->memory + (src_buf->data - src_buf->memory)) : 0;
-        memcpy (dst_buf->memory, src_buf->memory, src_buf->size);
-    }
-
-    // src is moved to dst and disowned
-    else {
-        dst_buf->memory = src_buf->memory;
-        dst_buf->data   = src_buf->data;
-
-        // first set "memory" to 0 - so buf_test_overflow doesn't test this buffer after destroyed
-        reset_memory_pointer (src_buf);
-        buf_destroy (*src_buf);
-    }
 }
 
 // removes data and len from buffer, returning them to caller, and replenishes the buffer memory

@@ -142,7 +142,7 @@ uint8_t lookback_size_to_local_param (uint32_t size)
 // ZIP
 void lookback_flush (VBlockP vb, ContainerP con)
 {
-    for (unsigned i=1; i < con.h->nitems_lo; i++)
+    for (unsigned i=1; i < con.h->n_items; i++)
         if (con.h->items[i].separator[1] == CI1_LOOKBACK) {
             ContextP ctx = ctx_get_ctx (vb, con.h->items[i].dict_id);
             ctx->lookback.gap_index = ctx->lookback.newest_index = 0;

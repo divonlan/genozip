@@ -48,11 +48,11 @@ void locs_seg_initialize (VBlockP vb)
 void locs_seg_finalize (VBlockP vb)
 {
     Container_2 top_level_locs = { 
-        .repeats      = vb->lines.len,
-        .is_toplevel  = true,
-        .nitems_lo    = 2,
-        .items        = { { .dict_id = { _LOCS_X  }, .separator = { CI0_TRANS_NOR }, LOCS2LOCS_LTEN_F32 }, 
-                          { .dict_id = { _LOCS_Y  }, .separator = { CI0_TRANS_NOR }, LOCS2LOCS_LTEN_F32 } }
+        .repeats     = vb->lines.len,
+        .is_toplevel = true,
+        .n_items     = 2,
+        .items       = { { .dict_id = { _LOCS_X  }, .separator = { CI0_TRANS_NOR }, .translator = LOCS2LOCS_LTEN_F32 }, 
+                         { .dict_id = { _LOCS_Y  }, .separator = { CI0_TRANS_NOR }, .translator = LOCS2LOCS_LTEN_F32 } }
     };
 
     container_seg (vb, CTX(LOCS_TOPLEVEL), &top_level_locs, 0, 0, 0);

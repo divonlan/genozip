@@ -20,5 +20,5 @@ extern void biopsy_finalize (void);
 extern void biopsy_compress (void);
 
 extern void biopsy_bytes_init (rom optarg);
-extern noreturn void biopsy_bytes (rom filename);
+[[noreturn]] extern void biopsy_bytes (rom filename);
 

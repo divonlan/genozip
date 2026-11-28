@@ -375,7 +375,7 @@ BoolInt CPU_Is_InOrder()
         || model == 0x26  // 45 nm, Z6xx
         || model == 0x27  // 32 nm, Z2460
         || model == 0x35  // 32 nm, Z2760
-        || model == 0x36  // 32 nm, N2xxx, D2xxx
+        || model == 0x36  // 32 nm, N2***, D2***
         )));
     case CPU_FIRM_AMD: return (family < 5 || (family == 5 && (model < 6 || model == 0xA)));
     case CPU_FIRM_VIA: return (family < 6 || (family == 6 && model < 0xF));

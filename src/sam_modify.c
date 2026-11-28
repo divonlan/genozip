@@ -175,7 +175,7 @@ rom sam_zip_modify (VBlockP vb_, rom line_start, uint32_t remaining)
 
     bool has_13;
     rom next_line = line_start;
-    str_split_by_tab (next_line, remaining, MAX_FIELDS + AUX, &has_13, false, false, true); // also advances next_line to next line
+    str_split_by_tab (next_line, remaining, MAX_AUX + AUX, &has_13, false, false, true); // also advances next_line to next line
     
     ASSSEG (n_flds >= 11, "%s: (sam_zip_modify) Bad SAM file: alignment expected to have at least 11 fields, but found only %u", LN_NAME, n_flds);
 
@@ -280,7 +280,7 @@ rom bam_zip_modify (VBlockP vb_, rom line_start, uint32_t remaining)
     if (segconf_optimize (SAM_QUAL) && l_seq && (uint8_t)qual[0] != 0xff) // in case SEQ is present but QUAL is omitted, all qual is 0xff
         optimize_phred_quality_string (qual, l_seq, Bc(vb->optimized_line, qual - line_start), true, false); 
 
-    STR_ARRAY (aux,MAX_FIELDS) = bam_split_aux (vb, line_start, qual + l_seq, after, auxs, aux_lens);
+    STR_ARRAY (aux, MAX_AUX) = bam_split_aux (vb, line_start, qual + l_seq, after, auxs, aux_lens);
 
     for (uint32_t f=0; f < n_auxs; f++) {
         DictId dict_id = auxs[f][2] != 'B' ? (DictId)DICT_ID_MAKE2_4(((char[]){ auxs[f][0], auxs[f][1], ':', auxs[f][2] }))

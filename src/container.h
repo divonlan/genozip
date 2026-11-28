@@ -11,7 +11,7 @@
 #include "sections.h"
 #include "base64.h"
 
-#define CONTAINER_MAX_PREFIXES_LEN (32 * MAX_FIELDS)    // max len of just the names string, without the data eg "INFO1=INFO2=INFO3="
+#define CONTAINER_MAX_PREFIXES_LEN (32 * NUM_DICTS)    // max len of just the names string, without the data eg "INFO1=INFO2=INFO3="
 #define CON_PX_SEP              '\x4'        // starts the prefix string and terminates every prefix within it
 #define CON_PX_SEP_             "\4"         // string version (careful not \x4 as it can combine with the next character to eg \x4F)
 #define CON_PX_SEP_SHOW_REPEATS '\x5'        // an alternative terminator - outputs the number of repeats in LTEN32 after the prefix (used for BAM 'B' array count field)
@@ -22,13 +22,13 @@
 #define CON_REPEATS_IS_SEQ_LEN 0xffffff
 #define CONTAINER_MAX_SELF_TRANS_CHANGE 50
 
-#define CONTAINER_MAX_DICTS 2047             // 11 bits: matches CONTAINER_FIELDS.nitems_lo+nitems_hi
-
 #pragma pack(1) 
 
 typedef struct ContainerItem { // 12 bytes
     DictId dict_id;                          // note: the code counts on this field being first (assigning "item = { dict_id }")
-    uint8_t did_i_small;                     // PIZ only: can store dids 0->254, 255 means did_i too large to store
+    
+    Did did_i               : 11;            // PIZ only (might be DID_NONE if dict_id==DICT_ID_NONE or item never segged bc repeats=0)
+    TranslatorId translator : 5;             // instructions how to translate this item, if this Container is reconstructed translating from one data type to another
 
     // special values of seperator[0]
     #define CI0_NONE         ((uint8_t)0x00) // no seperator 
@@ -58,9 +58,15 @@ typedef struct ContainerItem { // 12 bytes
     #define CI1_LAST_SPECIAL CI1_LOOKBACK
      
     uint8_t separator[2];                    // 2 byte separator reconstructed after the item (or flags)
-    
-    TranslatorId translator;                 // instructions how to translate this item, if this Container is reconstructed translating from one data type to another
 } ContainerItem;
+
+// up to 15.0.100 ContainerItem was:
+typedef struct { 
+    DictId dict_id;                          
+    uint8_t did_i_small;     // PIZ only: can store dids 0->254, 255 means did_i too large to store
+    uint8_t separator[2];   
+    TranslatorId translator; 
+} ContainerItem100;
 
 // container snip: it starts with SNIP_CONTAINER, following by a base64 of a big endian Container, with the number of
 // items actually used and optoinally followed by a prefix array.
@@ -68,65 +74,64 @@ typedef struct ContainerItem { // 12 bytes
 // by a prefix for each item. Every prefix, if provided, is terminated by CON_PX_SEP.
 // Only the container-wide prefix may alternatively be terminated by CON_PX_SEP_SHOW_REPEATS or CON_PX_SEP_SHOW_N_ITEMS.
 
-#define CON_REPEATS_BITS          24
-#define CON_MAX_REPEATS           ((1 << CON_REPEATS_BITS) - 1)
-#define CONTAINER_FIELDS(nitems)  /* 8B + (nitems * 12B) */ \
-    uint32_t nitems_hi          : 3;  /* nitems_lo+hi=11 bits, matches CONTAINER_MAX_DICTS. MSB of num_items (until 9.0.22 it was MSB of repeats (after BGEN)), until 12.0.27 nitems_hi was 8 bits */ \
-    /* container flags set during reconstruction */ \
-    uint32_t unused             : 4;  /* can be used to enlarge nitems_hi or to add flags */ \
-    uint32_t no_translation     : 1;  /* Cancel translation for this container and all of its items */\
-    uint32_t repeats            : CON_REPEATS_BITS; /* number of "repeats" (array elements) */ \
-    uint8_t nitems_lo;                /* LSB of num_items */  \
+#define CON_MAX_REPEATS           0xffffff
+
+// Note: up to 15.0.100, bytes [0] and [5] of CONTAINER_FIELDS were switched
+#define CONTAINER_FIELDS(nitems)  /* 8B + (n_items * 12B) */ \
     /* container flags set during Seg */               \
-    uint8_t drop_final_item_sep_of_final_repeat : 1; /* Deprecated - should not be used in new code. drop separator of final item of FINAL repeat */  \
-    uint8_t drop_final_repsep   : 1;  \
-    uint8_t filter_repeats      : 1; /* filter called before reconstruction of each repeat to determine if it should be reconstructed */ \
-    uint8_t filter_items        : 1; /* filter called before reconstruction of each item to determine if it should be reconstructed */ \
-    uint8_t is_toplevel         : 1;  \
-    uint8_t keep_empty_item_sep : 1; /* normally, we delete the separator preceding an empty item. this flag supprnor its repeat separator is reconstructed */ \
-    uint8_t callback            : 1; /* callback called after reconstruction of each repeat (introduced 10.0.6) */ \
-    uint8_t drop_final_item_sep : 1; /* drop separator of final item of each repeat (introduced v12) */ \
-    char repsep[2];                  /* repeat separator - two bytes that appear at the end of each repeat (ignored if 0) */ \
+    uint32_t drop_final_item_sep_of_final_repeat : 1; /* Deprecated - should not be used in new code. drop separator of final item of FINAL repeat */  \
+    uint32_t drop_final_repsep   : 1;  \
+    uint32_t filter_repeats      : 1;  /* filter called before reconstruction of each repeat to determine if it should be reconstructed */ \
+    uint32_t filter_items        : 1;  /* filter called before reconstruction of each item to determine if it should be reconstructed */ \
+    uint32_t is_toplevel         : 1;  \
+    uint32_t keep_empty_item_sep : 1;  /* normally, we delete the separator preceding an empty item. this flag supprnor its repeat separator is reconstructed */ \
+    uint32_t callback            : 1;  /* callback called after reconstruction of each repeat (introduced 10.0.6) */ \
+    uint32_t drop_final_item_sep : 1;  /* drop separator of final item of each repeat (introduced v12) */ \
+    uint32_t repeats             : 24; /* number of "repeats" (array elements) */ \
+    uint16_t n_items             : 11; /* up to NUM_DICTS */  \
+    uint16_t unused              : 4;  \
+    uint16_t no_translation      : 1;  /* PIZ only: Cancel translation for this container and all of its items */\
+    char repsep[2];                    /* repeat separator - two bytes that appear at the end of each repeat (ignored if 0) */ \
     ContainerItem items[nitems];
 
-// Note: when using TypeContainer with a constant macro (e.g. MAX_FIELDS): add the container type to genozip.h:ContainerP 
+// Note: when using TypeContainer with a constant macro (e.g. NUM_DICTS): add the container type to genozip.h:ContainerP 
 // Note: n must be constant: clang doesn't allow variable-length arrays in struct
 // Note: the non-typedef struct is needed to be able to define a union in genozip.h
 #define TypeContainer(n) struct Container_##n { CONTAINER_FIELDS((n)) }; typedef struct Container_##n Container_##n 
     TypeContainer(0);  TypeContainer(1);  TypeContainer(2);  TypeContainer(3);  TypeContainer(4);  
     TypeContainer(5);  TypeContainer(6);  TypeContainer(7);  TypeContainer(8);  TypeContainer(9); 
     TypeContainer(10); TypeContainer(11); TypeContainer(12); TypeContainer(13); TypeContainer(14); 
-    TypeContainer(15); TypeContainer(16); TypeContainer(MAX_FIELDS);
+    TypeContainer(15); TypeContainer(16); TypeContainer(NUM_DICTS);
+
+ASSERT_SIZEOF(ContainerItem, 12);
+ASSERT_SIZEOF(Container_0,   8);
+ASSERT_SIZEOF(Container_1,   8 + 12);
 
 #pragma pack()
-static inline uint32_t con_nitems (ContainerP con) { return con.h->nitems_hi * 256 + con.h->nitems_lo; }
-static inline void con_set_nitems (ContainerP con, uint32_t n) { 
-    ASSERT (n <= CONTAINER_MAX_DICTS, "Container nitems=%u too large, max is %u", n, CONTAINER_MAX_DICTS);
-    con.h->nitems_hi = (n) >> 8; con.h->nitems_lo = ((n) & 0xff); 
-}
 
-#define con_inc_nitems(con) con_set_nitems ((con), con_nitems (con) + 1)
-#define con_dec_nitems(con) con_set_nitems ((con), con_nitems (con) - 1)
 #define con_sizeof_(n_items) (sizeof(Container_0) + (n_items) * sizeof(ContainerItem))
-#define con_sizeof(con) con_sizeof_(con_nitems(con))
+#define con_sizeof(con) con_sizeof_((con).h->n_items)
 #define con_snip_sizeof(n_items) (1 + base64_size(con_sizeof_(n_items)))
 
 extern void con_initialize (ContainerP con, uint32_t n_items);
 
+// convert any container pointer type to ContainerP 
+static inline ContainerP to_ContainerP (ContainerP con) { return con; }
+
 #define InitializedContainer(con, n_items)      \
-    ASSERT ((n_items) <= MAX_FIELDS, "Containter too large: %s=%u", #n_items, (n_items)); \
-    Container_MAX_FIELDS con; /* allocate maximum on stack, but initialize only as needed. reason: clang doesn't allow VLA in struct (though gcc does) */ \
+    ASSERT ((n_items) <= NUM_DICTS, "Containter too large: %s=%u", #n_items, (n_items)); \
+    Container_NUM_DICTS con; /* allocate maximum on stack, but initialize only as needed. reason: clang doesn't allow VLA in struct (though gcc does) */ \
     con_initialize (&con, (n_items)) // if this errors, perhaps n_items is not defined as an F() in ContainerP
 
 #define for_con(con) \
-    for (ContainerItem *item=(ContainerItemP)&con.h->items[0], *after=(ContainerItemP)&con.h->items[con_nitems(con)]; item < after; item++)
+    for (ContainerItem *item=(ContainerItemP)&con.h->items[0], *after=(ContainerItemP)&con.h->items[(con).h->n_items]; item < after; item++)
 
 #define for_con𐤐(con) \
-    for (ContainerItem *item=&(con).h->items[0], *after=&(con).h->items[con_nitems(con)]; item < after; item++)
+    for (ContainerItem *item=&(con).h->items[0], *after=&(con).h->items[(con).h->n_items]; item < after; item++)
 
 #define for_con2(con) \
-    for (uint32_t item_i=0, _n_items=con_nitems(con); item_i < _n_items;)  \
-        for (ContainerItem *item=&(con).h->items[0]; item < &(con).h->items[_n_items]; item++, item_i++)
+    for (uint32_t item_i=0, _n_items=(con).h->n_items; item_i < _n_items;)  \
+        for (ContainerItem *item=&(con).h->items[0]; item < &(con).h->items[(con).h->n_items]; item++, item_i++)
 
 // item in container currently in reconstruction stack.
 extern bool curr_container_has (VBlockP vb, DictId item_dict_id);
@@ -138,7 +143,7 @@ extern bool curr_container_has (VBlockP vb, DictId item_dict_id);
 //     a suffix for each repeat + CON_PX_SEP
 // empty prefixes of trailing items may be omitted
 extern void container_prepare_snip (ContainerP con, STR𐤐(prefixes), qSTR𐤐(snip));
-extern WordIndex container_seg_do (VBlockP vb, ContextP ctx, ContainerP con, STR𐤐(prefixes), unsigned add_bytes, bool *restrict is_new);
+extern WordIndex container_seg_do (VBlockP vb, ContextP ctx, ContainerP con, STR𐤐(prefixes), unsigned add_bytes, bool *RESTRICT is_new);
 #define container_seg(vb, ctx, con, prefixes, prefixes_len, add_bytes) container_seg_do ((VBlockP)(vb), (ctx), (con), (prefixes), (prefixes_len), (add_bytes), NULL)
 #define container_seg_by_dict_id(vb,dict_id,con,add_bytes) container_seg (vb, ctx_get_ctx (vb, dict_id), con, NULL, 0, add_bytes)
 

@@ -77,9 +77,7 @@ extern DisplayPrintId dis_dict_id (DictId dict_id);
 
 static inline DictId sub_dict_id (DictId dict_id, char ordinal)
 {
-#ifdef DEBUG    
-    ASSERT0 (ordinal >= 33 && ordinal <= 126/*not #including strings.h*/, "expecting ordinal to be a printable character"); // just so stats etc looks nicer
-#endif
+    𝒹ℯ𝒷𝓊ℊ (ASSERT0 (ordinal >= 33 && ordinal <= 126/*not #including strings.h*/, "expecting ordinal to be a printable character");) // just so stats etc looks nicer
 
     bytes id = dict_id.id;
     

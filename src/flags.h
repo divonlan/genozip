@@ -233,7 +233,6 @@ typedef struct __attribute__((gcc_struct)) {
     uint64_t show_ref_iupacs    : 1;
     uint64_t show_ranges        : 1;
     uint64_t show_codec         : 1;
-    uint64_t debug_codec        : 1;
     uint64_t show_cache         : 1;
     uint64_t show_memory        : 1;
     uint64_t show_regions       : 1;
@@ -328,7 +327,7 @@ typedef struct __attribute__((gcc_struct)) {
     DictId *optimize_dict_ids;
 
 // we track 64-bit words with ⸨ ... ⸩
-/*⸨*/uint16_t optimize_dict_ids_len; // up to MAX_DICTS
+/*⸨*/uint16_t optimize_dict_ids_len; // up to NUM_DICTS
     FileType stdin_type; // (1 byte) set by the --input command line option
     CompIType deep_num_fastqs;
 
@@ -477,7 +476,7 @@ extern void flags_update_piz_no_ref_file (void);
 extern void flags_store_command_line (int argc, char **argv);
 extern rom flags_command_line (void);
 extern bool flags_is_genocat_global_area_only (void);
-extern rom pair_type_name (PairType p);
+extern rom pair_type_name (PairType p) 𝓊𝓃𝓈ℯ𝓆𝓊ℯ𝓃𝒸ℯ𝒹;
 extern bool flags_writer_counts (void);
 
 static inline bool flag_is_show_vblocks (Task task)
@@ -485,7 +484,7 @@ static inline bool flag_is_show_vblocks (Task task)
     return flag.show_vblocks && (!task || flag.show_vblocks == SHOW_VBLOCKS_ALL_TASKS || flag.show_vblocks == task);
 }
 
-static inline bool flag_is_set_(int flag_without_dict, DictId flag_with_dict, DictId dict/*may be DICT_ID_NONE*/)
+𝓊𝓃𝓈ℯ𝓆𝓊ℯ𝓃𝒸ℯ𝒹 static inline bool flag_is_set_(int flag_without_dict, DictId flag_with_dict, DictId dict/*may be DICT_ID_NONE*/)
 {
     return flag_without_dict || (dict.num && flag_with_dict.num == dict_id_typeless(dict).num);    
 }

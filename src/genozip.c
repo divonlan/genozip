@@ -285,7 +285,7 @@ static void main_test_after_genozip (rom z_filename, DataType z_dt, bool is_last
         vb_dehoard_memory (true);
     }
 
-    rom exec_path = arch_get_executable().s;
+    StrText4K exec_path = arch_get_executable();
 
     char t_offset_str[24]={}, t_size_str[24]={}, sendto_str[24]={};
     
@@ -305,7 +305,7 @@ static void main_test_after_genozip (rom z_filename, DataType z_dt, bool is_last
 
         StreamP test = stream_create (NULL, 0, 0, 0, 0, 0, 0,
                                       "To use the --test option",
-                                      exec_path, 
+                                      exec_path.s, 
                                       "--decompress", 
                                       "--test", 
                                       z_filename,
@@ -366,7 +366,7 @@ static void main_test_after_genozip (rom z_filename, DataType z_dt, bool is_last
     else {
         rom argv[MAX_ARGC]; 
         int argc = 0;
-                                argv[argc++] = exec_path;
+                                argv[argc++] = exec_path.s;
                                 argv[argc++] = "--decompress";
                                 argv[argc++] = "--test";
                                 argv[argc++] = z_filename;
@@ -408,8 +408,8 @@ static void main_test_after_genozip (rom z_filename, DataType z_dt, bool is_last
         argv[argc] = NULL;
                                 // ↑↑↑ Don't forget to add above too ↑↑↑
 
-        execv (exec_path, (char **)argv);
-        ABORT ("Failed to run the executable \"%s\" for testing the compression: %s", exec_path, strerror (errno));
+        execv (exec_path.s, (char **)argv);
+        ABORT ("Failed to run the executable \"%s\" for testing the compression: %s", exec_path.s, strerror (errno));
     }
 }
 
@@ -770,6 +770,7 @@ int main (int argc, char *argv[])
     if (flag.test_i && !flag.test_i[0]) flag.test_i = NULL; // empty GENOZIP_TEST is the same as no GENOZIP_TEST
 
     flag.debug_or_test = flag.debug || flag.test_i;
+    to_see_string_print__ANCHOR_plus_ר();
     error_initialize (argc, argv);
     buf_initialize(); 
     sections_initialize();

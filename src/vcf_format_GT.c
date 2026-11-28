@@ -132,7 +132,7 @@ void vcf_seg_FORMAT_GT (VBlockVCFP vb, ContextP ctx, ZipDataLineVCF𐤐 dl, STRp
     // the GT field is represented as a Container, with a single item repeating as required by poidy, and the separator 
     // determined by the phase
     Container_1 con = { .repeats              = n_hs, 
-                        .nitems_lo            = 1, 
+                        .n_items              = 1, 
                         .callback             = true, // see vcf_piz_container_cb
                         .drop_final_repsep    = true, 
                         .items[0].dict_id.num = _FORMAT_GT_HT,

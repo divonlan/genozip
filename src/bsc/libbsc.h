@@ -8,7 +8,7 @@
 This file is a part of bsc and/or libbsc, a program and a library for
 lossless, block-sorting data compression.
 
-   Copyright (c) 2009-2024 Ilya Grebnov <ilya.grebnov@gmail.com>
+   Copyright (c) 2009-2025 Ilya Grebnov <ilya.grebnov@gmail.com>
 
    Licensed under the Apache License, Version 2.0 (the "License");
    you may not use this file except in compliance with the License.
@@ -35,8 +35,8 @@ See also the bsc and libbsc web site:
 
 #define LIBBSC_VERSION_MAJOR           3
 #define LIBBSC_VERSION_MINOR           3
-#define LIBBSC_VERSION_PATCH           4
-#define LIBBSC_VERSION_STRING          "3.3.4"
+#define LIBBSC_VERSION_PATCH           12
+#define LIBBSC_VERSION_STRING          "3.3.12"
 
 #define LIBBSC_NO_ERROR                0
 #define LIBBSC_BAD_PARAMETER          -1
@@ -53,7 +53,7 @@ See also the bsc and libbsc web site:
 #define LIBBSC_BLOCKSORTER_NONE        0
 #define LIBBSC_BLOCKSORTER_BWT         1
 
-#ifdef LIBBSC_SORT_TRANSFORM_SUPPORT
+#ifndef LIBBSC_NO_SORT_TRANSFORM
 
   #define LIBBSC_BLOCKSORTER_ST3       3
   #define LIBBSC_BLOCKSORTER_ST4       4
@@ -76,23 +76,45 @@ See also the bsc and libbsc web site:
 #define LIBBSC_FEATURE_CUDA            8
 
 #define LIBBSC_DEFAULT_LZPHASHSIZE     15
-#define LIBBSC_DEFAULT_LZPMINLEN       128
+#define LIBBSC_DEFAULT_LZPMINLEN       72
 #define LIBBSC_DEFAULT_BLOCKSORTER     LIBBSC_BLOCKSORTER_BWT
 #define LIBBSC_DEFAULT_CODER           LIBBSC_CODER_QLFC_STATIC
 #define LIBBSC_DEFAULT_FEATURES        LIBBSC_FEATURE_FASTMODE | LIBBSC_FEATURE_MULTITHREADING
 
 #define LIBBSC_HEADER_SIZE             28
 
+#ifndef LIBBSC_API
+  #ifdef _WIN32
+    #ifdef LIBBSC_SHARED
+      #ifdef LIBBSC_EXPORTS
+        #define LIBBSC_API __declspec(dllexport)
+      #else
+        #define LIBBSC_API __declspec(dllimport)
+      #endif
+    #else
+      #define LIBBSC_API
+    #endif
+  #else
+    #define LIBBSC_API
+  #endif
+#endif
+
 #ifdef __cplusplus
 extern "C" {
 #endif
+
+    /**
+    * Return the libbsc version string.
+    * @return version string in MAJOR.MINOR.PATCH format.
+    */
+    LIBBSC_API const char * bsc_version(void);
 
     /**
     * You should call this function (or @ref bsc_init_full) before you call any of the other functions in libbsc.
     * @param features - the set of additional features.
     * @return LIBBSC_NO_ERROR if no error occurred, error code otherwise.
     */
-    int bsc_init(int features);
+    LIBBSC_API int bsc_init(int features);
 
     /**
     * You should call this function (or @ref bsc_init) before you call any of the other functions in libbsc.
@@ -102,7 +124,7 @@ extern "C" {
     * @param free - function used to free buffers
     * @return LIBBSC_NO_ERROR if no error occurred, error code otherwise.
     */
-    int bsc_init_full(int features, void* (* malloc)(size_t size), void* (* zero_malloc)(size_t size), void (* free)(void* address));
+    LIBBSC_API int bsc_init_full(int features, void* (* malloc)(size_t size), void* (* zero_malloc)(size_t size), void (* free)(void* address));
 
     /**
     * Compress a memory block.
@@ -116,7 +138,7 @@ extern "C" {
     * @param features                           - the set of additional features.
     * @return the length of compressed memory block if no error occurred, error code otherwise.
     */
-    int bsc_compress(const unsigned char * input, unsigned char * output, int n, int lzpHashSize, int lzpMinLen, int blockSorter, int coder, int features);
+    LIBBSC_API int bsc_compress(const unsigned char * input, unsigned char * output, int n, int lzpHashSize, int lzpMinLen, int blockSorter, int coder, int features);
 
     /**
     * Store a memory block.
@@ -126,7 +148,7 @@ extern "C" {
     * @param features                           - the set of additional features.
     * @return the length of stored memory block if no error occurred, error code otherwise.
     */
-    int bsc_store(const unsigned char * input, unsigned char * output, int n, int features);
+    LIBBSC_API int bsc_store(const unsigned char * input, unsigned char * output, int n, int features);
 
     /**
     * Determinate the sizes of input and output memory blocks for bsc_decompress function.
@@ -137,7 +159,7 @@ extern "C" {
     * @param features                           - the set of additional features.
     * @return LIBBSC_NO_ERROR if no error occurred, error code otherwise.
     */
-    int bsc_block_info(const unsigned char * blockHeader, int headerSize, int * pBlockSize, int * pDataSize, int features);
+    LIBBSC_API int bsc_block_info(const unsigned char * blockHeader, int headerSize, int * pBlockSize, int * pDataSize, int features);
 
     /**
     * Decompress a memory block.
@@ -149,7 +171,7 @@ extern "C" {
     * @param features                           - the set of additional features.
     * @return LIBBSC_NO_ERROR if no error occurred, error code otherwise.
     */
-    int bsc_decompress(const unsigned char * input, int inputSize, unsigned char * output, int outputSize, int features);
+    LIBBSC_API int bsc_decompress(const unsigned char * input, int inputSize, unsigned char * output, int outputSize, int features);
 
 #ifdef __cplusplus
 }

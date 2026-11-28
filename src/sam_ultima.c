@@ -57,7 +57,7 @@ void sam_ultima_finalize_segconf (VBlockSAMP vb)
     segconf.sam_has_ultima_t0 = segconf_has(OPTION_t0_Z) && codec_t0_data_is_a_fit_for_t0(VB);
 }
 
-static inline void seg_one_tp (VBlockSAMP vb, ContextP chan[TP_NUM_BINS], char *restrict next[TP_NUM_BINS-1], char tp, char qual)
+static inline void seg_one_tp (VBlockSAMP vb, ContextP chan[TP_NUM_BINS], char *RESTRICT next[TP_NUM_BINS-1], char tp, char qual)
 {
     uint8_t bin = tp_bins[(uint8_t)qual];
     if (bin == 6) { // seg as a snip, as its expected to be all-the-same '0'
@@ -73,7 +73,7 @@ static inline void seg_one_tp (VBlockSAMP vb, ContextP chan[TP_NUM_BINS], char *
 // example: tp:B:c,1,1,1,1,1,1,-1,2,0,0,0,2,-1,1,1,-1,2,0,0,0,0,2,-1,1,1,0,0,
 ARRAY_ITEM_CALLBACK (sam_seg_ULTIMA_tp)
 {
-    char *restrict tp = (char *)array; // this is OPTION_tp_B_ARR.local - we transfer it to the channels and free it
+    char *RESTRICT tp = (char *)array; // this is OPTION_tp_B_ARR.local - we transfer it to the channels and free it
     uint32_t tp_len = array_len;
     ZipDataLineSAM𐤐 dl = (ZipDataLineSAM𐤐)cb_param;
 
@@ -88,7 +88,7 @@ ARRAY_ITEM_CALLBACK (sam_seg_ULTIMA_tp)
     for (int bin=0; bin < TP_NUM_BINS; bin++)     
         chan[bin] = seg_mux_get_channel_ctx (VB, OPTION_tp_B_ARR, &vb->mux_tp, bin); 
 
-    char *restrict next[TP_NUM_BINS-1];
+    char *RESTRICT next[TP_NUM_BINS-1];
     for (int bin=0; bin < TP_NUM_BINS-1; bin++) {
         buf_alloc (VB, &chan[bin]->local, tp_len, 0, int8_t, CTX_GROWTH, C_LOCAL);
         next[bin] = BAFTc(chan[bin]->local);
@@ -267,16 +267,16 @@ static bool sam_seg_ultima_XV_MAPQ (VBlockP vb, ContextP ctx, STRp(mapq_str), ui
 void sam_seg_ultima_XV (VBlockSAMP vb, STRp(xv), unsigned add_bytes)
 {
     static const Container_4 container_XV = {
-        .repeats      = 1, 
-        .nitems_lo    = 4, 
-        .items        = { { .dict_id.num = DICT_ID_MAKE2_8("X0V_RNAM"), .separator = "," }, 
-                          { .dict_id.num = DICT_ID_MAKE2_7("X1V_POS"),  .separator = "," }, 
-                          { .dict_id.num = DICT_ID_MAKE2_6("X2V_AS"),   .separator = "," }, 
-                          { .dict_id.num = DICT_ID_MAKE2_8("X3V_MAPQ")                   } } };
+        .repeats = 1, 
+        .n_items = 4, 
+        .items   = { { .dict_id.num = DICT_ID_MAKE2_8("X0V_RNAM"), .separator = "," }, 
+                     { .dict_id.num = DICT_ID_MAKE2_7("X1V_POS"),  .separator = "," }, 
+                     { .dict_id.num = DICT_ID_MAKE2_6("X2V_AS"),   .separator = "," }, 
+                     { .dict_id.num = DICT_ID_MAKE2_8("X3V_MAPQ")                   } } };
 
     static SegCallback callbacks[4] = { 0, sam_seg_ultima_delta_POS, sam_seg_ultima_XV_AS, sam_seg_ultima_XV_MAPQ }; 
 
-    seg_struct (VB, CTX(OPTION_XV_Z), &container_XV, STRa(xv), callbacks, add_bytes, true);
+    seg_struct (VB, CTX(OPTION_XV_Z), &container_XV, STRa(xv), callbacks, add_bytes, true, CALLBACKS_CAN_FAIL);
 }
 
 // describes the first few mismatches - except for .repeats, it can be 100% determined by MD:Z and SEQ
@@ -284,13 +284,13 @@ void sam_seg_ultima_XV (VBlockSAMP vb, STRp(xv), unsigned add_bytes)
 void sam_seg_ultima_XW (VBlockSAMP vb, STRp(xw), unsigned add_bytes)
 {
     static const Container_4 container_XW = { // bug 892
-        .repsep    = ";", 
-        .repeats   = 1,  // faster seg if this happens to be correct
-        .nitems_lo = 4, 
-        .items     = { { .dict_id.num = DICT_ID_MAKE2_8("X0W_RNAM"), .separator = "," }, 
-                       { .dict_id.num = DICT_ID_MAKE2_7("X1W_POS"),  .separator = "," }, 
-                       { .dict_id.num = DICT_ID_MAKE2_7("X2W_REF"),  .separator = "," }, 
-                       { .dict_id.num = DICT_ID_MAKE2_7("X3W_ALT")                     } } };
+        .repsep  = ";", 
+        .repeats = 1,  // faster seg if this happens to be correct
+        .n_items = 4, 
+        .items   = { { .dict_id.num = DICT_ID_MAKE2_8("X0W_RNAM"), .separator = "," }, 
+                     { .dict_id.num = DICT_ID_MAKE2_7("X1W_POS"),  .separator = "," }, 
+                     { .dict_id.num = DICT_ID_MAKE2_7("X2W_REF"),  .separator = "," }, 
+                     { .dict_id.num = DICT_ID_MAKE2_7("X3W_ALT")                     } } };
 
     SegCallback callbacks[4] = { 0, sam_seg_ultima_delta_POS }; 
 

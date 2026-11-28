@@ -116,7 +116,7 @@ typedef struct Context {
                                // ZIP: counts.param is a context-specific global counter that gets accumulated in zctx during merge (e.g. OPTION_SA_CIGAR)
 
     Buffer con_index;          // PIZ: use by contexts that might have containers: Array of uint32_t - index into con_cache - Each item corresponds to word_index. 
-                               // ZIP: used by: 1. seg_array_of_struct
+                               // ZIP: used by: seg_array_of_struct ; seg_integer_matrix ; seg_struct (uses .param only)  
 
     // ZIP/PIZ: context specific buffer #1
 // § 64-71
@@ -166,7 +166,7 @@ typedef struct Context {
         Buffer localR1;        // ZIP/PIZ vctx: PAIR_R2 FASTQ VBs (inc. in Deep SAM): for paired contexts: PAIR_R1 local data from corresponding VB (in PIZ: only if fastq_use_pair_assisted). Note: contexts with containers are always no_stons, so they have no local - therefore no issue with union conflict.
         // VCF
         Buffer format_contexts;// ZIP: vctx: VCF_SAMPLES: an array of format_mapper_buf.len of ContextPBlock
-        Buffer sf_i;           // ZIP: vctx: VCF_FORMAT: array of MAX_DICTS x uint16_t : position of this context within this line's FORMAT ; NO_SF_I (0xffff) if context is not present in this line
+        Buffer sf_i;           // ZIP: vctx: VCF_FORMAT: array of NUM_DICTS x uint16_t : position of this context within this line's FORMAT ; NO_SF_I (0xffff) if context is not present in this line
         Buffer insertion;      // PIZ: vctx: INFO_SF: inserted INFO fields reconstructed after samples
         // SAM/BAM
         Buffer huffman;        // ZIP/PIZ zctx: QNAME, QUAL, CIGAR, SA_CIGAR, Solo contexts
@@ -261,7 +261,7 @@ typedef struct Context {
             uint32_t pred_type;     // predictor type
         } qd;
         struct {                    // ZIP/PIZ: INFO_FREQ:
-            uint64_t db_did:11, S_did:11, M_did:11, L_did:11; // 11 since MAX_DICTS==2048
+            Did db_did, S_did, M_did, L_did;
         } freq; 
         struct {                    // PIZ: VCF_QUAL
             bool by_GP;             // QUAL_BY_GP used for this line 
@@ -360,7 +360,7 @@ typedef struct Context {
                 struct Context_ZIP_vctx { 
 // § 108-111
                     STR(last_snip);            // Seg: snip (in dictionary) and node_index the last non-empty ("" or NULL) snip evaluated             
-                    uint32_t nodes_len_at_⅓[2];// ZIP vctx: used in merge to set the size of the global hash table, when the first vb to create a ctx does so: value of nodes->len after an estimated ⅓ and ⅔ of the lines have been segged
+                    uint32_t nodes_len_at_3[2];// ZIP vctx: used in merge to set the size of the global hash table, when the first vb to create a ctx does so: value of nodes->len after an estimated ⅓ and ⅔ of the lines have been segged
                     WordIndex last_snip_ni;    // ZIP
                     uint32_t v_local_n_words;  // ZIP vctx: number of words (segs) that went into local. If a field is segged into multiple contexts - this field is incremented in each of them. If the context also uses b250, this field is ignored by stats which uses count instead.                 
 
@@ -479,7 +479,7 @@ typedef struct ContextArray {
     // the most used fields (inc. typically only a few tens or hundred of ctxs) first, so that the unused tail pages needn't be loaded 
     Did d2d_map[65536 * 2];      // 256 KB
     Buffer ctx_index;            // 64 B. sorted index into contexts for binary-search lookup if d2d_map fails (PIZ VB / ZIP evb in stats_get_compressed_sizes). prm16[0] is num_contexts
-    Context contexts[MAX_DICTS]; // ~ 2 MB
+    Context contexts[NUM_DICTS]; // ~ 2 MB
 } ContextArray, *ContextArrayP;
 #define _num_contexts ctx_index.prm16[0]
 

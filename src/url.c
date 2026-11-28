@@ -18,7 +18,6 @@
 #include <windows.h>
 #endif
 
-#define Z_LARGE64
 #include "genozip.h"
 #include "url.h"
 #include "stream.h"
@@ -92,7 +91,7 @@ static StreamP url_open (StreamP parent_stream, rom url, rom user, rom password,
             get_txt    ? "--tries=50"           : SKIP_ARG, // max nubmer of re-connects (except if server returns Connection Refused or File Not Found)
             get_txt    ? "--waitretry=1"        : SKIP_ARG, // wait this number of seconds before retrying 
             get_txt    ? "--continue"           : SKIP_ARG, // upon restarting after connection drop, continue from where we left off, if the server supports it (re-fetching from scratch if not)
-            (!get_txt) ? "--timeout=10"         : SKIP_ARG, 
+            (!get_txt) ? "--timeout=20"         : SKIP_ARG, // enough for activate
             post       ? "--post-data"          : SKIP_ARG,
             post       ? post                   : SKIP_ARG,
             user       ? "--user"               : SKIP_ARG,
@@ -402,11 +401,9 @@ int32_t url_read_string (rom url, rom user, rom password,
                          STRc(data), bool blocking, bool follow_redirects, rom show_errors,
                          StreamP *url_stream) // optional
 {
-    rom action = show_errors ? show_errors : "url_read_string";
-
     if (!wget_available() && !curl_available()) {
         if (show_errors) 
-            fprintf (stderr, "\n"_ERR"%s: neither curl nor wget are available\n", action);
+            fprintf (stderr, "\n%s: neither curl nor wget are available\n", show_errors);
         
         return URL_EXECUTABLE_NOT_FOUND; // failure
     }
@@ -428,21 +425,21 @@ int32_t url_read_string (rom url, rom user, rom password,
 
     if (post && response_len >= 5 && strstr (response, "\"Error")) {
         if (show_errors) 
-            fprintf (stderr, "\n"_ERR"Internal server error\n");
+            fprintf (stderr, "\n%s: Internal server error\n", show_errors);
 
         return URL_SERVER_ERROR;
     }
 
     if (error_len && !response_len) {
         if (show_errors) 
-            fprintf (stderr, "\n"_ERR"%s: %.*s\n", action, STRf(error));
+            fprintf (stderr, "\n%s: %.*s\n", show_errors, STRf(error));
 
         return URL_CODE_FAILURE; // failure
     }
 
     if (response_len && strstr (response, "Bad Request")) {
         if (show_errors) 
-            fprintf (stderr, "\n"_ERR"%s: Bad Request\n", action);
+            fprintf (stderr, "\n%s: Bad Request\n", show_errors);
 
         return URL_BAD_REQUEST;
     }

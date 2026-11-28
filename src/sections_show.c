@@ -383,7 +383,7 @@ void sections_show_header (SectionHeaderUnionP header,
                                      "%s" // dt_specific, if there is any
                                      "%screated=\"%.*s\"\n",
                   SEC_TAB, STRver_(h->genozip_version, h->genozip_minor_ver).s, 
-                  cond_str(VER2(15,81), " ref_ver=", STRver_(h->ref_genozip_ver, BGEN16(h->ref_genozip_minor_ver)).s),
+                  cond_StrText(VER2(15,81), " ref_ver=", STRver_(h->ref_genozip_ver, BGEN16(h->ref_genozip_minor_ver))),
                   h->is_modified/*15.0.60*/, lic_name (h->lic_type)/*15.0.59*/, 
                   h->private_file, encryption_name (h->encryption_type), dt_name (dt), 
                   BGEN64 (h->recon_size), BGEN64 (h->num_lines_bound), BGEN32 (h->num_sections), h->num_txt_files,
@@ -538,7 +538,7 @@ void sections_show_header (SectionHeaderUnionP header,
         SectionHeaderCtxP h = header.ctx;
         snprintf (str, sizeof (str), "%s/%-8s\tltype=%s param=%u%s %s\n",
                   dtype_name_z (h->dict_id), dis_dict_id (h->dict_id).s, lt_name (h->ltype), h->param, 
-                  cond_str (lt_max(h->ltype), " nothing_char=", char_to_printable (h->nothing_char).s), // nothing_char only defined for integer ltypes
+                  cond_StrText (lt_max(h->ltype), " nothing_char=", char_to_printable (h->nothing_char)), // nothing_char only defined for integer ltypes
                   sections_dis_flags (f, st, dt, is_r2).s);
         break;
     }
@@ -580,7 +580,7 @@ void sections_show_header (SectionHeaderUnionP header,
 }
 
 // called from main()
-noreturn void genocat_show_headers (rom z_filename)
+[[noreturn]] void genocat_show_headers (rom z_filename)
 {
     TEMP_FLAG(quiet, false);
     z_file = file_open_z_read (z_filename);    
@@ -742,7 +742,7 @@ void sections_show_gheader (ConstSectionHeaderGenozipHeaderP header)
     sections_show_section_list (dt, &z_file->section_list, SEC_NONE);
 }
 
-noreturn void genocat_show_txt_offsets (void)
+[[noreturn]] void genocat_show_txt_offsets (void)
 {
     // TODO: support gencomp files - this would require parsing the recon_plan
     ASSINP0 (!z_file->z_flags.has_gencomp, "Genozip limitation: --show-vb-offsets doesn't yet support files with gencomp");

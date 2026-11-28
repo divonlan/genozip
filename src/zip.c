@@ -226,7 +226,7 @@ static bool zip_generate_local (VBlockP vb, ContextP ctx)
         
         if (flag.debug_generate) 
             iprintf ("%s: %s[%u].local dropped because it is an R2 section which is identical to its R1 counterpart\n", 
-                     VB_NAME, ctx->tag_name, ctx->did_i);
+                     VB_NAME, ctx->tag_name, (unsigned)ctx->did_i);
 
         // note: careful not to set local.len=0 bc this is called before merge, and ctx_drop_all_the_same (that 
         // is part of merge), relies on local.len to decide if it can drop b250 of pair-identical R2.b250 sections    
@@ -236,7 +236,7 @@ static bool zip_generate_local (VBlockP vb, ContextP ctx)
     codec_assign_best_codec (vb, ctx, NULL, SEC_LOCAL);
 
     if (flag.debug_generate) 
-        iprintf ("%s: %s[%u].local ltype=%s len=%"PRIu64" codec=%s\n", VB_NAME, ctx->tag_name, ctx->did_i,
+        iprintf ("%s: %s[%u].local ltype=%s len=%"PRIu64" codec=%s\n", VB_NAME, ctx->tag_name, (unsigned)ctx->did_i,
                  lt_name (ctx->ltype), ctx->local.len, codec_name(ctx->lcodec));
 
     return true;

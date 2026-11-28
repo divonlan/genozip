@@ -39,7 +39,7 @@ typedef struct {
     PosType32 pos;          // 
     TxtWord BND_id;         // BND variants: a number as close as possible to unique of a BND event
     TxtWord tw[NUM_TWs];    // used by vcf_seg_sv_copy_mate 
-} ZipDataLineVCF, *restrict ZipDataLineVCF𐤐;
+} ZipDataLineVCF, *RESTRICT ZipDataLineVCF𐤐;
 
 #define DATA_LINE(i) B(ZipDataLineVCF, vb->lines, i)
 
@@ -195,7 +195,7 @@ typedef struct VBlockVCF {
     Multiplexer2 mux_CAF;           // dbSNP: mux CAF by COMMON
 
     thool PL_mux_by_DP;
-} VBlockVCF, *restrict VBlockVCFP;
+} VBlockVCF, *RESTRICT VBlockVCFP;
 
 typedef struct {
     STR(alt);
@@ -249,8 +249,8 @@ extern void vcf_seg_INFO_NS (VBlockVCFP vb, ContextP ctx, STRp(ns_str));
 // Samples stuff
 #define MAX_FORMAT_FIELDS 64 // maximum format (sample) fields in any one variant. note: this can be increased or decreaed at will, no backcomp issues.
 TypeContainer(MAX_FORMAT_FIELDS), FormatContainer;
-typedef FormatContainer *restrict FormatContainer𐤐;
-typedef const FormatContainer *restrict ConstFormatContainer𐤐;
+typedef FormatContainer *RESTRICT FormatContainer𐤐;
+typedef const FormatContainer *RESTRICT ConstFormatContainer𐤐;
 typedef ContextP ContextPBlock[MAX_FORMAT_FIELDS];
 
 extern void vcf_seg_FORMAT (VBlockVCFP vb, ZipDataLineVCF𐤐 dl, STRp(fmt));

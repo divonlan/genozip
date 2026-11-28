@@ -187,7 +187,7 @@ COMPRESS (codec_smux_compress)
 
     int32_t count_base[5] = {};
     STRw𐤐(seq); STRw𐤐(qual);
-    char *restrict next[5];
+    char *RESTRICT next[5];
     bool is_rev;
 
     // first pass - count bases to allocate memory and allocate txt_len
@@ -288,7 +288,7 @@ CODEC_RECONSTRUCT (codec_smux_reconstruct)
     bool is_src_rev   = VB_DT(SAM) ? sam_is_last_flags_rev_comp (vb) : false;
     bool is_recon_rev = OUT_DT(FASTQ) ? false : is_src_rev;
 
-    char *restrict recon = BAFTtxt;
+    char *RESTRICT recon = BAFTtxt;
     rom𐤐 next_b[5], after_b[5];
 
     for (int b=0; b < 5; b++) {

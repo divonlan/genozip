@@ -12,10 +12,10 @@
 static Did tw_dids[NUM_SVABA_TWs] = SVABA_TW_DIDS;
 
 static Container_2 id_con = {
-    .nitems_lo = 2,
-    .repeats   = 1,
-    .items = { { .dict_id.num = DICT_ID_MAKEF_3("I0D"), .separator[0] = ':' },
-               { .dict_id.num = DICT_ID_MAKEF_3("I1D"),                     } } };
+    .n_items = 2,
+    .repeats = 1,
+    .items   = { { .dict_id.num = DICT_ID_MAKEF_3("I0D"), .separator[0] = ':' },
+                 { .dict_id.num = DICT_ID_MAKEF_3("I1D"),                     } } };
 
 sSTRl(con_id_snip, con_snip_sizeof(2));
 

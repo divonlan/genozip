@@ -38,7 +38,7 @@ StrText1K seg_error (VBlockP vb)
 }
 
 WordIndex seg_by_ctx_ex (VBlockP vb, STR𐤐(snip), ContextP ctx, uint32_t add_bytes,
-                         bool *restrict is_new) // optional out
+                         bool *RESTRICT is_new) // optional out
 {
     ASSERTNOTNULL (ctx);
 
@@ -95,7 +95,7 @@ void seg_create_rollback_point (VBlockP vb,
                                 ContainerP con,    // option 1 - all the items in a container
                                 unsigned num_ctxs, ...) // option 2 - explict list of Dids
 {
-    if (con.h) num_ctxs = con_nitems (con);
+    if (con.h) num_ctxs = con.h->n_items;
 
     va_list args;
     va_start (args, num_ctxs);
@@ -109,7 +109,7 @@ void seg_create_rollback_point (VBlockP vb,
     for (uint32_t i=0; i < num_ctxs; i++) {
         if (con.h && !con.h->items[i].dict_id.num) continue;
 
-        vb->rollback_dids[vb->num_rollback_ctxs] = con.h ? ctx_get_ctx (vb, con.h->items[i].dict_id)->did_i : va_arg (args, int); // note: 'Did' {aka 'short unsigned int'} is promoted to 'int' when passed through '...'
+        vb->rollback_dids[vb->num_rollback_ctxs] = con.h ? ctx_get_ctx (vb, con.h->items[i].dict_id)->did_i : va_arg (args, int); // note: 'Did' (_BitInt(11)) is promoted to int when passed through '...'
 
         if (ctx_set_rollback (vb, CTX(vb->rollback_dids[vb->num_rollback_ctxs]), false)) // added
             vb->num_rollback_ctxs++;
@@ -723,7 +723,7 @@ WordIndex seg_array_(VBlockP vb, ContextP container_ctx, Did stats_conslidation_
         buf_alloc_zero (vb, &container_ctx->con_cache, 0, 1, Container_1, 1, C_CON_CACHE);
 
         con = (typeof(con))B1STc(container_ctx->con_cache);
-        *con = (typeof(*con)){ .nitems_lo = 1, 
+        *con = (typeof(*con)){ .n_items   = 1, 
                                .drop_final_repsep = true,
                                .repsep    = { sep },
                                .items[0].dict_id = arr_dict_id }; // only one item
@@ -835,7 +835,7 @@ void seg_array_by_callback (VBlockP vb, ContextP container_ctx, STRp(arr), char 
         buf_alloc (vb, &container_ctx->con_cache, 0, 1, Container_1, 1, C_CON_CACHE);
 
         con = (typeof(con))B1STc(container_ctx->con_cache);
-        *con = (typeof(*con)){ .nitems_lo = 1, 
+        *con = (typeof(*con)){ .n_items   = 1, 
                                .repsep[0] = sep,
                                .items[0].dict_id = arr_dict_id }; // only one item
 
@@ -900,7 +900,6 @@ void seg_integer_matrix (VBlockP vb, ContextP container_ctx, Did stats_conslidat
         }
 
         arr_ctx->local.n_cols = 1 + str_count_char (value, row_len, col_sep); // n_cols
-        ASSSEG (arr_ctx->local.n_cols <= MAX_FIELDS, "expecting n_cols=%"PRIu64" <= MAX_FIELDS=%u", arr_ctx->local.n_cols, MAX_FIELDS);
 
         ASSERT (!is_transposed || arr_ctx->local.n_cols <= 255, "%s: n_cols=%d greater than max allowed 255", VB_NAME, (int)arr_ctx->local.n_cols);
     }
@@ -1024,25 +1023,25 @@ bool seg_add_to_local_string_cb (VBlockP vb, ContextP ctx, STRp(str), uint32_t r
 bool seg_struct (VBlockP vb, ContextP ctx, ContainerP con, STR𐤐(snip), 
                  const SegCallback *callbacks, // optional - either NULL, or contains a seg callback for each item (any callback may be NULL)
                  unsigned add_bytes,
-                 bool account_in_subfields)    // true if to account in subfields, false if in parent
+                 bool account_in_subfields,    // true if to account in subfields, false if in parent
+                 CallbacksType cb_type)
 {
-    ASSERT0 (con.h->repeats==1 && !con.h->repsep[0], "expecting con.repeats==1 and no repsep");
-
-    if (!ctx->is_stats_parent) 
-        ctx_consolidate_stats_(vb, ctx, con);
-
-    seg_create_rollback_point (vb, con, 0);
+    if (callbacks && cb_type == CALLBACKS_CAN_FAIL)
+        seg_create_rollback_point (vb, con, 0);
 
     str_split_by_container (snip, snip_len, con, NULL, 0, item, NULL);
     
-    if (n_items != con_nitems (con)) 
+    if (n_items != con.h->n_items) 
         goto badly_formatted;
 
     for (uint32_t i=0; i < n_items; i++) {
         ContextP item_ctx = ctx_get_ctx (vb, con.h->items[i].dict_id);
 
         if (callbacks && callbacks[i]) {
-            if (!callbacks[i] (vb, item_ctx, STRi(item,i), 0))
+            bool success = callbacks[i] (vb, item_ctx, STRi(item,i), 0);
+            ASSSEG (success || cb_type == CALLBACKS_CAN_FAIL, "callback cannot fail: ctx=%s item_ctx=%s", ctx->tag_name, item_ctx->tag_name);
+
+            if (!success) 
                 goto badly_formatted;
         }
         
@@ -1053,34 +1052,39 @@ bool seg_struct (VBlockP vb, ContextP ctx, ContainerP con, STR𐤐(snip),
             seg_by_ctx (VB, STRi(item,i), item_ctx, account_in_subfields ? item_lens[i] : 0);
     }
 
-    // finally, the Container snip itself - we attempt to use the known node_index if it is cached in con_index
+    // finally, the Container snip itself - cache node_index in in con_index.prm32[0] and num_separators in prm32[1]
+    // ASSUMPTION: for a particular context, seg_struct is always called with the same container
+    bool is_cached = (ctx->con_index.prm32[0] > 0);
 
-    buf_alloc_exact_255 (vb, ctx->con_index, 1, WordIndex, C_CON_INDEX);
+    // case: first time seg_struct is called for this context in this vb
+    if (!is_cached) {
+        ASSERT0 (con.h->repeats==1 && !con.h->repsep[0], "expecting con.repeats==1 and no repsep");
 
-    // count printable item separators
-    unsigned num_printable_separators=0;
-    for_con (con)
-        num_printable_separators += IS_PRINTABLE(item->separator[0]) + IS_PRINTABLE(item->separator[1]);
+        ctx_consolidate_stats_(vb, ctx, con);
 
-    WordIndex node_index = *B1ST(WordIndex, ctx->con_index);
-    unsigned account_for = account_in_subfields ? (num_printable_separators + ((int)add_bytes - snip_len)) 
+        for_con (con) // count printable item separators 
+            ctx->con_index.prm32[1] += IS_PRINTABLE(item->separator[0]) + IS_PRINTABLE(item->separator[1]);
+    }
+
+    unsigned account_for = account_in_subfields ? (ctx->con_index.prm32[1] + ((int)add_bytes - snip_len)) 
                                                 : add_bytes;
 
-    // case: first time - seg and add to cache
-    if (node_index == WORD_INDEX_NONE) 
-        *B1ST(WordIndex, ctx->con_index) = container_seg (vb, ctx, con, NULL, 0, account_for);
+    // case: first time - seg and cache
+    if (!is_cached) 
+        ctx->con_index.prm32[0] = 1 + container_seg (vb, ctx, con, NULL, 0, account_for);
     
-    // case: we already know the node index of the container with this many repeats
+    // case: we already know the node index of the container
     else 
-        seg_known_node_index (vb, ctx, node_index, account_for);
+        seg_known_node_index (vb, ctx, ctx->con_index.prm32[0] - 1, account_for);
 
     return true;
 
 badly_formatted:
     // roll back all the changed data
-    seg_rollback (vb);
+    if (callbacks && cb_type == CALLBACKS_CAN_FAIL)
+        seg_rollback (vb);
 
-    // now just seg the entire snip
+    // now just seg the entire snip (not seg_add_to_local_string, because context used for singletons)
     seg_by_ctx (VB, STRa(snip), ctx, add_bytes); 
 
     return false; // not segged as a container
@@ -1123,12 +1127,12 @@ int32_t seg_array_of_struct_(VBlockP vb, ContextP ctx,
     uint32_t repeats_value = (con_rep_special && expected_num_repeats == n_repeats) ? CON_REPEATS_IS_SPECIAL : n_repeats;
 
     // if number of caller's guess of of repeats differs from actual number of repeats, we need to make a copy of the container
-    Container_MAX_FIELDS con_copy; // note: allocate maximum because clang doesn't allow a variable here (gcc does) - no harm, we only touch the memory actually needed
+    Container_NUM_DICTS con_copy; // note: allocate maximum because clang doesn't allow a variable here (gcc does) - no harm, we only touch the memory actually needed
     if (repeats_value != con.h->repeats) { 
         memcpy (&con_copy, con.h, con_sizeof (con));
         con_copy.repeats = repeats_value;
 
-        con.cMAX_FIELDS = &con_copy;
+        con.cNUM_DICTS = &con_copy;
     }
 
     ASSSEG (n_repeats <= CONTAINER_MAX_REPEATS, "exceeded maximum repeats allowed (%u) while parsing %s",
@@ -1140,7 +1144,7 @@ int32_t seg_array_of_struct_(VBlockP vb, ContextP ctx,
         // get items in each repeat 
         str_split_by_container (repeats[r], repeat_lens[r], con, prefixes, prefixes_len, item, NULL);
         
-        if (n_items != con_nitems(con)) 
+        if (n_items != con.h->n_items) 
             goto badly_formatted;
 
         for (uint32_t i=0; i < n_items; i++) {
@@ -1200,7 +1204,7 @@ void seg_array_of_array_of_struct (VBlockP vb, ContextP ctx,
     Container_1 outer_con = { 
         .drop_final_repsep = true,  
         .repeats           = n_inners, 
-        .nitems_lo         = 1,
+        .n_items           = 1,
         .repsep            = { outer_sep },
         .items             = { { .dict_id = inner_dict_id } }
     };
@@ -1215,53 +1219,6 @@ void seg_array_of_array_of_struct (VBlockP vb, ContextP ctx,
         seg_array_of_struct (vb, inner_ctx, inner_con, STRi(inner,i), callbacks, NULL, inner_lens[i]);
 }                                   
 
-// returns true if successful
-bool seg_by_container (VBlockP vb, ContextP ctx, ContainerP con, STRp(value), 
-                       STRp(container_snip), // optional
-                       SegCallback item_seg, // optional
-                       bool normal_seg_if_fail,
-                       unsigned add_bytes)
-{
-    ASSERT (con.h->repeats == 1, "repeats=%u, but currently only supports repeats=1", con.h->repeats);
-
-    str_split_by_container (value, value_len, con, 0, 0, item, NULL);
-
-    // case: value doesn't match the container
-    if (!n_items) {
-        if (normal_seg_if_fail) {
-            seg_by_ctx (vb, STRa(value), ctx, add_bytes);
-            return true;  // segged
-        }
-        else
-            return false; // not segged
-    }
-
-    int accounted_for = 0;
-    for (int i=0; i < n_items; i++) {
-        ContextP item_ctx = ctx_get_ctx (vb, con.h->items[i].dict_id);
-        
-        if (item_seg)
-            item_seg (vb, item_ctx, STRi(item, i), 0);
-        
-        else if (IS_LT_DYN (item_ctx->ltype))
-            seg_integer_or_not (vb, item_ctx, STRi(item, i), item_lens[i]);
-        
-        else
-            seg_by_ctx (vb, STRi(item, i), item_ctx, item_lens[i]);
-        
-        accounted_for += item_lens[i];
-    }
-
-    if (container_snip)
-        seg_by_ctx (vb, STRa(container_snip), ctx, 0);
-    else
-        container_seg (vb, ctx, con, 0, 0, 0);
-
-    ctx->txt_len = (int)ctx->txt_len + (int)add_bytes - accounted_for; // careful signed arithmetic as addition might be negative
-
-    return true;
-}
-
 
 void seg_add_to_local_fixed (VBlockP vb, ContextP ctx, const void *const data, uint32_t data_len, unsigned add_bytes) 
 {
@@ -1272,14 +1229,12 @@ void seg_add_to_local_fixed (VBlockP vb, ContextP ctx, const void *const data, u
     ctx->v_local_n_words++;
 }
 
-void seg_integer_fixed (VBlockP vb, ContextP ctx, void *restrict number, Lookup with_lookup, unsigned add_bytes) 
+void seg_integer_fixed (VBlockP vb, ContextP ctx, void *RESTRICT number, Lookup with_lookup, unsigned add_bytes) 
 {
     buf_alloc (vb, &ctx->local, 0, MAX_(ctx->local.len+1, 32768) * lt_width(ctx), char, CTX_GROWTH, C_LOCAL);
 
-#ifdef DEBUG
-    ASSERT (ctx->ltype >= LT_INT8 && ctx->ltype <= LT_FLOAT64, "%s: %s.ltype=%s can be segged as fixed", 
-            VB_NAME, ctx->tag_name, lt_name(ctx->ltype));
-#endif
+    𝒹ℯ𝒷𝓊ℊ (ASSERT (ctx->ltype >= LT_INT8 && ctx->ltype <= LT_FLOAT64, "%s: %s.ltype=%s can be segged as fixed", 
+                    VB_NAME, ctx->tag_name, lt_name(ctx->ltype));)
 
     switch (lt_width(ctx)) {
         case 1  : BNXT8  (ctx->local) = *(uint8_t  *)number; break;
@@ -1342,7 +1297,7 @@ void seg_diff (VBlockP vb, ContextP ctx,
 
     buf_alloc_zero (vb, &ctx->local, value_len, MAX_(1, vb->lines.len32 / 16) * value_len, uint8_t, CTX_GROWTH, C_LOCAL);
 
-    char *restrict diff = BAFTc(ctx->local); 
+    char *RESTRICT diff = BAFTc(ctx->local); 
 
     // diff against the beginning of last_txt (which may be longer that value)
     if (mode != vs_ACGTN_DICT) {
@@ -1391,10 +1346,10 @@ static void seg_set_hash_hints (VBlockP vb, int third)
 {
     if (third >= 2) return; // should never happen
 
-    vb->num_lines_at_⅓[third] = vb->line_i + 1;
+    vb->num_lines_at_3[third] = vb->line_i + 1;
 
     for_vctx_that (vctx->nodes.len32 && !vctx->global_hash.len32) 
-        vctx->nodes_len_at_⅓[third] = vctx->nodes.len32;
+        vctx->nodes_len_at_3[third] = vctx->nodes.len32;
 }
 
 // double the number of lines if we've run out of lines
@@ -1680,7 +1635,7 @@ void seg_all_data_lines (VBlockP vb)
             seg_set_hash_hints (vb, third++);
     }
 
-    ASSINP (vb->lines.len32 <= CON_MAX_REPEATS, // because top_level.repeats = vb->lines.len
+    ASSINP (vb->lines.len <= CON_MAX_REPEATS, // because top_level.repeats = vb->lines.len
             "Genozip works by dividing the file to \"VBlocks\". Unfortuantely, the VBlocks for this file are too big\n"
             "and have have too many %ss (= over the Genozip's maximum of %u). Current VBlock size is %s.\n"
             "Solution: use --vblock to set a lower value (value is in MB)",

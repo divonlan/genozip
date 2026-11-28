@@ -75,7 +75,7 @@ void profiler_add (VBlockP vb)
         profile.max_vb_size_mb = MAX_(profile.max_vb_size_mb, segconf.vb_size >> 20);
     }
 
-    int num_profiled = sizeof (typeof (struct { char profiled; })) - MAX_DICTS * 2; // all except compress_field and seg_recon_field
+    int num_profiled = sizeof (typeof (struct { char profiled; })) - NUM_DICTS * 2; // all except compress_field and seg_recon_field
     
     for (int i=0; i < num_profiled; i++) 
         if (vb->profile.array[i].count) {
@@ -282,7 +282,13 @@ void profiler_add_evb_and_print_report (void)
             PRINT (bamass_link_entries, 1);
         }
 
+        if (profile.bitulim_worker.time) { 
+            iprintf ("BITULIM: %s\n", str_int_commas (ms(profile.bitulim_worker.time)).s);
+            PRINT (bitulim_do, 1);
+        }
+
         iprintf ("GENOZIP compute threads %s\n", str_int_commas (ms(profile.compute.time)).s);
+        
         PRINT (mgzip_uncompress_vb, 1);
         PRINT (scan_index_qnames_preprocessing, 1);
         PRINT (zip_modify, 1);
@@ -394,6 +400,7 @@ void profiler_add_evb_and_print_report (void)
         PRINT (compressor_bz2,   2);
         PRINT (compressor_lzma,  2);
         PRINT (compressor_bsc,   2);
+        PRINT (compressor_st,    2);
         PRINT (compressor_rans,  2);
         PRINT (compressor_arith, 2);
         PRINT (codec_domq_qual_data_is_a_fit_for_domq, 2); // called by seg_finalize, not compress
@@ -572,6 +579,7 @@ void profiler_add_evb_and_print_report (void)
             PRINT (compressor_bz2,   2);
             PRINT (compressor_lzma,  2);
             PRINT (compressor_bsc,   2);
+            PRINT (compressor_st,    2);
             PRINT (compressor_rans,  2);
             PRINT (compressor_arith, 2);
             PRINT (compressor_domq,  2);

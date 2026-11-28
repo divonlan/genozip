@@ -232,15 +232,15 @@ TypeContainer(NUM_SA_ITEMS);
 void sam_seg_SA_Z (VBlockSAMP vb, ZipDataLineSAM𐤐 dl, STRp(sa), unsigned add_bytes)
 {
     static const Container_NUM_SA_ITEMS container_SA = { 
-        .nitems_lo = NUM_SA_ITEMS,   
-        .repeats   = 1,  // faster seg if this happens to be correct
-        .repsep    = { ';' }, // including on last repeat    
-        .items     = { { .dict_id = { _OPTION_SA_RNAME  }, .separator = {','} },  
-                       { .dict_id = { _OPTION_SA_POS    }, .separator = {','} },  
-                       { .dict_id = { _OPTION_SA_STRAND }, .separator = {','} },  
-                       { .dict_id = { _OPTION_SA_CIGAR  }, .separator = {','} },  
-                       { .dict_id = { _OPTION_SA_MAPQ   }, .separator = {','} },  
-                       { .dict_id = { _OPTION_SA_NM     },                  } } 
+        .n_items = NUM_SA_ITEMS,   
+        .repeats = 1,  // faster seg if this happens to be correct
+        .repsep  = { ';' }, // including on last repeat    
+        .items   = { { .dict_id = { _OPTION_SA_RNAME  }, .separator = {','} },  
+                     { .dict_id = { _OPTION_SA_POS    }, .separator = {','} },  
+                     { .dict_id = { _OPTION_SA_STRAND }, .separator = {','} },  
+                     { .dict_id = { _OPTION_SA_CIGAR  }, .separator = {','} },  
+                     { .dict_id = { _OPTION_SA_MAPQ   }, .separator = {','} },  
+                     { .dict_id = { _OPTION_SA_NM     },                  } } 
     };
 
     decl_ctx (OPTION_SA_Z);

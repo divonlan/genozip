@@ -134,26 +134,26 @@ extern void ref_cache_remove (void);
 typedef enum { REF_CACHE_REMOVE_ALL, REF_CACHE_REMOVE_DORMANT } RefCacheRemoveType;
 extern void ref_cache_remove_all (RefCacheRemoveType rm_type);
 extern void ref_cache_detach (void);
-extern void noreturn ref_cache_hold (rom handle_str);
+[[noreturn]] extern void ref_cache_hold (rom handle_str);
 extern void ref_cache_ls (void);
 
 // encoding of A,C,G,T to 0-3 - everything else in is 4
-static inline uint32_t nuke_encode (char c) { 
+𝓊𝓃𝓈ℯ𝓆𝓊ℯ𝓃𝒸ℯ𝒹 static inline uint32_t nuke_encode (char c) { 
     return _nuke_encode[(uint8_t)c]; // note: L1 memory lookup (1-4 cycles) is much faster than conditional moves
 }
 
-static inline uint32_t nuke_encode_comp (char c) { 
+𝓊𝓃𝓈ℯ𝓆𝓊ℯ𝓃𝒸ℯ𝒹 static inline uint32_t nuke_encode_comp (char c) { 
     extern const uint8_t _nuke_encode_comp[256];
     return _nuke_encode_comp[(uint8_t)c]; 
 }
 
 // encoding of A,C,G,T to 0-3, encodes IUPACs to one of their bases 0-3, and everything else to 0
-static inline uint32_t acgt_encode (char c) { 
+𝓊𝓃𝓈ℯ𝓆𝓊ℯ𝓃𝒸ℯ𝒹 static inline uint32_t acgt_encode (char c) { 
     extern const uint8_t _acgt_encode[256];
     return _acgt_encode[(uint8_t)c]; 
 }
 
-static inline uint32_t acgt_encode_comp (char c) { 
+𝓊𝓃𝓈ℯ𝓆𝓊ℯ𝓃𝒸ℯ𝒹 static inline uint32_t acgt_encode_comp (char c) { 
     extern const uint8_t _acgt_encode_comp[256];
     return _acgt_encode_comp[(uint8_t)c]; 
 }

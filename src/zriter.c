@@ -44,10 +44,10 @@ static void zriter_write_do (BufferP data, BufferP section_list, int64_t offset_
         file_seek (z_file, offset_in_z_file, SEEK_SET, WRITE, HARD_FAIL); 
     }
     
-    int64_t bytes_written = fwrite (data->data, 1, data->len, z_file->os_file); // use fwrite - let libc manage write buffers for us
+    uint64_t bytes_written = file_fwrite (z_file->os_file, data->data, data->len);
 
-    // error if failed to write to file
-    ASSERT (bytes_written == data->len, "wrote only %"PRId64" of the expected %"PRId64" bytes to %s on a %s filesystem: %s", 
+    ASSERT (bytes_written == data->len, 
+            "wrote only %"PRId64" of the expected %"PRId64" bytes to %s on a %s filesystem: %s", 
             bytes_written, data->len, z_file->name, arch_get_z_filesystem().s, arch_str_error());
 
     // writing to an offset - return to the end of the file

@@ -19,9 +19,9 @@ void fastq_10xGen_segconf_finalize (VBlockP vb)
         percent (vb->num_aligned, vb->lines.len) <= 10) { // expected for non-biological file: aligner hardly worked
         
         static const Container_2 con = {
-            .nitems_lo = 2,
-            .repeats   = 1,
-            .items = {
+            .n_items = 2,
+            .repeats = 1,
+            .items   = {
                 { .dict_id.num = _FASTQ_NONBIO_BC0, .separator = { CI0_FIXED_0_PAD, BARCODE_LEN } }, // barcode
                 { .dict_id.num = _FASTQ_NONBIO_UMI, .separator = { CI0_FIXED_0_PAD, UMI_LEN     } }, // UMI
             }

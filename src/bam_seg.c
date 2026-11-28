@@ -496,7 +496,7 @@ rom bam_seg_txt_line (VBlockP vb_, rom alignment /* BAM terminology for one line
     vb->cigar_missing  = n_cigar_op==0; // needed for sam_seg_is_gc_line
  
     // split auxillary fields
-    STR_ARRAY (aux,MAX_FIELDS); 
+    STR_ARRAY (aux, MAX_AUX); 
     vb->n_auxs   = bam_split_aux (vb, alignment, aux, after, auxs, aux_lens);
     vb->auxs     = auxs;    // note: pointers to data on the stack
     vb->aux_lens = aux_lens;
@@ -513,7 +513,7 @@ rom bam_seg_txt_line (VBlockP vb_, rom alignment /* BAM terminology for one line
 
     // convert BAM seq format to SAM
     buf_alloc (vb, &vb->textual_seq, 0, l_seq+2/* +1 for last half-byte and \0 */, char, 1.5, "textual_seq");    
-    bam_seq_to_sam (VB, seq, l_seq, false, true, &vb->textual_seq, false);
+    bam_seq_to_sam (VB, seq, l_seq, false, &vb->textual_seq, false);
     vb->textual_seq_str = B1STc(vb->textual_seq); 
 
     // analyze (but not seg yet) cigar
@@ -590,6 +590,13 @@ rom bam_seg_txt_line (VBlockP vb_, rom alignment /* BAM terminology for one line
         
     sam_seg_SEQ (vb, dl, STRb(vb->textual_seq), (l_seq+1)/2 + sizeof (uint32_t) /* account for l_seq and seq fields */);
 
+    // case: an odd-length SEQ's last nibble is non-zero (very rare)
+    if (l_seq % 2 && (qual[-1] & 0xf)) {
+        buf_alloc_zero (vb, &CTX(SAM_LAST_NIBBLE)->local, 0, vb->lines.len, uint8_t, 0, C_LOCAL);
+        *Bc(CTX(SAM_LAST_NIBBLE)->local, vb->line_i) = qual[-1] & 0xf;
+        CTX(SAM_LAST_NIBBLE)->local.len32 = vb->line_i + 1;
+    }
+
     // finally we can segment the textual CIGAR now (including if n_cigar_op=0)
     sam_seg_CIGAR (vb, dl, vb->textual_cigar.len32, STRb(vb->textual_seq), qual, l_seq, 
                    ((uint32_t)n_cigar_op * sizeof (uint32_t) /* cigar */ + sizeof (uint16_t) /* n_cigar_op */));
@@ -604,7 +611,7 @@ rom bam_seg_txt_line (VBlockP vb_, rom alignment /* BAM terminology for one line
         sam_seg_QUAL (vb, dl, alignment, 1, l_seq /* account of l_seq 0xff */);
     }
 
-    // AUX fields - up to MAX_FIELDS of them
+    // AUX fields - up to MAX_AUX of them
     sam_seg_aux_all (vb, dl);
     
     // TLEN - must be after AUX as we might need data from MC:Z

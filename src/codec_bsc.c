@@ -61,7 +61,7 @@ COMPRESS (codec_bsc_compress)
     int ret = bsc_compress ((bytes )uncompressed, (uint8_t *)compressed, *uncompressed_len,
                             16,  // lzp hash size
                             128, // lzp min size
-                            LIBBSC_BLOCKSORTER_BWT, // block sorter 
+                            (header->codec == CODEC_BSC) ? LIBBSC_BLOCKSORTER_BWT : LIBBSC_BLOCKSORTER_ST3, // method
                             flag.fast ? LIBBSC_CODER_QLFC_STATIC : LIBBSC_CODER_QLFC_ADAPTIVE, // coder
                             LIBBSC_FEATURE_FASTMODE); // flags ("features")
 
@@ -79,7 +79,7 @@ COMPRESS (codec_bsc_compress)
 
     *compressed_len = ret;
 
-    COPY_TIMER_COMPRESS_BY_CODEC (compressor_bsc); // higher level codecs are accounted for in their codec code
+    COPY_TIMER_COMPRESS_BY_CODEC2 (header->codec == CODEC_BSC, compressor_bsc, compressor_st); // higher level codecs are accounted for in their codec code
 
     return true;
 }
@@ -87,11 +87,11 @@ COMPRESS (codec_bsc_compress)
 UNCOMPRESS (codec_bsc_uncompress) 
 { 
     START_TIMER;
-    int ret = bsc_decompress ((bytes )compressed, compressed_len, (uint8_t *)uncompressed_buf->data, uncompressed_len, LIBBSC_FEATURE_FASTMODE);
+    int ret = bsc_decompress ((bytes)compressed, compressed_len, (uint8_t *)uncompressed_buf->data, uncompressed_len, LIBBSC_FEATURE_FASTMODE);
 
     ASSERT (ret >= LIBBSC_NO_ERROR, "%s: \"%s\": %s", VB_NAME, name, codec_bsc_errstr (ret));    
 
-    COPY_TIMER (compressor_bsc);
+    COPY_TIMER_COMPRESS_BY_CODEC2 (codec == CODEC_BSC, compressor_bsc, compressor_st);
 }
 
 uint32_t codec_bsc_est_size (Codec codec, uint64_t uncompressed_len)

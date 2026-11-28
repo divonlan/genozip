@@ -201,7 +201,7 @@ void vcf_seg_initialize (VBlockP vb_)
     // counts sections
     CTX(VCF_CHROM)-> counts_section = true;
 
-    buf_alloc_exact (vb, CTX(VCF_FORMAT)->sf_i, MAX_DICTS, uint16_t, C_"sf_i");
+    buf_alloc_exact (vb, CTX(VCF_FORMAT)->sf_i, NUM_DICTS, uint16_t, C_"sf_i");
     
     // room for already existing FORMATs from previous VBs
     ContextP samples_ctx = CTX(VCF_SAMPLES);
@@ -419,7 +419,7 @@ void vcf_seg_finalize (VBlockP vb_)
         .is_toplevel  = true,
         .callback     = (CTX(INFO_SF)->sf.SF_by_GT == yes),   // cases where we need a callback
         .filter_items = true,
-        .nitems_lo    = 10,                                                                 
+        .n_items      = 10,                                                                 
         .items        = { { .dict_id = { _VCF_CHROM   }, .separator = "\t" },
                           { .dict_id = { _VCF_POS     }, .separator = "\t" },
                           { .dict_id = { _VCF_ID      }, .separator = "\t" },
@@ -509,11 +509,11 @@ void vcf_seg_array_of_N_ALTS_numbers (VBlockVCFP vb, ContextP ctx, STRp(value), 
         return;
     }
 
-    Container_1 con = { .repeats           = CON_REPEATS_IS_SPECIAL,
-                         .repsep            = ",",
-                         .drop_final_repsep = true,
-                         .nitems_lo         = 1, 
-                         .items             = { { .dict_id = sub_dict_id (ctx->dict_id, '0') } } };
+    Container_1 con = { .drop_final_repsep = true,
+                        .repeats = CON_REPEATS_IS_SPECIAL,
+                        .repsep  = ",",
+                        .n_items = 1, 
+                        .items   = { { .dict_id = sub_dict_id (ctx->dict_id, '0') } } };
 
     if (!ctx->is_initialized) { 
         ctx_consolidate_stats_(VB, ctx, &con);

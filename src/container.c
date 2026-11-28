@@ -21,9 +21,8 @@
 void con_initialize (ContainerP con, uint32_t n_items)
 {
     memset (con.h, 0, con_sizeof_(n_items)); 
-    con.h->nitems_hi = (n_items) >> 8;       
-    con.h->nitems_lo = (n_items) & 0xff;     
-    con.h->repeats   = 1;
+    con.h->n_items = n_items;       
+    con.h->repeats = 1;
 }
 
 //----------------------
@@ -44,7 +43,7 @@ void container_prepare_snip (ContainerP con, STRê§ê(prefixes),
     snip[0] = SNIP_CONTAINER;
 
 #ifdef __BIG_ENDIAN__
-    Container_MAX_FIELDS modified_con; // note: allocate maximum because clang doesn't allow a variable here (gcc does) - no harm, we only touch the memory actually needed
+    Container_NUM_DICTS modified_con; // note: allocate maximum because clang doesn't allow a variable here (gcc does) - no harm, we only touch the memory actually needed
     memcpy (&modified_con, con.h, con_size);
     modified_con.repeats = LTEN24 (con.h->repeats); // note: up to 15.0.83 repeats was encoded as big endian
     
@@ -72,27 +71,25 @@ WordIndex container_seg_do (VBlockP vb, ContextP ctx, ContainerP con,
                             // all prefixes may be empty; empty prefixes at the end of the prefix string maybe omitted.
                             STRê§ê(prefixes), 
                             unsigned add_bytes,
-                            bool *restrict is_new) // optional out
+                            bool *RESTRICT is_new) // optional out
 {
-#ifdef DEBUG
-    if (con.h) con_verify_items (con, ctx, "container_seg_do");
-#endif
+    ùíπ‚ÑØùí∑ùìä‚Ñä (if (con.h) con_verify_items (con, ctx, "container_seg_do"););
 
     ctx->no_stons = true; // we need the word index to for container caching
 
     // con=NULL means MISSING Container (see container_reconstruct)
     if (!con.h) return seg_by_ctx (VB, NULL, 0, ctx, 0); 
     
-    STRli(snip, con_snip_sizeof (con_nitems(con)) + prefixes_len);
+    STRli(snip, con_snip_sizeof (con.h->n_items) + prefixes_len);
 
     container_prepare_snip (con, STRa(prefixes), qSTRa(snip));
 
     if (vb->show_containers) { 
         iprintf ("%s Ctx=%u:%s Repeats=%u RepSep=%u,%u Items=", 
-                 LN_NAME, ctx->did_i, ctx->tag_name, con.h->repeats, con.h->repsep[0], con.h->repsep[1]);
+                 LN_NAME, (unsigned)ctx->did_i, ctx->tag_name, con.h->repeats, con.h->repsep[0], con.h->repsep[1]);
         for_conê§ê (con) 
             if (item->dict_id.num) 
-                iprintf ("%s(%u) ", dis_dict_id (item->dict_id).s, ctx->did_i); 
+                iprintf ("%s(%u) ", dis_dict_id (item->dict_id).s, (unsigned)ctx->did_i); 
         
         iprint_newline();
     }
@@ -195,7 +192,7 @@ bool container_peek_has_item (VBlockP vb, ContextP ctx, DictId item_dict_id, boo
 
 // PIZ: peek a context which is normally a container and not yet encountered: get indices of requested items 
 // (-1 if item is not in container). 
-void container_peek_get_idxs (VBlockP vb, ContextP ctx, uint16_t n_items, 
+void container_peek_get_idxs (VBlockP vb, ContextP ctx, Did n_items, 
                               ContainerPeekItem *req_items, // caller must initialize all items' idx=-1
                               ContainerP *con_p, // if non-NULL, use this container
                               bool consume)
@@ -284,7 +281,7 @@ static inline uint32_t container_reconstruct_prefix (VBlockP vb, ContainerP con,
             RECONSTRUCT_BIN32 (con.h->repeats);
 
         else if (**prefixes == CON_PX_SEP_SHOW_N_ITEMS)
-            RECONSTRUCT_BIN32 (con_nitems(con) - 1);
+            RECONSTRUCT_BIN32 (con.h->n_items - 1);
     }
 
     (*prefixes)++; // skip separator
@@ -343,7 +340,7 @@ CONTAINER_FILTER_FUNC (default_piz_filter)
 #define IS_CI0_SET(flag) (CI0_ITEM_HAS_FLAG (item) && ((uint8_t)item->separator[0] & ~(uint8_t)0x80 & flag))
 
 // reconstructs the item separator, returning the number of characters reconstructed
-static inline unsigned container_reconstruct_item_seperator (VBlockP vb, const ContainerItem *restrict item, char *restrict reconstruction_start, bool translating)
+static inline unsigned container_reconstruct_item_seperator (VBlockP vb, const ContainerItem *RESTRICT item, char *RESTRICT reconstruction_start, bool translating)
 {
     // callback before separator reconstruction
     if (item->separator[1] == CI1_ITEM_CB && 
@@ -506,14 +503,11 @@ ValueType container_reconstruct (VBlockP vb, ContextP ctx, ContainerP con, STRê
     // container wide prefix - it will be missing if Container has no prefixes, or empty if it has only items prefixes
     container_reconstruct_prefix (vb, con, pSTRa(prefixes), false, ctx->dict_id, DICT_ID_NONE, show_non_item); 
 
-    uint32_t num_items = con_nitems(con);
+    uint32_t num_items = con.h->n_items;
     ContextP item_ctxs[num_items];
     
-    // we can cache did_i up to 254. due to historical reasons the field is only 8 bit. that's enough in most cases anyway.
     for (uint32_t i=0; i < num_items; i++) 
-        item_ctxs[i] = con.h->items[i].did_i_small != 255 ? CTX(con.h->items[i].did_i_small)
-                     : !con.h->items[i].dict_id.num       ? NULL 
-                     :                                      ECTX (con.h->items[i].dict_id);
+        item_ctxs[i] = con.h->items[i].did_i != DID_NONE ? CTX(con.h->items[i].did_i) : NULL;
 
     // for containers, new_value is the sum of all its items, all repeats last_value (either int or float)
     ValueType new_value = {};
@@ -597,7 +591,7 @@ ValueType container_reconstruct (VBlockP vb, ContextP ctx, ContainerP con, STRê
                 iprintf ("%s%s%s Repeat=%u %s(%u)->%s(%u) trans_id=%u txt_data.len=%"PRIu64" (0x%04"PRIx64") reconstruct_prefix=%d reconstruct_value=%d : ", 
                          vb->preprocessing    ? "preproc " : "",
                          vb->peek_stack_level ? "peeking " : "",
-                         LN_NAME, rep_i, ctx->tag_name, ctx->did_i, item_ctx->tag_name, item_ctx->did_i,
+                         LN_NAME, rep_i, ctx->tag_name, (unsigned)ctx->did_i, item_ctx->tag_name, (unsigned)item_ctx->did_i,
                          trans_item ? item->translator : 0, 
                          vb->vb_position_txt_file + Ltxt, vb->vb_position_txt_file + Ltxt,
                          reconstruct, reconstruct && !trans_nor);
@@ -610,7 +604,7 @@ ValueType container_reconstruct (VBlockP vb, ContextP ctx, ContainerP con, STRê
             int32_t recon_len=0;
             char *reconstruction_start = BAFTtxt;
 
-            if (item->dict_id.num) {  // not a prefix-only or translator-only item
+            if (item_ctx) {  // not a prefix-only or translator-only item
                 reconstruct &= !trans_nor; // check for prohibition on reconstructing when translating
                 reconstruct &= (item->separator[0] != CI0_INVISIBLE); // check if this item should never be reconstructed
 
@@ -669,8 +663,8 @@ ValueType container_reconstruct (VBlockP vb, ContextP ctx, ContainerP con, STRê
 
         // reconstruct repeats separator, if neeeded
         if (rep_i+1 < con.h->repeats || !con.h->drop_final_repsep) {
-            if (con.h->repsep[0]) RECONSTRUCT1 (con.h->repsep[0]);
-            if (con.h->repsep[1]) RECONSTRUCT1 (con.h->repsep[1]);
+            if      (con.h->repsep[1]) { memcpy (BAFTtxt, con.h->repsep, 2); Ltxt += 2; } // 2 character repeat separator
+            else if (con.h->repsep[0]) RECONSTRUCT1 (con.h->repsep[0]);
         }
 
         // call callback if needed now that repeat reconstruction is done (always called for top level)
@@ -687,7 +681,7 @@ ValueType container_reconstruct (VBlockP vb, ContextP ctx, ContainerP con, STRê
                 container_verify_line_integrity (vb, debug_lines_ctx, rep_reconstruction_start);
 
             ASSPIZ_NO_TXT_OVERFLOW ("%s: txt_data overflow: Ltxt=%u lines.len=%u con->repeats=%u recon_size=%u. vb->txt_data dumped to %s", 
-                                    LN_NAME, Ltxt, vb->lines.len32, con.h->repeats, vb->recon_size, dump_fn);
+                                    LN_NAME, Ltxt, vb->lines.len32, con.h->repeats, vb->recon_size, dump_fn.s);
 
             if (flag.maybe_lines_dropped_by_reconstructor || flag.maybe_lines_dropped_by_writer)
                 container_toplevel_filter (vb, rep_i, rep_reconstruction_start, show_non_item);
@@ -747,7 +741,6 @@ ContainerP container_retrieve (VBlockP vb, ContextP ctx, WordIndex word_index, S
         return con;
     }
 
-
     // place Container followed by prefix in the cache (even if its a singleton)
     uint32_t n_items = base64_get_container_nitems (snip);
     uint32_t con_size = con_sizeof_(n_items);
@@ -773,24 +766,31 @@ ContainerP container_retrieve (VBlockP vb, ContextP ctx, WordIndex word_index, S
 
     // decode full container into cache
     unsigned b64_len = base64_size (con_size);
-    base64_decode (snip, b64_len, (uint8_t *)con.h, -1);
     
-    if (!VER2(15,84)) // up to 15.0.83 repeats was big endian
-        con.h->repeats = BGEN24 (con.h->repeats);
+    base64_decode (snip, b64_len, (uint8_t *)con.h, -1);
 
-    // get the did_i for each dict_id - unfortunately we can only store did_i up to 254 (changing this would be a change in the file format)
-    for_con (con)
-        if (item->dict_id.num) { // not a prefix-only item
-            Did did_i = ctx_get_existing_did_i (vb, item->dict_id);
-            
-            // note: we possibly won't have did_i if all instances of this container had repeats=0 (and hence items were not segged)
-            ASSPIZ (did_i != DID_NONE || !con.h->repeats, "analyzing a %s container in vb=%s: unable to find did_i for item %s/%s",
-                    ctx->tag_name, VB_NAME, dtype_name_z(item->dict_id), dis_dict_id (item->dict_id).s);
+    // backcomp: up to 15.0.100 bytes 0 and 5 were switched, and item fields were organized differently        
+    if (!VER2(15,101)) {
+        SWAP (((uint8_t *)con.h)[0], ((uint8_t *)con.h)[5]);
 
-            item->did_i_small = (did_i <= 254 ? (uint8_t)did_i : 255);
+        for_con (con) {
+            ContainerItem100 *item100 = (ContainerItem100 *)item; // aliasing
+    
+            TranslatorId translator = item100->translator; 
+            item->separator[1] = item100->separator[1]; // careful ordering of assignments 
+            item->separator[0] = item100->separator[0];
+            item->translator   = translator;
         }
-        else 
-            item->did_i_small = 255;
+
+        // up to 15.0.83 repeats was big endian
+        if (!VER2(15,84))  
+            con.h->repeats = BGEN24 (con.h->repeats);
+    }
+
+    // get the did_i for each item
+    for_con (con) 
+        // note: DID_NONE for 1. prefix-only or translator-only items (dict_id==DICT_ID_NONE) 2. item was never segged because container has repeats==0
+        item->did_i = item->dict_id.num ? ctx_get_existing_did_i (vb, item->dict_id) : DID_NONE;
 
     // get prefixes (if there are any)
     STR0(prefixes);
@@ -914,20 +914,18 @@ StrText16K container_to_json (ContainerP con, STRp (prefixes))
     StrText16K s = {};
     int s_len = 0;
     
-    uint32_t num_items = con_nitems (con);
-
-    SNPRINTF (s, "{ \"repeats\": %s, \"num_items\": %u, \"flags\": %s, \"repsep\": [ '%.5s', '%.5s' ], \"items\": [ ",
+    SNPRINTF (s, "{ \"repeats\": %s, \"n_items\": %u, \"flags\": %s, \"repsep\": [ '%.5s', '%.5s' ], \"items\": [ ",
               (con.h->repeats == CON_REPEATS_IS_SEQ_LEN?"SEQ_LEN" : con.h->repeats == CON_REPEATS_IS_SPECIAL?"SPECIAL" : str_int_s (con.h->repeats).s),
-              num_items, container_flags(con.h).s,
+              con.h->n_items, container_flags(con.h).s,
               char_to_printable (con.h->repsep[0]).s, char_to_printable(con.h->repsep[1]).s);
     
-    for (unsigned i=0; i < num_items; i++)
+    for (unsigned i=0; i < con.h->n_items; i++)
         SNPRINTF (s, "[%d]={ \"dict_id\": \"%s\", \"separator\": [ %s, %s ], \"translator\": %u }, ",
                   i, dis_dict_id (con.h->items[i].dict_id).s,  
                   item_sep_name0 (con.h->items[i].separator[0]).s, item_sep_name1 (con.h->items[i].separator[1]).s, 
-                  con.h->items[i].translator);
+                  (unsigned)con.h->items[i].translator);
     
-    if (num_items) s_len -= 2; // remove last com
+    if (con.h->n_items) s_len -= 2; // remove last com
 
     if (prefixes_len) {
         SNPRINTF0 (s, " ], prefixes=[ ");
@@ -939,7 +937,7 @@ StrText16K container_to_json (ContainerP con, STRp (prefixes))
         for (unsigned i=1; i < n_prs; i++) 
             SNPRINTF (s, "[%d]=\"%s\", ", i-1, str_to_printable_(prs[i], MIN_(pr_lens[i], sizeof(StrText4K)/2-1)).s);
 
-        s_len -= 2; // remove last comma (exists even if num_items=0 - for container-wide prefix)
+        s_len -= 2; // remove last comma (exists even if n_items=0 - for container-wide prefix)
     
         SNPRINTF0 (s, " ] }");
     }
@@ -952,7 +950,7 @@ StrText16K container_to_json (ContainerP con, STRp (prefixes))
 
 void con_verify_items (ContainerP con, ContextP ctx, rom con_name)
 {
-    for (ConstContainerItemP item=con.h->items; item < con.h->items + con_nitems(con); item++) {
+    for (ConstContainerItemP item=con.h->items; item < con.h->items + con.h->n_items; item++) {
         char sep0 = item->separator[0]; 
         char sep1 = item->separator[1]; 
         

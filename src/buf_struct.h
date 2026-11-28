@@ -14,8 +14,8 @@
 #include "buf_list.h"
 
 // Notes: 1 byte. BUF_UNALLOCATED must be 0. 
-typedef enum          { BUF_UNALLOCATED=0, BUF_REGULAR,   BITS_OVERLAY,   BITS_SELF_ALLOC, BUF_SHM, BUF_DISOWNED, BUF_SUPERIMPOSED, BUF_NUM_TYPES } BufferType; 
-#define BUFTYPE_NAMES {    "UNALLOCATED",     "REGULAR", "BITS_OVERLAY", "BITS_SELF_ALLOC",   "SHM",   "DISOWNED"    "SUPERIMPOSED"                                                   }
+typedef enum          { BUF_UNALLOCATED=0, BUF_REGULAR,   BITS_OVERLAY,   BITS_SELF_ALLOC, BUF_SHM, BUF_SUPERIMPOSED, BUF_NUM_TYPES } BufferType; 
+#define BUFTYPE_NAMES {    "UNALLOCATED",     "REGULAR", "BITS_OVERLAY", "BITS_SELF_ALLOC",   "SHM",   "SUPERIMPOSED"                                                   }
 
 typedef struct { 
     bool lock;
@@ -60,7 +60,7 @@ typedef struct Buffer {        // 64 bytes: the first 32B are frequently accesse
         CompIType prev_comp_i;                      // used by vb->vb_plan
         
         struct QBits { // used by gencomp: queue[gct].gc_txts[buf_i]
-            uint32_t num_lines : 27; // VB size is limited to 1GB and BAM has a theorical minium of 38 bytes per line, and SAM 22.
+            uint32_t num_lines : 27; // VB size is limited to 1GB and BAM has a theorical minimum of 38 bytes per line, and SAM 22.
             uint32_t comp_i    : 2;
             uint32_t unused    : 3;
             uint16_t next;           // queue: towards head ; stack: down stack
@@ -76,16 +76,16 @@ typedef struct Buffer {        // 64 bytes: the first 32B are frequently accesse
     uint64_t promiscuous : 1;  // used only in evb buffers: if true, a compute thread may allocate the buffer (not just the main thread as with usual evb buffers), 
                                // but it needs to be first buf_set_promiscuous by the main thread
     uint64_t shared      : 1;  // "memory" of this Buffer may be shared with other Buffers
-    uint64_t code_line   : 12; // the allocating line number in source code file (up to 4095)
+    uint64_t unused      : 12; 
     // --- 8 bytes ends here ---
 
     char *memory;              // memory allocated to this buffer - amount is: size + CTL_SIZE to allow for UNDERFLOW, OVERFLOW and user_count)
 
     VBlockP vb;                // vb that owns this buffer, and which this buffer is in its buf_list
 
-    // store these two static strings as relative (ר) to string_anchor (int32_t instead of a 64bit pointer)
-    Pointeר nameר;             // buffer name - used for memory debugging & statistics.
-    Pointeר funcר;             // the allocating function 
+    // store these two static strings as relative (ר) to ANCHOR (int32_t instead of a 64bit pointer)
+    Pointeר nameר;             // buffer name - used for debugging & statistics. To see in debugger: ANCHOR+nameר 
+    Caller caller;             // the allocating function and code_line
 
     BufferSpinlockP spinlock;  // Used for overlay top/bottom buffers, promiscuous buffers and buffer_list. see internal-docs/overlay-logic.txt
 } Buffer; 
@@ -116,9 +116,8 @@ extern void buf_alloc_do (VBlockP vb, BufferP buf, uint64_t requested_size, floa
 static inline void buf_alloc_quick (BufferP buf, uint64_t req_size, rom name, Caller caller)
 {
     if (__builtin_expect (!buf->data && req_size, false)) {
-        buf->funcר     = caller.funcר; 
-        buf->code_line = caller.code_line; 
-        buf->data      = buf->memory + sizeof (uint64_t); 
+        buf->caller = caller; 
+        buf->data   = buf->memory + sizeof (uint64_t); 
         if (name) buf->nameר = ר(name); 
         else ASSERT (buf->nameר, "%s:%u: no name", CALLERf); 
     }
@@ -172,9 +171,8 @@ static inline void buf_aligned_64B (BufferP buf)
 static inline void buf_alloc_quick_aligned_64B (BufferP buf, uint64_t req_size, rom name, Caller caller)
 {
     if (__builtin_expect (!buf->data && req_size, false)) {
-        buf->funcר     = caller.funcר; 
-        buf->code_line = caller.code_line; 
-        buf->data      = buf->memory + sizeof (uint64_t); 
+        buf->caller = caller; 
+        buf->data   = buf->memory + sizeof (uint64_t); 
 
         // this will be the same padding as when the buffer was originally alloced,
         // so "size" refers to memory available with this padding
@@ -205,13 +203,13 @@ static inline void buf_alloc_quick_aligned_64B (BufferP buf, uint64_t req_size, 
     buf_alloc_exact (((alloc_vb) ? ((VBlockP)alloc_vb) : (buf).vb), (buf), (array_len), element_type, (buf_name)); \
     if (init_zero && (buf).data) memset ((buf).data, 0, (buf).len * sizeof(element_type)); /* resets the entire buffer, not just newly allocated memory */ \
     element_type *array_name = ((element_type *)((buf).data)); \
-    const uint64_t array_name##_len UNUSED = (buf).len; // read-only copy of len 
+    const uint64_t array_name##_len 𝓊𝓃𝓊𝓈ℯ𝒹 = (buf).len; // read-only copy of len 
 
 #define ARRAY_alloc𐤐(element_type, array_name, array_len, init_zero, buf, alloc_vb, buf_name) \
     buf_alloc_exact (((alloc_vb) ? ((VBlockP)alloc_vb) : (buf).vb), (buf), (array_len), element_type, (buf_name)); \
     if (init_zero && (buf).data) memset ((buf).data, 0, (buf).len * sizeof(element_type)); /* resets the entire buffer, not just newly allocated memory */ \
-    element_type *restrict array_name = ((element_type *)((buf).data)); \
-    const uint64_t array_name##_len UNUSED = (buf).len; // read-only copy of len 
+    element_type *RESTRICT array_name = ((element_type *)((buf).data)); \
+    const uint64_t array_name##_len 𝓊𝓃𝓊𝓈ℯ𝒹 = (buf).len; // read-only copy of len 
 
 extern void buf_attach_to_shm_do (VBlockP vb, BufferP buf, void *data, uint64_t size, uint64_t start, Caller caller, rom name);
 
@@ -237,9 +235,6 @@ extern void buf_move_do (VBlockP vb, BufferP dst_buf, rom dst_name, BufferP src_
 
 extern void buf_grab_do (VBlockP dst_vb, BufferP dst_buf, rom dst_name, BufferP src_buf, Caller caller);
 #define buf_grab(dst_vb, dst_buf, dst_name, src_buf) buf_grab_do ((VBlockP)(dst_vb), &(dst_buf), (dst_name), &(src_buf), THIS_CODE_LINE)
-
-extern void buf_disown_do (VBlockP vb, BufferP src_buf, BufferP dst_buf, bool make_a_copy, Caller caller);
-#define buf_disown(vb, src_buf, dst_buf, make_a_copy) buf_disown_do ((vb), &(src_buf), &(dst_buf), (make_a_copy), THIS_CODE_LINE)
 
 extern void buf_extract_data_do (BufferP buf, char **data_p, uint64_t *len_p, uint32_t *len32_p, char **memory_p, Caller caller);
 #define buf_extract_data(buf, data_p, len_p, len32_p, memory_p) buf_extract_data_do (&(buf), (data_p), (len_p), (len32_p), (memory_p), THIS_CODE_LINE)
@@ -321,7 +316,7 @@ extern void buf_init_lock (BufferP buf);
     if (spinlock) while (({ bool expected = (bool)false; !cas_strong_rel_acq (spinlock->lock, expected, (bool)true); })); /* spinlock */ 
 
 #define buf_lock(buf) buf_lock_if ((buf), true)
-#define buf_lock_(buf) rom func UNUSED = __FUNCTION__; buf_lock_if ((buf), true)
+#define buf_lock_(buf) rom func 𝓊𝓃𝓊𝓈ℯ𝒹 = __FUNCTION__; buf_lock_if ((buf), true)
 
 #define buf_unlock ({ if (spinlock) { __atomic_clear (&spinlock->lock, __ATOMIC_RELEASE); \
                                       spinlock = NULL; \

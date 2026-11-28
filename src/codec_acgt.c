@@ -51,7 +51,7 @@ static inline void codec_acgt_pack (VBlockP vb, BitsP packed, rom data, uint64_t
 
     uint64_t next_bit = bits_resize (packed, packed->nbits + data_len * 2);
 
-    uint64_t *restrict bitmap_words = packed->words;
+    uint64_t *RESTRICT bitmap_words = packed->words;
     uint64_t word_i = bits_wrd (next_bit);
     int bit_index   = bits_idx (next_bit); // starting bit position within bitmap_words[word_i]
 
@@ -140,7 +140,7 @@ COMPRESS (codec_acgt_compress)
             ASSERT (nonref_x_ctx->local.len + data_1_len <= nonref_x_ctx->local.size, "nonref_x_ctx overflow: data_1_len=%u local=%.*s", 
                     data_1_len, (int)sizeof(StrText1K)-1, buf_desc (&nonref_x_ctx->local).s);
             
-            for (uint8_t *restrict next=BAFT8(nonref_x_ctx->local), *after=next + data_1_len; next < after; next++, data_1++) 
+            for (uint8_t *RESTRICT next=BAFT8(nonref_x_ctx->local), *after=next + data_1_len; next < after; next++, data_1++) 
                 *next = (uint8_t)*data_1 ^ acgt_exceptions[(uint8_t)*data_1];
 
             nonref_x_ctx->local.len32 += data_1_len;

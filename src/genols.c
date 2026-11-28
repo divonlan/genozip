@@ -78,6 +78,8 @@ void genols (rom z_filename, bool finalize, rom subdir, bool recursive)
     }
 
     if (first_file) {
+        buf_alloc (evb, &str_buf, 0, 16 KB, char, 0, "genols_str_buf"); // add to evb buffer list
+        
         if (flag.ls_bytes) 
             bufprintf (evb, &str_buf, head_format_bytes, "Type", "Lines", "Compressed", "Original", "Factor", -(int)FILENAME_WIDTH, "Name");
         else

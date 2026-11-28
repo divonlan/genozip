@@ -26,6 +26,8 @@
 
 #define MAX_CONC_WRITING_VBS 1023 // we set some limit to catch values that are non-sensical
 
+#define MAX_AUX (NUM_DICTS / 2)   // heuristic: apart from AUX fields, we need multiple contexts for QNAME, SEQ, QUAL and then each AUX might be multiple contexts (mux, seg_struct etc)
+
 typedef packed_enum {
     DEPN_CLIP_UNKNOWN, DEPN_CLIP_HARD, DEPN_CLIP_SOFT
 } DepnClipping;
@@ -110,6 +112,9 @@ typedef struct {
         // Ultima
         TxtWord t0;                // Ultima - coordinates in txt_data (note: len is initialially equal to SEQ.len, but may be shortened in codec_t0->sam_ultima_update_t0_len)
     
+        // ExpansionHunter
+        TxtWord XG_LOC;
+
         // NanoSeq
         struct { // NanoSeq
         LineWordL rb, mb;          // NanoSeq - coordinates in this line (cross-mated)
@@ -190,7 +195,7 @@ typedef struct {
     bool dont_compress_U2   : 1;   // 
     bool dont_compress_CQ   : 1;   // 
     bool qname_mate_copied_exactly : 1; // qname segged as COPY_BUDDY, without need to flip the mate 1<>2 
-} ZipDataLineSAM, *restrict ZipDataLineSAM𐤐;
+} ZipDataLineSAM, *RESTRICT ZipDataLineSAM𐤐;
 
 // note: making VBlockSAM packed will ruin the math in sam_seg_buddied_i_fields
 typedef struct VBlockSAM {
@@ -278,7 +283,7 @@ typedef struct VBlockSAM {
     Multiplexer3 mux_GP, mux_MP;   // ZIP: channels: is_first, is_last, is_mated
     Multiplexer2 mux_FLAG, mux_MQ, mux_MC, mux_ms, mux_AS, mux_YS, mux_nM, // ZIP: DEMUX_BY_MATE or DEMUX_BY_BUDDY multiplexers
                  mux_mated_z_fields[NUM_MATED_Z_TAGS], mux_illum_v, mux_dragen_sd, mux_YY, mux_PQ,
-                 mux_sn, mux_rb, mux_mb, mux_RE;
+                 mux_sn, mux_rb, mux_mb, mux_RE, mux_XG_LOC;
     Multiplexer2 mux_xf;           // ZIP: mux by FLAG_DUPLICATE 
     Multiplexer3 mux_NH;           // ZIP: DEMUX_BY_BUDDY_MAP
     Multiplexer7 mux_tp;           // ZIP: ULTIMA_tp (number of channels matches TP_NUM_BINS)
@@ -327,8 +332,9 @@ typedef struct VBlockSAM {
     uint32_t num_seq_by_aln;       // ZIP: number of alignments segged vs reference by rname/pos/cigar (i.e. not aligner, not copy from prim/saggy, not verbatim)
     uint32_t num_by_prim;
     uint32_t num_by_saggy;
+    uint32_t num_monochar;
     uint32_t num_tlen_pred;
-} VBlockSAM, *restrict VBlockSAMP;
+} VBlockSAM, *RESTRICT VBlockSAMP;
 
 #define VB_SAM ((VBlockSAMP)vb)
 
@@ -343,7 +349,7 @@ bam_seg_get_aux_B_template (s, int16_t); // defines BamArray_s
 bam_seg_get_aux_B_template (f, float);   // defines BamArray_f
 
 // rname,pos,strand,CIGAR,mapQ,NM
-typedef enum { SA_RNAME, SA_POS, SA_STRAND, SA_CIGAR, SA_MAPQ, SA_NM, NUM_SA_ITEMS } SAFields UNUSED; // quick way to define constants
+typedef enum { SA_RNAME, SA_POS, SA_STRAND, SA_CIGAR, SA_MAPQ, SA_NM, NUM_SA_ITEMS } SAFields 𝓊𝓃𝓊𝓈ℯ𝒹; // quick way to define constants
 
 // SA Group stuff
 
@@ -692,6 +698,7 @@ extern void sam_seg_STAR_jI (VBlockSAMP vb, ZipDataLineSAM𐤐 dl, STRp(raw), bo
 extern void sam_dragen_seg_initialize (VBlockSAMP vb);
 extern void sam_dragen_seg_sd_f (VBlockSAMP vb, ZipDataLineSAM𐤐 dl, STRp(sd), ValueType numeric, unsigned add_bytes);
 extern void sam_dragen_seg_ga_Z (VBlockSAMP vb, STRp(field), unsigned add_bytes);
+extern void sam_exphunter_XG_Z (VBlockSAMP vb, ZipDataLineSAM𐤐 dl, STRp(xg), unsigned add_bytes);
 
 // hisat2 stuff
 extern void sam_seg_HISAT2_Zs_Z (VBlockSAMP vb, STRp(zs), unsigned add_bytes);
@@ -910,6 +917,7 @@ eSTRl(copy_mate_rb_snip);
 eSTRl(copy_mate_mb_snip);
 eSTRl(copy_mate_GP_snip);
 eSTRl(copy_mate_MP_snip);
+eSTRl(copy_mate_XG_LOC_snip);
 eSTRl(redirect_to_CR_X_snip);
 eSTRl(redirect_to_GR_X_snip);
 eSTRl(redirect_to_GY_X_snip);

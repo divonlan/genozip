@@ -14,7 +14,6 @@
 #include <windows.h>
 #include <direct.h>
 #endif
-#define Z_LARGE64
 #include "bzlib/bzlib.h"
 #include "zlib/zlib.h"
 #include "file.h"
@@ -696,7 +695,7 @@ static void file_initialize_z_file_data (FileP file)
     #define Z_INIT(buf) ({ buf_set_promiscuous (&file->buf, "z_file->" #buf); })
 
     if (file->mode != READ) { // careful not to use IS_ZIP - which is set when reading aux files
-        for (Did did_i=0; did_i < MAX_DICTS; did_i++) {
+        for (Did did_i=0; did_i < NUM_DICTS; did_i++) {
             ctx_zip_init_promiscuous (&file->ca.contexts[did_i]); // must be done from main thread
             file->ca.contexts[did_i].vb_1_pending_merges = -1;    // uninitialized - will be initialized in ctx_set_vb_1_pending_merges
         }
@@ -909,7 +908,7 @@ FileP file_open_z_write (rom filename, FileMode mode, DataType data_type, Codec 
     mutex_initialize (file->test_abbrev_mutex);
     
     // note: we create all codec muteces in advance and not in ctx_initialize_ctx, because .local might be compressed before any merge occurred (which initializes the zctx)
-    for (ContextP zctx=&file->ca.contexts[0]; zctx < &file->ca.contexts[MAX_DICTS]; zctx++) {
+    for (ContextP zctx=&file->ca.contexts[0]; zctx < &file->ca.contexts[NUM_DICTS]; zctx++) {
         mutex_initialize (zctx->assign_codec_mutex[0]);
         mutex_initialize (zctx->assign_codec_mutex[1]);
     }
@@ -991,7 +990,7 @@ void file_close (FileP *file_p)
         flag.show_time_comp_i == COMP_ALL && !flag.show_time[0]) // show-time without the optional parameter 
         𝓅𝓇ℴ𝒻𝒾𝓁ℯ (profiler_add_evb_and_print_report());
 
-    __atomic_store_n ((File **)file_p, (FileP)NULL, __ATOMIC_RELAXED); // can't use store_relaxed here bc need to cast away the "restrict" on file_p
+    __atomic_store_n ((File **)file_p, (FileP)NULL, __ATOMIC_RELAXED); // can't use store_relaxed here bc need to cast away the "RESTRICT" on file_p
 
     if (!file) return; // nothing to do
 
@@ -1024,7 +1023,7 @@ void file_close (FileP *file_p)
     else if (file->file && file->supertype == Z_FILE) {
 
         if (IS_ZIP)
-            for (ContextP zctx=&file->ca.contexts[0]; zctx < &file->ca.contexts[MAX_DICTS]; zctx++) {
+            for (ContextP zctx=&file->ca.contexts[0]; zctx < &file->ca.contexts[NUM_DICTS]; zctx++) {
                 mutex_destroy (zctx->ctx_mutex); 
                 mutex_destroy (zctx->assign_codec_mutex[0]); 
                 mutex_destroy (zctx->assign_codec_mutex[1]); 
@@ -1247,6 +1246,28 @@ void file_mkdir (rom dirname)
               X𝓌𝒾𝓃(mkdir (dirname ,0777));
 
     ASSERT (!ret, "mkdir(%s) failed: %s", flag.out_dirname, arch_str_error());
+}
+
+uint64_t file_fwrite (FILE *os_file, rom data, uint64_t data_len)
+{
+#ifdef __linux__
+    uint64_t bytes_written = 0;
+
+    while (1) {
+        errno = 0;
+        bytes_written += fwrite (data + bytes_written, 1, data_len - bytes_written, os_file);
+        
+        if (bytes_written == data_len || errno != EINTR || !ferror (os_file)) 
+            break; // continue on Interrupt (EINTR) error only
+
+        clearerr (os_file); // clear interrupt error
+    } 
+
+#else
+    uint64_t bytes_written = fwrite (data, 1, data_len, os_file);
+#endif
+
+    return bytes_written;
 }
 
 // reads an entire file into a buffer. if filename is "-", reads from stdin

@@ -214,7 +214,7 @@ void buflist_remove_buf (BufferP buf, Caller caller)
 
     if (!vb_is_valid (vb)) { // this is bug 576
         WARN (_FYI "Unexpected, but unharmful: cannot remove buf=%p from buffer list, because buf->vb=%p refers to a VB that no longer exists", buf, vb);
-        WARN ("%s allocated in %s:%u", unר(buf->nameר), unר(buf->funcר), buf->code_line); // separate line in case it segfaults if buf is corrupt
+        WARN ("%s allocated in %s:%u", unר(buf->nameר), CALLERff(buf->caller)); // separate line in case it segfaults if buf is corrupt
         return;
     }
 
@@ -554,7 +554,7 @@ static void buflist_find_underflow_culprit (ConstVBlockP calling_vb, rom memory,
     VBID highest_vb_id;
     uint32_t highest_buf_i;
 
-    for (VBlockPoolType type=0; type < NUM_POOLS; type++) {
+    for (VBlockPoolType type=1; type < NUM_POOLS; type++) {
         VBlockPool *pool = vb_get_pool (type, SOFT_FAIL);
         if (!pool) continue;
     
@@ -630,12 +630,12 @@ static bool buflist_test_overflows_do (VBlockP vb, bool primary, rom msg)
         static rom nl[2] = {"", "\n\n"};
         #define fcn CALLERff(ent->caller), unר(ent->nameר)
 
-        buf = ent->buf;
-        buf_vb = buf->vb;
-        caller = ent->caller;
-
         // case: buf was 'buf_destroy'd
         if (BL_IS_REMOVED (ent->buf)) continue;  
+
+        buf    = ent->buf;
+        buf_vb = buf->vb;
+        caller = ent->caller;
 
         if (!buf) {
             // known issue: bug 912
@@ -647,18 +647,18 @@ static bool buflist_test_overflows_do (VBlockP vb, bool primary, rom msg)
 
 #ifdef _WIN32
         if (IsBadReadPtr (ent->buf, sizeof (Buffer))) {
-            fprintf (stderr, "%s%s: Memory corruption in vb->id=%s (vb->vblock_i=%d) buffer=%p func=%s:%u \"%s\" (buf_i=%u): buffer structure inaccessible (invalid pointer)\n", 
+            fprintf (stderr, "%s%s: Memory corruption (Windows) in vb->id=%s (vb->vblock_i=%d) buffer=%p func=%s:%u \"%s\" (buf_i=%u): buffer structure inaccessible (invalid pointer)\n", 
                      nl[primary], msg, dis_vb_id(vb->id).s, vb->vblock_i, ent->buf, fcn, buf_i);
             corruption = "buf has an invalid address";
         }
 #endif
 
-        BufferSpinlockP spinlock = buf->promiscuous && !buf->spinlock->lock/*crude checking of lock*/ ? buf_lock_promiscuous (buf, THIS_CODE_LINE) : NULL; // prevent frees or reallocs while we're testing
-        if (buf->promiscuous && !spinlock) return false; // either buffer is locked (so this might hang if we attempted to lock) or by the time we acquired the lock, buf was already freed
-
         // memory=0 could be a buffer that has been buf_moved, or a promiscous evb buffer current being 
         // realloced by a compute thread (for example, Context.global_hash is realloced by all threads (under mutex protection)
         if (!buf->memory) goto done_one_buf;
+
+        BufferSpinlockP spinlock = buf->promiscuous && !buf->spinlock->lock/*crude checking of lock*/ ? buf_lock_promiscuous (buf, THIS_CODE_LINE) : NULL; // prevent frees or reallocs while we're testing
+        if (buf->promiscuous && !spinlock) return false; // either buffer is locked (so this might hang if we attempted to lock) or by the time we acquired the lock, buf was already freed
 
         if (vb && buf_vb != vb) {
             fprintf (stderr, "%s%s: Memory corruption in vb->id=%s (vb->vblock_i=%d) buffer=%p func=%s:%u \"%s\" (buf_i=%u): Corrupt Buffer structure OR invalid buffer pointer - buf->vb=%p != vb=%p\n", 
@@ -740,7 +740,7 @@ void buflist_test_overflows_all_other_vb (VBlockP caller_vb, rom msg, bool force
         fprintf (stderr, "\nTesting all other VBs ("_WRN"NOT thread safe - might segfault; activated by certain flags (see code)):\n");
 
     bool corruption_detected = false;
-    for (VBlockPoolType type=0; type < NUM_POOLS; type++) {
+    for (VBlockPoolType type=1; type < NUM_POOLS; type++) {
         VBlockPoolP pool = vb_get_pool (type, SOFT_FAIL);
         if (!pool) continue;
 
@@ -792,7 +792,7 @@ static unsigned num_stats=0, num_buffers=0;
 
 static bool buflist_show_memory_add_buf (ConstBufferP buf, VBlockPoolType pool_type, VBID vb_id, void *unused)
 {
-    ASSERTW (buf->nameר, _FYI "Buffer allocated in %s:%u has no name", unר(buf->funcר), buf->code_line);
+    ASSERTW (buf->nameר, _FYI "Buffer allocated in %s:%u has no name", CALLERff(buf->caller));
 
     bool found = false;
     for (unsigned st_i=0; st_i < num_stats && !found; st_i++) 

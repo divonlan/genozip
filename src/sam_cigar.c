@@ -153,7 +153,7 @@ static uint32_t sam_cigar_get_seq_len_plus_H (STRp(cigar))
 }
 
 void sam_cigar_binary_to_textual (VBlockP vb, 
-                                  const BamCigarOp *restrict cigar, // may be unaligned per definition of BamCigarOp
+                                  const BamCigarOp *RESTRICT cigar, // may be unaligned per definition of BamCigarOp
                                   uint16_t n_cigar_op, 
                                   bool reverse, // reverse the cigar 15M3I20S -> 20S3I15M
                                   BufferP textual_cigar /* out */)
@@ -183,7 +183,7 @@ void sam_cigar_binary_to_textual (VBlockP vb,
 
     buf_alloc (vb, textual_cigar, len + 1 /* for \0 */, 100, char, 0, textual_cigar->nameר ? NULL : "textual_cigar");
 
-    char *restrict next = BAFTc (*textual_cigar);
+    char *RESTRICT next = BAFTc (*textual_cigar);
 
     if (!reverse)
         for (int i=0; i < n_cigar_op; i++) {
@@ -1223,12 +1223,12 @@ StrText sam_piz_display_aln_cigar (VBlockP vb, const SAAln *a)
 }
 
 // Deep and bamass: in-place collapse of X,= to M ; replaces N with D ; removes H,P - ahead of storing cigar in deep_ents/bamass_ents.
-void sam_prepare_deep_cigar (VBlockP vb, const BamCigarOp *restrict cigar, uint32_t cigar_len, bool reverse)
+void sam_prepare_deep_cigar (VBlockP vb, const BamCigarOp *RESTRICT cigar, uint32_t cigar_len, bool reverse)
 {
     ASSERTNOTZERO (cigar_len);
 
     buf_alloc_exact (vb, CTX(SAM_CIGAR)->deep_cigar, cigar_len, BamCigarOp, "deep_cigar");
-    BamCigarOp *restrict deep_cigar = B1ST(BamCigarOp, CTX(SAM_CIGAR)->deep_cigar);
+    BamCigarOp *RESTRICT deep_cigar = B1ST(BamCigarOp, CTX(SAM_CIGAR)->deep_cigar);
      
     for (int i=0; i < cigar_len; i++) {
         ConstBamCigarOpP op = &cigar[i];

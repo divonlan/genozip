@@ -664,17 +664,17 @@ extern uint32_t st_header_size (SectionType sec_type);
 // display functions
 #define sections_read_prefix(P_prefix) ((P_prefix) ? 'P' : flag_loading_auxiliary ? 'L' : 'R')
 extern void sections_show_header (SectionHeaderUnionP header, VBlockP vb, CompIType comp_i, uint64_t offset, char rw);
-extern noreturn void genocat_show_headers (rom z_filename);
-extern noreturn void genocat_show_txt_offsets (void);
+[[noreturn]] extern void genocat_show_headers (rom z_filename);
+[[noreturn]] extern void genocat_show_txt_offsets (void);
 typedef struct { char s[128]; } FlagStr;
 extern FlagStr sections_dis_flags (SectionFlags f, SectionType st, DataType dt, bool is_r2);
 extern void sections_show_gheader (ConstSectionHeaderGenozipHeaderP header);
 extern void sections_show_section_list (DataType dt, BufferP section_list, SectionType only_this_st);
 extern rom st_name (SectionType sec_type);
-extern rom lt_name (LocalType lt);
-extern rom store_type_name (StoreType store);
-extern rom make_ref_size_name (MakeRefSize size);
-extern DictId sections_get_dict_id (SectionHeaderUnionP header);
+extern rom lt_name (LocalType lt) 𝓊𝓃𝓈ℯ𝓆𝓊ℯ𝓃𝒸ℯ𝒹;
+extern rom store_type_name (StoreType store) 𝓊𝓃𝓈ℯ𝓆𝓊ℯ𝓃𝒸ℯ𝒹;
+extern rom make_ref_size_name (MakeRefSize size) 𝓊𝓃𝓈ℯ𝓆𝓊ℯ𝓃𝒸ℯ𝒹;
+extern DictId sections_get_dict_id (SectionHeaderUnionP header) 𝓇ℯ𝓅𝓇ℴ𝒹𝓊𝒸𝒾𝒷𝓁ℯ;
 
 extern StrText vb_name (VBlockP vb);
 #define VB_NAME vb_name(VB).s

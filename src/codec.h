@@ -17,9 +17,9 @@
                ContextP ctx, /* NULL if not compressing a context */                \
                SectionHeaderP header,                                               \
                rom𐤐 uncompressed,         /* option 1 - compress contiguous data */  \
-               uint32_t *restrict uncompressed_len,                                 \
+               uint32_t *RESTRICT uncompressed_len,                                 \
                LocalGetLineCB get_line_cb,  /* option 2 - call back to get lines */ \
-               char *restrict compressed, uint32_t *restrict compressed_len/* in/out */, \
+               char *RESTRICT compressed, uint32_t *RESTRICT compressed_len/* in/out */, \
                FailType soft_fail, rom𐤐 name)    
 
 typedef COMPRESS (CodecCompress);
@@ -85,6 +85,7 @@ typedef struct {
 /* z_file codecs - simple (note: CODEC_BZ2 is also a z_file codec)*/ \
 [CODEC_LZMA   ] = { 1, 0, "LZMA", "+",      codec_lzma_compress,      codec_lzma_uncompress,    NA3,                       codec_none_est_size      }, \
 [CODEC_BSC    ] = { 1, 0, "BSC",  "+",      codec_bsc_compress,       codec_bsc_uncompress,     NA3,                       codec_bsc_est_size       }, \
+[CODEC_ST     ] = { 1, 0, "ST",   "+",      codec_bsc_compress,       codec_bsc_uncompress,     NA3,                       codec_bsc_est_size       }, \
 [CODEC_RANA   ] = { 1, 0, "RANA", "+",      codec_RANA_compress,      codec_rans_uncompress,    NA3,                       codec_RANA_est_size      }, \
 [CODEC_RANB   ] = { 1, 0, "RANB", "+",      codec_RANB_compress,      codec_rans_uncompress,    NA3,                       codec_RANB_est_size      }, \
 [CODEC_RANV   ] = { 1, 0, "RANV", "+",      codec_RANV_compress,      codec_rans_uncompress,    NA3,                       codec_RANV_est_size      }, /* STRIPE */\
@@ -143,7 +144,7 @@ extern CodecEstSizeFunc codec_none_est_size, codec_bsc_est_size, codec_domq_est_
 
 // non-codec-specific functions
 extern void codec_initialize (void);
-extern rom codec_name (Codec codec);
+extern rom codec_name (Codec codec) 𝓊𝓃𝓈ℯ𝓆𝓊ℯ𝓃𝒸ℯ𝒹;
 extern void *codec_alloc_do (VBlockP vb, uint64_t size, float grow_at_least_factor, unsigned *buf_i, Caller caller);
 #define codec_alloc(vb,size,grow_at_least_factor) codec_alloc_do((vb),(size),(grow_at_least_factor), NULL, THIS_CODE_LINE)
 
@@ -171,7 +172,7 @@ extern void codec_acgt_reconstruct (VBlockP vb, ContextP ctx, STRp(snip));
 #define HTS_STRIPE    0x08 // For N-byte integer data; rotate & encode N streams.
 #define HTS_NOSZ      0x10 // Don't store the original size; used by STRIPE mode
 #define HTS_PACK      0x80 // Pack 2,4,8 or infinite symbols into a byte.
-static inline bool is_rans  (Codec c) { return c==CODEC_RANB || c==CODEC_RANW || c==CODEC_RAN0; }
+static inline bool is_rans  (Codec c) { return c==CODEC_RANB || c==CODEC_RANB || c==CODEC_RANV || c==CODEC_RANW || c==CODEC_RAN0; }
 static inline bool is_arith (Codec c) { return c==CODEC_ARTA || c==CODEC_ARTB || c==CODEC_ARTV || c==CODEC_ARTW; }
 static inline bool is_hts   (Codec c) { return is_rans (c) || is_arith (c); }
 

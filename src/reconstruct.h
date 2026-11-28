@@ -22,7 +22,7 @@ extern StrText1K piz_advise_biopsy (VBlockP vb);
 extern StrText4K piz_advise_biopsy_line (CompIType comp_i, VBIType vblock_i, LineIType line_i, rom filename);
 
 // assert piz
-extern noreturn void error_asspiz (VBlockP vb, Caller caller, rom format, ...);
+[[noreturn]] extern void error_asspiz (VBlockP vb, Caller caller, rom format, ...);
 #define ASSPIZ(condition, format, ...) ({ if (__builtin_expect (!(condition), 0)) error_asspiz (VB, THIS_CODE_LINE, (format), ##__VA_ARGS__); })
 #define ASSPIZ0(condition, string) ASSPIZ (condition, string, 0)
 #define ASSPIZNOTZERO(n)           ASSPIZ ((n), "%s=0", #n)
@@ -33,7 +33,7 @@ extern noreturn void error_asspiz (VBlockP vb, Caller caller, rom format, ...);
 #define ASSPIZ_NO_TXT_OVERFLOW(format, ...) \
     if (Rtxt < 64 KB) { \
         DO_ONCE_OR_STALL { \
-            rom dump_fn = txtfile_dump_vb (VB, z_name, &vb->txt_data).s; /* call before error_asspiz so error messages don't get mangled */  \
+            StrText dump_fn = txtfile_dump_vb (VB, z_name, &vb->txt_data); /* call before error_asspiz so error messages don't get mangled */  \
             error_asspiz (VB, THIS_CODE_LINE, (format), ##__VA_ARGS__); \
         } \
     }
@@ -41,7 +41,7 @@ extern noreturn void error_asspiz (VBlockP vb, Caller caller, rom format, ...);
 // goes into ctx->history if not STORE_INT
 typedef packed_enum {        LookupTxtData,   LookupDict,   LookupLocal,   LookupPerLine } LookupType;
 #define LOOKUP_TYPE_NAMES { "LookupTxtData", "LookupDict", "LookupLocal", "LookupPerLine" }
-extern rom lookup_type_name (LookupType lookup);
+extern rom lookup_type_name (LookupType lookup) 𝓊𝓃𝓈ℯ𝓆𝓊ℯ𝓃𝒸ℯ𝒹;
 
 typedef struct __attribute__ ((packed)) { // 9 bytes
     TxtWord;           // for TxtData, Local, PerLine - index into buffer. For Dict - word index (note: gcc/clang flag -fms-extensions is needed for this type of anonymous struct use)

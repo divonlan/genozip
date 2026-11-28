@@ -122,9 +122,9 @@ void tokenizer_seg (VBlockP vb, ContextP field_ctx, STRp(field),
 
     Container_MAX_TOKENS con; // note: allocate maximum because clang doesn't allow a variable here (gcc does) - no harm, we only touch the memory actually needed
     memcpy (&con, &tokenizer_con_template, con_sizeof_(n_items));
-    con.nitems_lo = n_items;
+    con.n_items = n_items;
 
-    char prefixes[field_len + con.nitems_lo + 2];
+    char prefixes[field_len + con.n_items + 2];
     prefixes[0] = prefixes[1] = CON_PX_SEP;
     unsigned prefixes_len = 2;
     unsigned num_seps = 0;

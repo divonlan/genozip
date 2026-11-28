@@ -377,9 +377,7 @@ static void vcf_seg_FORMAT_transposed (VBlockVCFP vb, ContextP ctx,
                                        STRp(lookup_snip),
                                        unsigned add_bytes)
 {
-#ifdef DEBUG
-    ASSERT (ctx->dyn_transposed || segconf_running, "%s: expecting dyn_transposed=true in %s", VB_NAME, ctx->tag_name);
-#endif
+    𝒹ℯ𝒷𝓊ℊ (ASSERT (ctx->dyn_transposed || segconf_running, "%s: expecting dyn_transposed=true in %s", VB_NAME, ctx->tag_name);)
 
     if (IS_PERIOD (cell)) 
         dyn_int_append_nothing_char (VB, ctx, add_bytes);
@@ -405,7 +403,7 @@ static WordIndex vcf_seg_FORMAT_A_R (VBlockVCFP vb, ContextP ctx, ContainerP con
     if (IS_PERIOD(value) && !ctx_get_ctx (vb, con.h->items[0].dict_id)->dyn_transposed)
         return seg_by_ctx (VB, ".", 1, ctx, value_len); 
 
-    str_split (value, value_len, con_nitems(con), ',', item, false);
+    str_split (value, value_len, con.h->n_items, ',', item, false);
     
     if (!n_items) 
         return seg_by_ctx (VB, value, value_len, ctx, value_len); // too many items - normal seg
@@ -457,10 +455,10 @@ static WordIndex vcf_seg_FORMAT_A_R (VBlockVCFP vb, ContextP ctx, ContainerP con
 
     ctx->last_txt.len = n_items; // seg only: for use by vcf_seg_*_items callbacks
     
-    // make copy, to set nitems to actual
-    Container_MAX_FIELDS con_copy; // note: allocate maximum because clang doesn't allow a variable here (gcc does) - no harm, we only touch the memory actually needed
+    // make copy, to set n_items to actual
+    Container_NUM_DICTS con_copy; // note: allocate maximum because clang doesn't allow a variable here (gcc does) - no harm, we only touch the memory actually needed
     memcpy (&con_copy, con.h, con_sizeof_(n_items));
-    con_set_nitems (&con_copy, n_items);
+    con_copy.n_items = n_items;
 
     return container_seg (vb, ctx, &con_copy, 0, 0, n_items-1); // account for the commas
 }
@@ -539,7 +537,7 @@ SPECIAL_RECONSTRUCTOR (vcf_piz_special_FORMAT_AD0)
     new_value->i = ctx->last_value.i; // calculated by ^, equals Σ(ADᵢ)
 
     // calculate: AD0 = Σ(ADᵢ) - AD₁ - AD₂...    
-    for (int i=1; i < con_nitems (current_con.con); i++)
+    for (int i=1; i < current_con.con.h->n_items; i++)
         new_value->i -= reconstruct_peek_by_dict_id (vb, current_con.con.h->items[i].dict_id, 0, 0).i;
 
     if (reconstruct) RECONSTRUCT_INT (new_value->i);
@@ -556,7 +554,8 @@ static void vcf_seg_AD_complement_items (VBlockVCFP vb, ContextP ctx, STR𐤐s(i
                                          DictId other_dict_id, ContainerP other_con,
                                          char my_snips[][32], unsigned *my_snip_lens)
 {
-    ASSERT (n_items <= con_nitems(other_con), "expecting n_items=%u <= other_con->n_items=%u", n_items, con_nitems(other_con));
+    ASSERT (n_items <= other_con.h->n_items, "expecting n_items=%u <= other_con->n_items=%u", 
+            n_items, other_con.h->n_items);
 
     // we can use the formula only if AD,F1R1 were encountered in this line, and that they have the number of items as us
     ContextP ad_ctx=CTX(FORMAT_AD), other_ctx;
@@ -1262,12 +1261,12 @@ done:
 static inline void vcf_seg_FORMAT_BX (VBlockVCFP vb, ContextP ctx, STRp(BX))
 {
     static const Container_2 con = {
-        .nitems_lo   = 2, 
-        .repeats     = 1,  // faster seg if this happens to be correct
+        .n_items = 2, 
+        .repeats = 1,  // faster seg if this happens to be correct
         .drop_final_repsep = true,
-        .repsep      = {';'},
-        .items       = { { .dict_id={ .id="BXbarcod" }, .separator = {'-'} },
-                         { .dict_id={ .id="BXqual"   },                    } }
+        .repsep  = {';'},
+        .items   = { { .dict_id={ .id="BXbarcod" }, .separator = {'-'} },
+                     { .dict_id={ .id="BXqual"   },                    } }
     };
     
     ctx_get_ctx (VB, con.items[0].dict_id)->no_stons = true;
@@ -1320,10 +1319,10 @@ static inline unsigned vcf_seg_one_sample (VBlockVCFP vb, ZipDataLineVCF𐤐 dl,
     #define COND0(condition, seg) if (condition) { seg; break; } else  
     #define COND(condition,  seg) if (condition) { seg; break; } else goto fallback; 
     
-    str_split (sample, sample_len, con_nitems (format) - segconf.vcf_sample_copy, ':', sf, false);
+    str_split (sample, sample_len, format->n_items - segconf.vcf_sample_copy, ':', sf, false);
 
     ASSVCF (n_sfs, "Sample %u has too many subfields - FORMAT field \"%.*s\" specifies only %u: \"%.*s\"", 
-            vb->sample_i+1, STRlstf(VCF_FORMAT), con_nitems (format) - segconf.vcf_sample_copy, STRf(sample));
+            vb->sample_i+1, STRlstf(VCF_FORMAT), format->n_items - segconf.vcf_sample_copy, STRf(sample));
 
     for (unsigned i=0; i < n_sfs; i++) { 
         START_TIMER;
@@ -1546,7 +1545,7 @@ static inline unsigned vcf_seg_one_sample (VBlockVCFP vb, ZipDataLineVCF𐤐 dl,
     }
 
     // missing subfields - defined in FORMAT but missing (not merely empty) in sample
-    for (unsigned i=n_sfs; i < con_nitems (format) - segconf.vcf_sample_copy; i++) {
+    for (unsigned i=n_sfs; i < format->n_items - segconf.vcf_sample_copy; i++) {
         uint64_t dnum = format->items[i + segconf.vcf_sample_copy].dict_id.num;
 
         // special handling for PS and PID
@@ -1594,7 +1593,7 @@ rom vcf_seg_samples (VBlockVCFP vb, ZipDataLineVCF𐤐 dl, int32_t len, char *ne
         uint32_t samples_len = strcspn (next_field, "\n\r");
         SAFE_RESTORE;
 
-        ContextP channel_ctx = vcf_seg_sv_SAMPLES (vb, next_field, len, ctxs, con_nitems(&format));
+        ContextP channel_ctx = vcf_seg_sv_SAMPLES (vb, next_field, len, ctxs, format.n_items);
         if (!channel_ctx)  
             return next_field + samples_len + (next_field[samples_len]=='\r') + 1/*\n*/; // segged as copy from mate
         else
@@ -1602,7 +1601,7 @@ rom vcf_seg_samples (VBlockVCFP vb, ZipDataLineVCF𐤐 dl, int32_t len, char *ne
     }
 
     // set ctx->sf_i - for the line's FORMAT fields
-    for (int sf_i=0; sf_i < con_nitems(&format) - segconf.vcf_sample_copy; sf_i++) {
+    for (int sf_i=0; sf_i < format.n_items - segconf.vcf_sample_copy; sf_i++) {
         SF_I(ctxs[sf_i]->did_i) = sf_i;
 
         if (segconf_running) segconf_set_has (ctxs[sf_i]->did_i);
@@ -1625,7 +1624,7 @@ rom vcf_seg_samples (VBlockVCFP vb, ZipDataLineVCF𐤐 dl, int32_t len, char *ne
                 vb->sample_i);
 
         if (segconf.vcf_sample_copy && 
-            !(segconf.FMT_DP_method == BY_INFO_DP && con_nitems(&format)==3 && format.items[1].dict_id.num == _FORMAT_GT && format.items[2].dict_id.num == _FORMAT_DP) && // exclude special case seen in some gGVCF: most lines have FORMAT GT:DP, and DP is segged perfectly by INFO_DP
+            !(segconf.FMT_DP_method == BY_INFO_DP && format.n_items == 3 && format.items[1].dict_id.num == _FORMAT_GT && format.items[2].dict_id.num == _FORMAT_DP) && // exclude special case seen in some gGVCF: most lines have FORMAT GT:DP, and DP is segged perfectly by INFO_DP
             vcf_seg_copy_one_sample (vb, dl, ctxs, &format, (char *)sample, sample_len)) {
             num_colons += str_count_char (STRa(sample), ':');            
             vcf_copy_sample_seg_set_copied (vb, dl, true); // indeed copied

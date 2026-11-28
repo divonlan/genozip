@@ -60,7 +60,7 @@ static void zfile_show_b250_section (VBlockP vb, SectionHeaderUnionP header_p, C
                     one_up?"++":"", one_up?5:7, wi,
                     wi == WORD_INDEX_EMPTY   ? "EMPTY" 
                   : wi == WORD_INDEX_MISSING ? "MISSING"
-                  : wi >= 0 ? ({ ctx_get_snip_by_word_index (zctx, wi, snip); str_snip_ex(vb->data_type, STRa(snip), true).s; }) : "",
+                  : wi >= 0 ? ({ ctx_get_snip_by_word_index (zctx, wi, snip); str_snip_ex(vb->data_type, STRa(snip), true); }).s : "",
                     (i == b250_data_len && h->flags.ctx.all_the_same) ? "ALL-THE-SAME" : "");
             
             if (wi >= 0) last_wi = wi;
@@ -88,7 +88,7 @@ static void zfile_show_b250_section (VBlockP vb, SectionHeaderUnionP header_p, C
 }
 
 // command: genocat --show-b250 (possibly in combination with --one-vb)
-noreturn void zfile_show_b250_only (void)
+[[noreturn]] void zfile_show_b250_only (void)
 {
     ASSERTNOTNULL (z_file);
     
@@ -140,14 +140,14 @@ static void zfile_dump_section (BufferP uncompressed_data, SectionHeaderP h, uns
 
     // header
     snprintf (filename, sizeof(filename), "%s.%u%.20s.header", st_name (h->section_type), vb_i, 
-              cond_str (IS_DICTED_SEC(h->section_type), ".", dis_dict_id (dict_id).s));
+              cond_StrText (IS_DICTED_SEC(h->section_type), ".", dis_dict_id (dict_id)));
     file_put_data (filename, h, section_len, 0);
     iprintf ("\nDumped file %s\n", filename);
 
     // body
     if (uncompressed_data->len) {
         snprintf (filename, sizeof(filename),"%s.%u%.20s.body", st_name (h->section_type), vb_i, 
-                  cond_str (IS_DICTED_SEC(h->section_type), ".", dis_dict_id (dict_id).s));
+                  cond_StrText (IS_DICTED_SEC(h->section_type), ".", dis_dict_id (dict_id)));
         buf_dump_to_file (filename, uncompressed_data, 1, false, false, true, false);
     }
 }
@@ -448,14 +448,14 @@ static void *zfile_read_from_disk (FileP file, VBlockP vb, BufferP buf, uint32_t
 {
     START_TIMER;
 
-    ASSERT (len, "reading %s%s: len is 0", st_name (st), cond_str(dict_id.num, " dict_id=", dis_dict_id(dict_id).s));
+    ASSERT (len, "reading %s%s: len is 0", st_name (st), cond_StrText(dict_id.num, " dict_id=", dis_dict_id(dict_id)));
     ASSERT (buf_has_space (buf, len), "reading %s: buf is out of space: len=%u but remaining space in buffer=%u (tip: run with --show-headers to see where it fails)",
             st_name (st), len, (uint32_t)(buf->size - buf->len));
 
     char *start = BAFTc (*buf);
     uint32_t bytes = fread (start, 1, len, GET_FP(file));
     ASSERT (bytes == len, "reading %s%s read only %u bytes out of len=%u: %s", 
-            st_name (st), cond_str(dict_id.num, " dict_id=", dis_dict_id(dict_id).s), bytes, len, arch_str_error());
+            st_name (st), cond_StrText(dict_id.num, " dict_id=", dis_dict_id(dict_id)), bytes, len, arch_str_error());
 
     buf->len += bytes;
 

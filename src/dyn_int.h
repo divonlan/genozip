@@ -11,7 +11,10 @@
 #include "genozip.h"
 #include "local_type.h"
 
-extern void dyn_int_init_ctx (VBlockP vb, ContextP ctx, int64_t value);
+extern void dyn_int_init_ctx_do (VBlockP vb, ContextP ctx, int64_t value);
+static inline void dyn_int_init_ctx (VBlockP vb, ContextP ctx, int64_t value)
+    { if (!ctx->dyn_lt_order) dyn_int_init_ctx_do (vb, ctx, value); } // call if not already initialized
+
 extern rom dyn_int_lt_order_name (uint8_t dyn_lt_order);
 
 // ZIP

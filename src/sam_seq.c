@@ -38,7 +38,6 @@ rom bam_seq_display (bytes seq, uint32_t l_seq) // caller should free memory
 void bam_seq_to_sam (VBlockP vb, bytes𐤐 bam_seq, 
                      uint32_t seq_len,       // bases, not bytes
                      bool start_mid_byte,    // ignore first nibble of bam_seq (seq_len doesn't include the ignored nibble)
-                     bool test_final_nibble, // if true, we test that the final nibble, if unused, is 0, and warn if not
                      BufferP out,            // appends to end of buffer - caller should allocate seq_len+1 (+1 for last half-byte) 
                      bool is_from_zip_cb)    // don't account for time when codec-compressing, as the codecs account for their own time
 {
@@ -59,7 +58,7 @@ void bam_seq_to_sam (VBlockP vb, bytes𐤐 bam_seq,
         save = *BAFTc(*out); // this is the byte we will overwrite, and recover it later. possibly, the fence if the buffer is empty;
     }
     
-    unaligned_uint16_t *restrict sam_seq = (unaligned_uint16_t *)BAFTc(*out);
+    unaligned_uint16_t *RESTRICT sam_seq = (unaligned_uint16_t *)BAFTc(*out);
     uint32_t num_bytes = (seq_len + 1) / 2;
     uint32_t i=0;
 
@@ -109,10 +108,6 @@ void bam_seq_to_sam (VBlockP vb, bytes𐤐 bam_seq,
     }
     else
         out->len32 += seq_len;
-
-    ASSERTW (!test_final_nibble || !(seq_len % 2) || (*BAFTc (*out)=='='), 
-             _WRN "%s: bam_seq_to_sam: expecting the unused lower 4 bits of last seq byte in an odd-length seq_len=%u to be 0, but its not. This will cause an incorrect digest",
-             LN_NAME, seq_len);
 
     *BAFTc(*out) = 0; // nul-terminate after end of seq
     
@@ -295,7 +290,7 @@ void sam_seg_SEQ_initialize (VBlockP vb)
 
     ctx_set_dyn_int (VB, SAM_GPOS, SAM_GPOS_DELTA, DID_EOL); // this also sets STORE_INT
 
-    ctx_set_ltype (VB, LT_UINT8, 
+    ctx_set_ltype (VB, LT_UINT8, SAM_LAST_NIBBLE,
                    SAM_SEQINS_A, SAM_SEQINS_C, SAM_SEQINS_G, SAM_SEQINS_T,
                    SAM_SEQMIS_A, SAM_SEQMIS_C, SAM_SEQMIS_G, SAM_SEQMIS_T, DID_EOL);
 
@@ -672,7 +667,7 @@ static MappingType sam_seg_SEQ_vs_ref (VBlockSAMP vb, ZipDataLineSAM𐤐 dl, STR
                 if (is_ref_ext_store && is_set_mode == SET_ONE_BY_ONE) 
                     for (uint64_t i=next_ref; i < next_ref + n; i++)
                         bits_set (&range->is_set, i); // usually n=1 or =2, not worth a bits_set_range
-                // fall through
+                [[fallthrough]];
             
             // for Deletion or Skipping - we move the next_ref ahead
             case BC_N: {
@@ -692,6 +687,7 @@ static MappingType sam_seg_SEQ_vs_ref (VBlockSAMP vb, ZipDataLineSAM𐤐 dl, STR
                         "(cigar=%s pos=%d seq_len=%u) (ref_consumed=%d next_ref=%u pos_index=%u op.n=%u range=[%.*s %"PRId64"-%"PRId64"])",
                         pos_index + ref_consumed - next_ref, seq_len-i, vb->last_cigar, pos, seq_len,
                         ref_consumed, next_ref, pos_index, n, range->chrom_name_len, range->chrom_name, range->first_pos, range->last_pos);        
+                break; // suppress compiler warning
 
             default:
                 ABOSEG ("Invalid CIGAR op=%u", op);        
@@ -765,7 +761,7 @@ static bool sam_seg_verify_saggy_line_SEQ (VBlockSAMP vb, ZipDataLineSAM𐤐 my_
     if (IS_BAM_ZIP) {
         ASSERTNOTINUSE (vb->scratch);
         buf_alloc (vb, &vb->scratch, 0, prim_dl->SEQ.len + 2/* +1 for last half-byte and \0 */, char, 0, "scratch");
-        bam_seq_to_sam (VB, (bytes)STRtxt (prim_dl->SEQ), false, false, &vb->scratch, false);
+        bam_seq_to_sam (VB, (bytes)STRtxt (prim_dl->SEQ), false, &vb->scratch, false);
         prim_seq = Bc(vb->scratch, vb->hard_clip[xstrand]);
     }
     else
@@ -800,6 +796,7 @@ void sam_seg_SEQ (VBlockSAMP vb, ZipDataLineSAM𐤐 dl, STRp(textual_seq), unsig
     bool force_sequence = false; // true if reconstructor would normally diff, but in this case it should reconstruct from SQBITMAP.local
     bool force_verbatim = false; // true if reconstructor would normally be vs_ref, but it verbatim
     bool aligner_used = false;
+    char monochar = '0'; // not monochar
     bool perfect = false;
     bool vs_prim = false;
 
@@ -830,11 +827,16 @@ void sam_seg_SEQ (VBlockSAMP vb, ZipDataLineSAM𐤐 dl, STRp(textual_seq), unsig
 
     bool aligner_ok = flag.aligner_available && !segconf_running;
 
+    if (unmapped && textual_seq_len >= 2 && str_is_monochar (STRa(textual_seq))) { 
+        monochar = textual_seq[0];
+        vb->num_monochar++;
+    }
+
     // case: unmapped line and we have refhash: align to reference
-    if (unmapped && aligner_ok) use_aligner: {
+    else if (unmapped && aligner_ok) use_aligner: {
         switch (aligner_seg_seq (VB, STRa(textual_seq), false, NO_GPOS, false)) { // use aligner if fast mode (unless BAM is unmapped or --best) - don't waste too much time on alignments that failed the BAM aligner 
             case MAPPING_NO_MAPPING : force_verbatim = true; goto add_seq_verbatim; 
-            case MAPPING_PERFECT    : perfect        = true; // fallthrough
+            case MAPPING_PERFECT    : perfect        = true; [[fallthrough]];
             case MAPPING_ALIGNED    : aligner_used   = true; break;
             default                 : ABORT0 ("bad mapping_type");
         }
@@ -916,13 +918,14 @@ void sam_seg_SEQ (VBlockSAMP vb, ZipDataLineSAM𐤐 dl, STRp(textual_seq), unsig
     #define SEQ_SNIP_NO_ANALYZE_DEPN_SEQ 3
     #define SEQ_SNIP_BISULFATE           4
     #define SEQ_FORCE_VERBATIM           5
+    #define SEQ_MONOCHAR                 6
 
     seg_by_did (VB, (char[]){ SNIP_SPECIAL, SAM_SPECIAL_SEQ, '0'+force_sequence, '0'+aligner_used, '0'+perfect, '0'+force_no_analyze_depn_SEQ, 
                                 (!vb->bisulfite_strand) ? '0'
                               : (vb->bisulfite_strand && !segconf.bs_strand_not_by_rev_comp && (vb->bisulfite_strand=='G') == dl->FLAG.rev_comp) ? '*' // bisulfite_strand is predicted by rev_comp
                               :                           vb->bisulfite_strand,
-                              '0'+force_verbatim },
-                8, SAM_SQBITMAP, add_bytes); 
+                              '0'+force_verbatim, monochar },
+                9, SAM_SQBITMAP, add_bytes); 
 
     COPY_TIMER (sam_seg_SEQ);
 }
@@ -941,7 +944,7 @@ void sam_seq_pack (VBlockSAMP vb, Bits *packed, uint64_t next_bit, STR8𐤐(seq)
 #pragma clang diagnostic pop
     extern const uint8_t _nuke_encode[256], _nuke_encode_comp[256];
 
-    uint64_t *restrict bitmap_words = packed->words;
+    uint64_t *RESTRICT bitmap_words = packed->words;
     uint64_t word_i = bits_wrd(next_bit);
     int bit_index   = bits_idx(next_bit);
 
@@ -1054,9 +1057,9 @@ COMPRESSOR_CALLBACK_DT (sam_zip_seq)
         buf_alloc (vb, &vb->textual_seq, 0, dl->SEQ.len+2 /* +1 for last half-byte and \0 */, char, 1.5, "textual_seq");
 
         if (__builtin_expect (dl->no_seq, false)) 
-            bam_seq_to_sam (VB, 0, 0, false, false, &vb->textual_seq, true);
+            bam_seq_to_sam (VB, 0, 0, false, &vb->textual_seq, true);
         else
-            bam_seq_to_sam (VB, (uint8_t *)STRtxt(dl->SEQ), false, false, &vb->textual_seq, true);
+            bam_seq_to_sam (VB, (uint8_t *)STRtxt(dl->SEQ), false, &vb->textual_seq, true);
         
         *line_data = B1STc (VB_SAM->textual_seq);
     }
@@ -1154,6 +1157,12 @@ void sam_reconstruct_SEQ_vs_ref (VBlockP vb_, STRp(snip), ReconType reconstruct)
 
     if (!bitmap_ctx->is_loaded) goto done; // if case we need to skip the SEQ field (for the entire VB)
 
+    if (VER2(15,101) && snip[SEQ_MONOCHAR] != '0') {
+        memset (BAFTtxt, snip[SEQ_MONOCHAR], vb->seq_len);
+        Ltxt += vb->seq_len;
+        return;
+    }
+
     bool v14            = VER(14);
     char *nonref        = Bc(nonref_ctx->local, nonref_ctx->next_local); // possibly, this VB has no nonref (i.e. everything is ref), in which case nonref would be an invalid pointer. That's ok, as it will not be accessed.
     rom start_nonref    = nonref;
@@ -1169,7 +1178,7 @@ void sam_reconstruct_SEQ_vs_ref (VBlockP vb_, STRp(snip), ReconType reconstruct)
     bool is_perfect = v14 && snip && snip[SEQ_SNIP_PERFECT] == '1';
 
     bool force_verbatim = v14 && snip && snip[SEQ_FORCE_VERBATIM] == '1';
-
+    
     char bisulfite = vb->bisulfite_strand; // automatic var for efficiency in tight loop
     bool predict_meth_call = bisulfite && segconf.sam_predict_meth_call;
     
@@ -1343,7 +1352,7 @@ void sam_reconstruct_SEQ_vs_ref (VBlockP vb_, STRp(snip), ReconType reconstruct)
                 if (deep_seq_by_ref) deep_nonref += op->n; // skip for now
                 break;
             }
-            // fallthrough
+            [[fallthrough]];
 
         case BC_S:
             if (op->n == 1) *recon++ = *nonref;  // optimization for common case (helps mostly in pacbio/nanoport that have lots of I)
@@ -1421,9 +1430,7 @@ void sam_reconstruct_SEQ_vs_ref (VBlockP vb_, STRp(snip), ReconType reconstruct)
     buf_free (vb->scratch); // allocated by sam_reconstruct_SEQ_get_textual_ref
 
 done:
-#ifdef DEBUG
-    buf_free (bitmap_ctx->piz_is_set); 
-#endif
+    𝒹ℯ𝒷𝓊ℊ (buf_free (bitmap_ctx->piz_is_set);)
     COPY_TIMER (sam_reconstruct_SEQ_vs_ref);
 }
 
@@ -1436,8 +1443,8 @@ static void reconstruct_SEQ_acgt (VBlockSAMP vb, BitsP seq_2bits, uint64_t start
 
     if (__builtin_expect(seq_len == 0, 0)) return;
 
-    char *restrict next = BAFTtxt;
-    const uint64_t *restrict words=seq_2bits->words, nwords=seq_2bits->nwords;
+    char *RESTRICT next = BAFTtxt;
+    const uint64_t *RESTRICT words=seq_2bits->words, nwords=seq_2bits->nwords;
     int64_t x;
     int remaining = seq_len & 31;
 
@@ -1569,7 +1576,7 @@ static void reconstruct_SEQ_copy_saggy (VBlockSAMP vb, ContextP ctx, ReconType r
 
     else { // bam or cram
         uint32_t clip = vb->hard_clip[xstrand];
-        bam_seq_to_sam (VB, (uint8_t*)saggy_seq + clip/2, seq_len, clip%2, false, &vb->txt_data, false);
+        bam_seq_to_sam (VB, (uint8_t*)saggy_seq + clip/2, seq_len, clip%2, &vb->txt_data, false);
 
         if (xstrand)
             str_revcomp_in_place (STRa(seq));
@@ -1753,12 +1760,17 @@ TRANSLATOR_FUNC (sam_piz_sam2bam_SEQ)
 
     Ltxt = Ltxt - l_seq + out_len;
 
-    done: 
+    // update a possibly non-zero last unused nibble (15.0.101)
+    // note: local.len reflects the last line in which a non-zero nibble was found, so it could be less than lines.len. In most files it is 0.
+    if (l_seq % 2 && CTX(SAM_LAST_NIBBLE)->local.len > vb->line_i) 
+        *BLSTtxt |= *Bc(CTX(SAM_LAST_NIBBLE)->local, vb->line_i); 
+
+done: 
     COPY_TIMER (sam_piz_sam2bam_SEQ);
     return 0;
 }
 
-// PIZ
+// PIZ 
 rom sam_piz_get_textual_seq (VBlockP vb_)
 {
     VBlockSAMP vb = (VBlockSAMP)vb_;

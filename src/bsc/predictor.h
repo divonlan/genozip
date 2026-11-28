@@ -35,7 +35,7 @@ See also the bsc and libbsc web site:
 
 #include "platform.h"
 
-#include "coder_tables.h"
+#include "coder_tables.h" // divon
 
 struct ProbabilityCounter
 {

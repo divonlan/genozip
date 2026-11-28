@@ -11,18 +11,16 @@
 
 void ctx_consolidate_stats_(VBlockP vb, ContextP parent_ctx, ContainerP con)
 {
-    uint32_t num_deps = con_nitems (con);
-
     // find the ultimate ancestor to be displayed in stats
     if (parent_ctx->st_did_i != DID_NONE) 
         parent_ctx = CTX(parent_ctx->st_did_i);
 
-    for (uint32_t d=0; d < num_deps; d++) {
+    for (uint32_t d=0; d < con.h->n_items; d++) {
         if (!con.h->items[d].dict_id.num) continue;
 
         ContextP item_ctx = ctx_get_ctx (vb, con.h->items[d].dict_id);
         if (item_ctx->did_i != parent_ctx->did_i) {
-            item_ctx->st_did_i = parent_ctx->did_i;
+            item_ctx->st_did_i    = parent_ctx->did_i;
             item_ctx->header_info = parent_ctx->header_info;
         }
     }

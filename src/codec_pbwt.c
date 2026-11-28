@@ -13,9 +13,9 @@
 #include "vcf_private.h"
 
 #define decl_pbwt_contexts                             \
-    ContextP runs_ctx UNUSED = CTX(FORMAT_PBWT_RUNS);  \
-    ContextP fgrc_ctx UNUSED = CTX(FORMAT_PBWT_FGRC);  \
-    ContextP ht_ctx   UNUSED = CTX(FORMAT_GT_HT);
+    ContextP runs_ctx 𝓊𝓃𝓊𝓈ℯ𝒹 = CTX(FORMAT_PBWT_RUNS);  \
+    ContextP fgrc_ctx 𝓊𝓃𝓊𝓈ℯ𝒹 = CTX(FORMAT_PBWT_FGRC);  \
+    ContextP ht_ctx   𝓊𝓃𝓊𝓈ℯ𝒹 = CTX(FORMAT_GT_HT);
 
 typedef struct {
     Allele allele;      // copied from line on which permutation is applied

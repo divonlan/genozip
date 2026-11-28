@@ -15,9 +15,7 @@
 // decode and store the the contexts in the first call for ctx (only one MINUS snip allowed per ctx)
 static void decode_dicts (VBlockP vb, ContextP ctx, pSTRp(snip), int num_dicts/*-1 if unlimited*/)
 {
-#ifdef DEBUG
-    ASSPIZ (num_dicts <= MAX_DICTS, "ctx=%s: %u dicts requested, but MAX_DICTS=%u", ctx->tag_name, num_dicts, MAX_DICTS);
-#endif
+    𝒹ℯ𝒷𝓊ℊ (ASSPIZ (num_dicts <= NUM_DICTS, "ctx=%s: %u dicts requested, but NUM_DICTS=%u", ctx->tag_name, num_dicts, NUM_DICTS);)
 
     buf_alloc_zero (vb, &ctx->ctx_cache, 0, MAX_SNIP_DICTS, ContextP, 1, "ctx_cache");
 

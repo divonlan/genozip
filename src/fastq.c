@@ -151,7 +151,7 @@ thool fastq_verify_and_sort_pairs (int n_fns, rom *fns, FailType soft_fail)
                 is_pair = false; 
                 goto done; 
 
-            case PAIR_R2    : SWAP (fqs[i], fqs[i+1]); // fallthrough
+            case PAIR_R2    : SWAP (fqs[i], fqs[i+1]); [[fallthrough]];
             default         : break; // PAIR_R1
         }
     }
@@ -678,7 +678,7 @@ void fastq_seg_initialize (VBlockP vb_)
     // when pairing, we cannot have singletons, bc a singleton in R1, when appearing in R2 will not
     // be a singleton (since not the first appearance), causing both b250 and local to differ between the R's. 
     if (flag.pair)
-        for (Did did_i=0; did_i < MAX_DICTS; did_i++)
+        for (Did did_i=0; did_i < NUM_DICTS; did_i++)
             if (segconf_has(did_i)) // aux and saux contexts. note: for non-predefined contexts, their did_i will be the same in all VBs, bc the format of all lines in FASTQ is the same. Even if not, all non-predefined contexts in FASTQ are DTYPE_2, and we are setting no_stons for DTYPE_2 contexts anyway
                 CTX(did_i)->no_stons = true;
 
@@ -716,7 +716,7 @@ bool fastq_seg_is_big (ConstVBlockP vb, DictId dict_id, DictId st_dict_id)
         dict_id.num == _FASTQ_NONBIO_BC2;
 }
 
-static noreturn void fastq_segconf_assess_reference (VBlockP vb)
+[[noreturn]] static void fastq_segconf_assess_reference (VBlockP vb)
 {
     double aligned_percent = percent (vb->num_aligned, vb->lines.len);
 
@@ -896,7 +896,7 @@ void fastq_seg_finalize (VBlockP vb)
         .filter_items   = true,
         .filter_repeats = true,
         .callback       = true,
-        .nitems_lo      = FASTQ_NUM_TOP_LEVEL_FIELDS, // initial before removals
+        .n_items        = FASTQ_NUM_TOP_LEVEL_FIELDS, // initial before removals
         .items          = {
             { .dict_id = { _FASTQ_DEEP      }, .separator = { CI0_INVISIBLE } }, // 0:  note: will be removed if not --deep. added v15
             { .dict_id = { _FASTQ_QNAME     },                                }, // 1:
@@ -941,8 +941,8 @@ void fastq_seg_finalize (VBlockP vb)
     int prefixes_len = sizeof (prefixes);
 
     #define REMOVE(item_i,px_i,px_len) ({ \
-        memmove (&top_level.items[item_i], &top_level.items[item_i+1], (top_level.nitems_lo - item_i - 1) * sizeof (ContainerItem)); \
-        top_level.nitems_lo--; \
+        memmove (&top_level.items[item_i], &top_level.items[item_i+1], (top_level.n_items - item_i - 1) * sizeof (ContainerItem)); \
+        top_level.n_items--; \
         memmove (&prefixes[px_i], &prefixes[px_i+px_len], sizeof (prefixes)-(px_i+px_len)); \
         prefixes_len -= px_len; })
 
@@ -1016,7 +1016,7 @@ void fastq_read_R1_data (VBlockP vb_, VBIType R1_vb_i)
     CTX(FASTQ_GPOS)->next_localR1 = -1; // when first R1.GPOS is found, fastq_piz_set_r1_is_aligned increments this to 0  
 
     // read into ctx->pair the data we need from our pair: QNAME,QNAME2,LINE3 and its components, GPOS and STRAND
-    buf_alloc (vb, &vb->z_section_headers, MAX_DICTS * 2, 0, uint32_t, 0, "z_section_headers"); // indices into vb->z_data of section headers
+    buf_alloc (vb, &vb->z_section_headers, NUM_DICTS * 2, 0, uint32_t, 0, "z_section_headers"); // indices into vb->z_data of section headers
         
     piz_read_all_ctxs (VB, &sec, true);
     
@@ -1462,7 +1462,7 @@ IS_SKIP (fastq_piz_is_skip_section)
 // called before reconstructing first repeat of toplevel container
 static inline void fastq_piz_initialize_item_filter (VBlockFASTQP vb, ContainerP con)
 {
-    ASSERT (sizeof (vb->item_filter) >= con.h->nitems_lo, "top_level.nitems_lo=%u by item_filter is only %u", con.h->nitems_lo, (int)sizeof (vb->item_filter));
+    ASSERT (sizeof (vb->item_filter) >= con.h->n_items, "top_level.n_items=%u by item_filter is only %u", con.h->n_items, (int)sizeof (vb->item_filter));
 
     memset (vb->item_filter, true, sizeof (vb->item_filter)); // default - reconstruct all items
 
@@ -1470,15 +1470,15 @@ static inline void fastq_piz_initialize_item_filter (VBlockFASTQP vb, ContainerP
     int nl[4];
     int n_nl = 0;
     int expected_n_nl = (FAF ? 2 : 4);
-    for (int i=0; i < con.h->nitems_lo && n_nl < expected_n_nl/*safety*/; i++)
-        if (con.h->items[i].did_i_small == FASTQ_E1L || con.h->items[i].did_i_small == FASTQ_E2L)
+    for (int i=0; i < con.h->n_items && n_nl < expected_n_nl/*safety*/; i++)
+        if (con.h->items[i].did_i == FASTQ_E1L || con.h->items[i].did_i == FASTQ_E2L)
             nl[n_nl++] = i;
 
     ASSERT (n_nl == expected_n_nl, "expecting %d newlines in a FASTQ container but found %d", expected_n_nl, n_nl);
 
     #define KEEP_ITEMS(first_item, last_item) \
         ({ memset (&vb->item_filter[flag.deep], false, (first_item)-flag.deep); /*always keep DEEP (item 0, if flag.deep) */\
-           memset (&vb->item_filter[(last_item)+1], false, con.h->nitems_lo - ((last_item)+1)); })
+           memset (&vb->item_filter[(last_item)+1], false, con.h->n_items - ((last_item)+1)); })
 
     // --header-only: keep items up to and including first newline
     if (flag.header_only_fast) KEEP_ITEMS (flag.deep, nl[0]);
@@ -1496,8 +1496,8 @@ static inline void fastq_piz_initialize_item_filter (VBlockFASTQP vb, ContainerP
     }
 
     // case: we have a seq_len item. we keep it if and only if we are dropping the first and third lines, that normally contain it
-    if (nl[n_nl-1] != con.h->nitems_lo - 1) // can only happen since v15
-        vb->item_filter[con.h->nitems_lo-1] = (flag.seq_only || flag.qual_only); 
+    if (nl[n_nl-1] != con.h->n_items - 1) // can only happen since v15
+        vb->item_filter[con.h->n_items-1] = (flag.seq_only || flag.qual_only); 
 }
 
 // filtering during reconstruction: called by container_reconstruct for each fastq record (repeat) and each toplevel item

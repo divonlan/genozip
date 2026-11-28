@@ -135,7 +135,7 @@ static inline bool is_same_last_txt(VBlockP vb, ContextP ctx, STRp(str)) { retur
 static inline void ctx_init_iterator  (ContextP ctx) { ctx->iterator       = (SnipIterator){ .prev_word_index = WORD_INDEX_NONE }; }
 static inline void ctx_init_pair_iter (ContextP ctx) { ctx->pair_b250_iter = (SnipIterator){ .prev_word_index = WORD_INDEX_NONE }; }
 
-extern WordIndex ctx_create_node_do (VBlockP vb, ContextP vctx, STR𐤐(snip), bool *restrict is_new);
+extern WordIndex ctx_create_node_do (VBlockP vb, ContextP vctx, STR𐤐(snip), bool *RESTRICT is_new);
 extern WordIndex ctx_create_node_is_new (VBlockP vb, Did did_i, STR𐤐(snip), bool *is_new);
 static inline WordIndex ctx_create_node (VBlockP vb, Did did_i, STR𐤐(snip)) { return ctx_create_node_is_new (vb, did_i, STRa(snip), NULL); }
 
@@ -163,7 +163,7 @@ extern ContextP ctx_get_unmapped_ctx (ContextArrayP ca, DataType dt, DictId dict
 // returns did_i of dict_id if it is found in the map, or DID_NONE if not
 static inline Did get_matching_did_i_from_map (ConstContextArrayP ca, DictId dict_id)
 {
-    Did did_i = ca->d2d_map[MAP_KEY(dict_id)];
+    Did did_i = (ca->d2d_map[MAP_KEY(dict_id)]);
     if (did_i != DID_NONE && ca->contexts[did_i].dict_id.num == dict_id.num) 
         return did_i;
 
@@ -192,18 +192,20 @@ extern Did ctx_get_unmapped_existing_did_i (ConstContextArrayP ca, DictId dict_i
 static inline Did ctx_get_existing_did_i_do (DictId dict_id, ConstContextArrayP ca)
 {
     Did did_i = get_matching_did_i_from_map (ca, dict_id);
-    if (did_i != DID_NONE)
-        return did_i;
-    else
-        return ctx_get_unmapped_existing_did_i (ca, dict_id);
+
+    if (did_i == DID_NONE)
+        did_i = ctx_get_unmapped_existing_did_i (ca, dict_id);
+
+    return did_i;
 }    
+
 #define ctx_get_existing_did_i(vb,dict_id) ctx_get_existing_did_i_do ((dict_id), &(vb)->ca)
 #define zctx_get_existing_did_i(dict_id)   ctx_get_existing_did_i_do ((dict_id), &z_file->ca)
 
 static inline ContextP ctx_get_existing_ctx_do (VBlockP vb, DictId dict_id, Caller caller)  // returns NULL if context doesn't exist
 {
     Did did_i = ctx_get_existing_did_i (vb, dict_id); 
-    ASSERT (IN_RANGE((int16_t)did_i, -1, vb->ca._num_contexts), "%s:%u: ECTX: did_i=%d ∉ [-1,%d). dict_id=%s", 
+    ASSERT (did_i < vb->ca._num_contexts || did_i == DID_NONE, "%s:%u: ECTX: did_i=%d ∉ [0,%d). dict_id=%s", 
             CALLERf, did_i, vb->ca._num_contexts, dis_dict_id (dict_id).s); 
 
     return (did_i == DID_NONE) ? NULL : &vb->ca.contexts[did_i]; 
@@ -421,7 +423,6 @@ extern void ctx_consolidate_statsA(VBlockP vb, Did parent, ContextP ctxs[], unsi
 extern void ctx_consolidate_stats_(VBlockP vb, ContextP parent_ctx, ContainerP con);
 extern void ctx_show_zctx_big_consumers (FILE *out);
 extern void ca_init_d2d_map (ContextArrayP ca);
-extern rom dyn_type_name (DynType dyn_type);
 
 #define for_ctx(ca) /* both ctx and did_i are available to user */ \
     for (Did did_i=0; did_i < (ca)->_num_contexts; did_i++) \

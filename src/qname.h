@@ -80,7 +80,7 @@ extern void qname_canonize (QType q, rom qname, uint32_t *qname_len, CompIType c
 
 extern rom segconf_qf_name (QType q);
 extern QnameFlavorId segconf_qf_id (QType q);
-extern rom qtype_name (QType q);
+extern rom qtype_name (QType q) 𝓊𝓃𝓈ℯ𝓆𝓊ℯ𝓃𝒸ℯ𝒹;
 extern DictIdAlias qname_get_alias (QType q);
 extern bool qf_is_mated (QType q);
 extern Did qf_get_barcode_did (int bc_i);

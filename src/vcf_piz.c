@@ -12,7 +12,7 @@
 #include "txtfile.h"
 
 // main thread: called for each txt file, after reading global area, before reading txt header
-bool vcf_piz_initialize (UNUSED CompIType comp_i)
+bool vcf_piz_initialize (𝓊𝓃𝓊𝓈ℯ𝒹 CompIType comp_i)
 {
     ctx_get_word_index_by_snip_initialize (VCF_CHROM);
 
@@ -142,7 +142,7 @@ void vcf_piz_insert_field (VBlockVCFP vb, ContextP ctx, STRp(value))
 
         // note: keep txt_data.len 64b to detect bugs
         ASSPIZ_NO_TXT_OVERFLOW ("txt_data overflow: len=%"PRIu64" > size=%"PRIu64". vb->txt_data dumped to %s", 
-                                vb->txt_data.len, (uint64_t)vb->txt_data.size, dump_fn);
+                                vb->txt_data.len, (uint64_t)vb->txt_data.size, dump_fn.s);
         
         // adjust last_txt of other INFO contexts that might need insertion (and hence last_txt)
         if (ctx->did_i != VCF_ID) { // no need to adjust after inserting ID, as it is inserted during REFALT reconstruction (not at end of TOPLEVEL like the rest)

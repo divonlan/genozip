@@ -315,10 +315,8 @@ VBlockP vb_get_vb (VBlockPoolType type, Task task, VBIType vblock_i, CompIType c
 
     VBlockPoolP pool = vb_get_pool (type, HARD_FAIL);
 
-#ifdef DEBUG
     // if GFF VB becauses larger than FASTA, then we need to change the dt assignment conditions below
-    ASSERT0 (get_vb_size (DT_FASTA) > get_vb_size (DT_GFF), "Failed assumption that FASTA has larger VB than GFF");
-#endif
+    𝒹ℯ𝒷𝓊ℊ (ASSERT0 (get_vb_size (DT_FASTA) > get_vb_size (DT_GFF), "Failed assumption that FASTA has larger VB than GFF");)
 
     DataType dt = (type == POOL_BGZF)                             ? DT_NONE
                 : (flag.deep && flag.zip_comp_i >= SAM_COMP_FQ00) ? DT_FASTQ

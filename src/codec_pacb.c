@@ -75,7 +75,8 @@ void codec_pacb_segconf_finalize (VBlockP vb)
     ARRAY_alloc (DictId, subdicts, n_channels, false, zctx->subdicts, evb, "zctx->subdicts");
 
     // create dict_id for each channel  
-    bytes id = dict_id_typeless (ctx->dict_id).id;
+    DictId dict_id = dict_id_typeless (ctx->dict_id);
+    bytes id = dict_id.id;
 
     // note: dict_id compatible with codec_pacb_smux_is_qual()
     for (uint8_t channel_i = 0; channel_i < n_channels; channel_i++)

@@ -22,6 +22,8 @@
 #include "chrom.h"
 #include "stats.h"
 
+#define MAX_ATTRS (NUM_DICTS / 2) // heuristic: some attrcibutes need more than one context
+
 #define MAX_ENST_ITEMS 10 // maximum number of items in an enst structure. this can be changed without impacting backward compatability.
 
 typedef struct VBlockGFF {    
@@ -48,19 +50,19 @@ void gff_zip_initialize (void)
     DO_ONCE {
         // transcript_name staff
         static const Container_2 transcript_name_con = { 
-            .repeats      = 1,
-            .nitems_lo    = 2,
-            .items        = { { .dict_id = { _ATTR_transcript_name_gene }, .separator = {'-'} },  // 0
-                              { .dict_id = { _ATTR_transcript_name_num  }                     } } // 1
+            .repeats = 1,
+            .n_items = 2,
+            .items   = { { .dict_id = { _ATTR_transcript_name_gene }, .separator = {'-'} },  // 0
+                         { .dict_id = { _ATTR_transcript_name_num  }                     } } // 1
         };
         container_prepare_snip (&transcript_name_con, 0, 0, qSTRa (transcript_name_container_snip));
         seg_prepare_snip_other (SNIP_COPY, _ATTR_gene_name, false, 0, copy_gene_name_snip);
 
         static const Container_2 dbx_con = {
-            .repeats      = 1,
-            .nitems_lo    = 2,
-            .items        = { { .dict_id = { _ATTR_DBXdb }, .separator = {':'} },  // 0
-                              { .dict_id = { _ATTR_DBXid }                     } } // 1
+            .repeats = 1,
+            .n_items = 2,
+            .items   = { { .dict_id = { _ATTR_DBXdb }, .separator = {':'} },  // 0
+                         { .dict_id = { _ATTR_DBXid }                     } } // 1
         };
         container_prepare_snip (&dbx_con, 0, 0, qSTRa (dbx_container_snip));
 
@@ -179,7 +181,7 @@ void gff_seg_finalize (VBlockP vb)
         .repeats      = vb->lines.len32,
         .is_toplevel  = true,
         .filter_items = true,
-        .nitems_lo    = 11,
+        .n_items      = 11,
         .items        = { { .dict_id = { _GFF_COMMENT },                   },
                           { .dict_id = { _GFF_SEQID   }, .separator = "\t" },
                           { .dict_id = { _GFF_SOURCE  }, .separator = "\t" },
@@ -281,13 +283,13 @@ static bool gff_seg_target (VBlockGFFP vb, ContextP ctx, STRp(value))
     if (n_items != 3 && n_items != 4) return false; // not standard Target format
 
     Container_4 con = {
-        .repeats   = 1,
-        .nitems_lo = n_items, // 3 or 4
         .drop_final_item_sep = true,
-        .items     = { { .dict_id = { _ATTR_Target_ID     }, .separator = " " },
-                       { .dict_id = { _ATTR_Target_POS    }, .separator = " " }, // START
-                       { .dict_id = { _ATTR_Target_POS    }, .separator = " " }, // END
-                       { .dict_id = { _ATTR_Target_STRAND }, .separator = " " } }
+        .repeats = 1,
+        .n_items = n_items, // 3 or 4
+        .items   = { { .dict_id = { _ATTR_Target_ID     }, .separator = " " },
+                     { .dict_id = { _ATTR_Target_POS    }, .separator = " " }, // START
+                     { .dict_id = { _ATTR_Target_POS    }, .separator = " " }, // END
+                     { .dict_id = { _ATTR_Target_STRAND }, .separator = " " } }
     };
 
     seg_by_did (VB, items[0], item_lens[0], ATTR_Target_ID, item_lens[0]);
@@ -425,55 +427,55 @@ static inline DictId gff_seg_attr_subfield (VBlockGFFP vb, STRp(tag), STRp(value
     // "non_coding_transcript_variant 0 ncRNA ENST00000431238,intron_variant 0 primary_transcript ENST00000431238"
     case _ATTR_Variant_effect: {
         static const Container_4 Variant_effect = {
-            .nitems_lo   = 4, 
-            .repeats     = 1, // most common number of repeats (faster seg if correct)
             .drop_final_repsep = true,
-            .repsep      = {','},
-            .items       = { { .dict_id={.id="V0arEff" }, .separator = {' '} },
-                             { .dict_id={.id="V1arEff" }, .separator = {' '} },
-                             { .dict_id={.id="V2arEff" }, .separator = {' '} },
-                             { .dict_id={.num=_ENSTid  },                    } }
+            .n_items = 4, 
+            .repeats = 1, // most common number of repeats (faster seg if correct)
+            .repsep  = {','},
+            .items   = { { .dict_id={.id="V0arEff" }, .separator = {' '} },
+                         { .dict_id={.id="V1arEff" }, .separator = {' '} },
+                         { .dict_id={.id="V2arEff" }, .separator = {' '} },
+                         { .dict_id={.num=_ENSTid  },                    } }
         };
         CALL (seg_array_of_struct (VB, CTX(ATTR_Variant_effect), &Variant_effect, STRa(value), NULL, NULL, value_len));
     }
 
     case _ATTR_sift_prediction: {
         static const Container_4 sift_prediction = {
-            .nitems_lo   = 4, 
-            .repeats     = 1, // most common number of repeats (faster seg if correct)
             .drop_final_repsep = true,
-            .repsep      = {','},
-            .items       = { { .dict_id={.id="S0iftPr" }, .separator = {' '} },
-                             { .dict_id={.id="S1iftPr" }, .separator = {' '} },
-                             { .dict_id={.id="S2iftPr" }, .separator = {' '} },
-                             { .dict_id={.num=_ENSTid  },                    } }
+            .n_items = 4, 
+            .repeats = 1, // most common number of repeats (faster seg if correct)
+            .repsep  = {','},
+            .items   = { { .dict_id={.id="S0iftPr" }, .separator = {' '} },
+                         { .dict_id={.id="S1iftPr" }, .separator = {' '} },
+                         { .dict_id={.id="S2iftPr" }, .separator = {' '} },
+                         { .dict_id={.num=_ENSTid  },                    } }
         };
         CALL (seg_array_of_struct (VB, CTX(ATTR_sift_prediction), &sift_prediction, STRa(value), NULL, NULL, value_len));
     }
 
     case _ATTR_polyphen_prediction: {
         static const Container_4 polyphen_prediction = {
-            .nitems_lo   = 4, 
-            .repeats     = 1, // most common number of repeats (faster seg if correct)
             .drop_final_repsep = true,
-            .repsep      = {','},
-            .items       = { { .dict_id={.id="P0olyPhP" }, .separator = {' '} },
-                             { .dict_id={.id="P1olyPhP" }, .separator = {' '} },
-                             { .dict_id={.id="P2olyPhP" }, .separator = {' '} },
-                             { .dict_id={.num=_ENSTid   },                    } }
+            .n_items = 4, 
+            .repeats = 1, // most common number of repeats (faster seg if correct)
+            .repsep  = {','},
+            .items   = { { .dict_id={.id="P0olyPhP" }, .separator = {' '} },
+                         { .dict_id={.id="P1olyPhP" }, .separator = {' '} },
+                         { .dict_id={.id="P2olyPhP" }, .separator = {' '} },
+                         { .dict_id={.num=_ENSTid   },                    } }
         };
         CALL (seg_array_of_struct (VB, CTX(ATTR_polyphen_prediction), &polyphen_prediction, STRa(value), NULL, NULL, value_len));
     }
 
     case _ATTR_variant_peptide: {
         static const Container_3 variant_peptide = {
-            .nitems_lo   = 3, 
-            .repeats     = 1, // most common number of repeats (faster seg if correct)
             .drop_final_repsep = true,
-            .repsep      = {','},
-            .items       = { { .dict_id={.id="v0arPep"  }, .separator = {' '} }, // small v to differentiate from Variant_effect, so that dict_id to did_i mapper can map both
-                             { .dict_id={.id="v1arPep"  }, .separator = {' '} },
-                             { .dict_id={.num=_ENSTid   },                    } }
+            .n_items = 3, 
+            .repeats = 1, // most common number of repeats (faster seg if correct)
+            .repsep  = {','},
+            .items   = { { .dict_id={.id="v0arPep"  }, .separator = {' '} }, // small v to differentiate from Variant_effect, so that dict_id to did_i mapper can map both
+                         { .dict_id={.id="v1arPep"  }, .separator = {' '} },
+                         { .dict_id={.num=_ENSTid   },                    } }
         };
         CALL (seg_array_of_struct (VB, CTX(ATTR_variant_peptide), &variant_peptide, STRa(value), NULL, NULL, value_len));
     }
@@ -561,7 +563,7 @@ static void gff_seg_gff2_attrs_field (VBlockGFFP vb, STRp(attribute))
         if (attribute[i] == '"') in_quotes = !in_quotes;
         else if (in_quotes && attribute[i] == ';') ((char*)attribute)[i] = 1;
 
-    str_split (attribute, attribute_len, MAX_DICTS, ';', attr, false);
+    str_split (attribute, attribute_len, MAX_ATTRS, ';', attr, false);
     ASSSEG (n_attrs, "Invalid attributes field: %.*s", STRf(attribute));
 
     // replace back
@@ -571,7 +573,7 @@ static void gff_seg_gff2_attrs_field (VBlockGFFP vb, STRp(attribute))
 
     if (!attr_lens[n_attrs-1]) { // last item is ends with a ; - creating a fake final item
         n_attrs--;
-        con_set_nitems (&con, n_attrs);
+        con.n_items = n_attrs;
     }
     else
         con.drop_final_item_sep = true; // last item doesn't not end with a semicolon
@@ -655,14 +657,14 @@ static void gff_seg_gff3_attrs_field (VBlockGFFP vb, STRp(field))
     prefixes[0] = prefixes[1] = CON_PX_SEP;
     unsigned prefixes_len = 2;
 
-    str_split (field, field_len, MAX_DICTS, ';', attr, false);
+    str_split (field, field_len, MAX_ATTRS, ';', attr, false);
     ASSSEG (n_attrs, "Invalid attributes field: %.*s", STRf(field));
 
     InitializedContainer (con, n_attrs);
 
     if (!attr_lens[n_attrs-1]) { // last item is ends with a ; - creating a fake final item
         n_attrs--;
-        con_set_nitems (&con, n_attrs);
+        con.n_items = n_attrs;
     }
     else
         con.drop_final_item_sep = true; // last item doesn't not end with a semicolon

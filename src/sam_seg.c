@@ -52,6 +52,7 @@ STRl(copy_mate_rb_snip, 30);
 STRl(copy_mate_mb_snip, 30);
 STRl(copy_mate_GP_snip, 30);
 STRl(copy_mate_MP_snip, 30);
+STRl(copy_mate_XG_LOC_snip, 30);
 STRl(redirect_to_CR_X_snip, 30);
 STRl(redirect_to_GR_X_snip, 30);
 STRl(redirect_to_GY_X_snip, 30);
@@ -84,7 +85,7 @@ static bool is_headerless_sam (STRp(header))
     if (!str_is_printable (STRa(header))) return false;
 
     // test one line to see that the fields make sense
-    str_split_by_tab (header, header_len, MAX_FIELDS + AUX, NULL, false, false, false); // also advances header
+    str_split_by_tab (header, header_len, MAX_AUX + AUX, NULL, false, false, false); // also advances header
     
     if (!header || n_flds < AUX-1 || !sam_is_cigar (STRfld(CIGAR), false) ||
         !str_is_int (STRfld (FLAG)) || !str_is_int (STRfld (POS)) || !str_is_int (STRfld (MAPQ)) || 
@@ -137,6 +138,7 @@ static void sam_zip_initialize_snips (void)
     seg_prepare_snip_special_other (SAM_SPECIAL_COPY_BUDDY, _OPTION_mb_Z, copy_mate_mb_snip,     '0' + BUDDY_MATE);
     seg_prepare_snip_special_other (SAM_SPECIAL_COPY_BUDDY, _OPTION_GP_i, copy_mate_GP_snip,     '0' + BUDDY_MATE);
     seg_prepare_snip_special_other (SAM_SPECIAL_COPY_BUDDY, _OPTION_MP_i, copy_mate_MP_snip,     '0' + BUDDY_MATE);
+    seg_prepare_snip_special_other (SAM_SPECIAL_COPY_BUDDY, _OPTION_XG_LOC,copy_mate_XG_LOC_snip,'0' + BUDDY_MATE);
     seg_prepare_snip_special_other (SAM_SPECIAL_COPY_BUDDY_CIGAR, _SAM_CIGAR, copy_mate_CIGAR_snip, '0' + BUDDY_MATE);
     seg_prepare_plus_snip (SAM, 3, ((DictId[]){ {_OPTION_XX_i}, {_OPTION_YY_i}, {_OPTION_XY_i} }), XC_snip);
 
@@ -253,6 +255,7 @@ void sam_zip_after_compute (VBlockP vb_)
     z_file->sam_num_verbatim        += vb->num_verbatim;
     z_file->sam_num_by_prim         += vb->num_by_prim;
     z_file->sam_num_by_saggy        += vb->num_by_saggy;
+    z_file->sam_num_by_monochar        += vb->num_monochar;
     z_file->sam_num_tlen_pred       += vb->num_tlen_pred;
     z_file->secondary_count         += vb->secondary_count;
     z_file->supplementary_count     += vb->supplementary_count;
@@ -442,7 +445,7 @@ void sam_seg_initialize (VBlockP vb_)
     ctx_consolidate_stats (VB, SAM_SQBITMAP, SAM_NONREF, SAM_NONREF_X, SAM_GPOS, SAM_STRAND, 
                            SAM_SEQMIS_A, SAM_SEQMIS_C, SAM_SEQMIS_G, SAM_SEQMIS_T, 
                            SAM_SEQINS_A, SAM_SEQINS_C, SAM_SEQINS_G, SAM_SEQINS_T, 
-                           SAM_GPOS_GAP, SAM_JUNCTION, DID_EOL);
+                           SAM_GPOS_GAP, SAM_JUNCTION, SAM_LAST_NIBBLE, DID_EOL);
     ctx_consolidate_stats (VB, SAM_QUAL, SAM_BADQUAL, SAM_DOMQRUNS, SAM_QUALMPLX, SAM_DIVRQUAL, SAM_QUALSA, SAM_QUAL_PACBIO_DIFF,
                            SAM_QUAL_FLANK, SAM_QUAL_FLANK_DOMQRUNS, SAM_QUAL_FLANK_QUALMPLX, SAM_QUAL_FLANK_DIVRQUAL, SAM_CQUAL, DID_EOL);
     ctx_consolidate_stats (VB, OPTION_OQ_Z, OPTION_OQ_DOMQRUNS, OPTION_OQ_QUALMPLX, OPTION_OQ_DIVRQUAL, DID_EOL);
@@ -470,7 +473,8 @@ void sam_seg_initialize (VBlockP vb_)
     else
         ctx_consolidate_stats (VB, OPTION_SA_Z, OPTION_SA_RNAME, OPTION_SA_POS, OPTION_SA_STRAND, OPTION_SA_CIGAR, OPTION_SA_MAPQ, OPTION_SA_NM, OPTION_SA_MAIN, DID_EOL);
 
-    if (!(segconf.pacbio_subreads && flag.best) && !segconf.multiseq && !segconf.running)
+    // if ACGT set in segconf_finalize, initialize it for this VB
+    if (ZCTX(SAM_NONREF)->lcodec_hard_coded && ZCTX(SAM_NONREF)->lcodec == CODEC_ACGT)
         codec_acgt_seg_initialize (VB, SAM_NONREF, true);
 
     sam_seg_QNAME_initialize (vb);
@@ -528,6 +532,11 @@ void sam_seg_initialize (VBlockP vb_)
         CTX(OPTION_ms_i)->flags.store = STORE_INT;  // since v14 - store QUAL_score for mate ms:i (in v13 it was stored in QUAL)
     }
 
+    if (MP(EXPHUNTER)) {
+        ctx_set_store_per_line (VB, OPTION_XG_LOC, DID_EOL);
+        seg_mux_init (vb, OPTION_XG_LOC, SAM_SPECIAL_DEMUX_BY_MATE, false, XG_LOC);
+    }
+
     seg_mux_init (vb, SAM_FLAG,    SAM_SPECIAL_DEMUX_BY_BUDDY,     false, FLAG);
     seg_mux_init (vb, SAM_POS,     SAM_SPECIAL_DEMUX_BY_MATE_PRIM, true,  POS);
     seg_mux_init (vb, SAM_PNEXT,   SAM_SPECIAL_PNEXT,              true,  PNEXT);
@@ -571,7 +580,7 @@ static void sam_seg_toplevel (VBlockP vb)
         .is_toplevel  = true,
         .callback     = true,
         .filter_items = true,
-        .nitems_lo    = 14,
+        .n_items      = 14,
         .items = { { .dict_id = { _SAM_BUDDY    }                                 },
                    { .dict_id = { qname_dict_id }, .separator = "\t"              },
                    { .dict_id = { _SAM_FLAG     }, .separator = "\t"              },
@@ -595,7 +604,7 @@ static void sam_seg_toplevel (VBlockP vb)
         .is_toplevel  = true,
         .callback     = true,
         .filter_items = true,
-        .nitems_lo    = 11,
+        .n_items      = 11,
         .items = { { .dict_id = { _SAM_BUDDY    }                                 },
                    { .dict_id = { qname_dict_id }, .separator = "\t"              },
                    { .dict_id = { _SAM_FLAG     }, .separator = { CI0_INVISIBLE } },
@@ -619,21 +628,21 @@ static void sam_seg_toplevel (VBlockP vb)
         .is_toplevel  = true,
         .callback     = true,
         .filter_items = true,
-        .nitems_lo    = 14,
+        .n_items      = 14,
         .items        = { { .dict_id = { _SAM_BUDDY    }                                                                       },
-                          { .dict_id = { _SAM_RNAME    }, .separator = { CI0_TRANS_NOR                     }, SAM2BAM_RNAME    }, // Translate - output word_index instead of string
-                          { .dict_id = { _SAM_POS      }, .separator = { CI0_TRANS_NOR | CI0_TRANS_MOVE, 1 }, SAM2BAM_POS      }, // Translate - output little endian POS-1
-                          { .dict_id = { _SAM_MAPQ     }, .separator = { CI0_TRANS_NOR                     }, SAM2BAM_U8       }, // Translate - textual to binary number
-                          { .dict_id = { _SAM_BAM_BIN  }, .separator = { CI0_TRANS_NOR | CI0_TRANS_MOVE, 2 }, SAM2BAM_LTEN_U16 }, // Translate - textual to binary number
-                          { .dict_id = { _SAM_FLAG     }, .separator = { CI0_TRANS_NOR | CI0_TRANS_MOVE, 4 }, SAM2BAM_LTEN_U16 }, // Translate - textual to binary number
-                          { .dict_id = { _SAM_RNEXT    }, .separator = { CI0_TRANS_NOR                     }, SAM2BAM_RNAME    }, // Translate - output word_index instead of string
-                          { .dict_id = { _SAM_PNEXT    }, .separator = { CI0_TRANS_NOR | CI0_TRANS_MOVE, 4 }, SAM2BAM_POS      }, // Translate - output little endian POS-1
-                          { .dict_id = { qname_dict_id }, .separator = { CI0_TRANS_NUL                     },                  }, 
-                          { .dict_id = { _SAM_CIGAR    }, .separator = ""                                                      }, // handle in special reconstructor - translate textual to BAM CIGAR format + reconstruct l_read_name, n_cigar_op, l_seq
-                          { .dict_id = { _SAM_TLEN     }, .separator = { CI0_TRANS_NOR                     }, SAM2BAM_TLEN     }, // must be after CIGAR bc sam_piz_special_TLEN_old needs vb->seq_num
-                          { .dict_id = { _SAM_SQBITMAP }, .separator = "",                                    SAM2BAM_SEQ      }, // Translate - textual format to BAM format ; if --deep, store in deep_ents
-                          { .dict_id = { qual_dict_id  }, .separator = "",                                    SAM2BAM_QUAL     }, // Translate - textual format to BAM format ; set block_size ; if --deep, store in deep_ents
-                          { .dict_id = { _SAM_AUX      }, .separator = { CI0_TRANS_NOR                     }                   }, // up to v11, this had the SAM2BAM_AUX translator
+                          { .dict_id = { _SAM_RNAME    }, .separator = { CI0_TRANS_NOR                     }, .translator = SAM2BAM_RNAME    }, // Translate - output word_index instead of string
+                          { .dict_id = { _SAM_POS      }, .separator = { CI0_TRANS_NOR | CI0_TRANS_MOVE, 1 }, .translator = SAM2BAM_POS      }, // Translate - output little endian POS-1
+                          { .dict_id = { _SAM_MAPQ     }, .separator = { CI0_TRANS_NOR                     }, .translator = SAM2BAM_U8       }, // Translate - textual to binary number
+                          { .dict_id = { _SAM_BAM_BIN  }, .separator = { CI0_TRANS_NOR | CI0_TRANS_MOVE, 2 }, .translator = SAM2BAM_LTEN_U16 }, // Translate - textual to binary number
+                          { .dict_id = { _SAM_FLAG     }, .separator = { CI0_TRANS_NOR | CI0_TRANS_MOVE, 4 }, .translator = SAM2BAM_LTEN_U16 }, // Translate - textual to binary number
+                          { .dict_id = { _SAM_RNEXT    }, .separator = { CI0_TRANS_NOR                     }, .translator = SAM2BAM_RNAME    }, // Translate - output word_index instead of string
+                          { .dict_id = { _SAM_PNEXT    }, .separator = { CI0_TRANS_NOR | CI0_TRANS_MOVE, 4 }, .translator = SAM2BAM_POS      }, // Translate - output little endian POS-1
+                          { .dict_id = { qname_dict_id }, .separator = { CI0_TRANS_NUL                     },                                }, 
+                          { .dict_id = { _SAM_CIGAR    }, .separator = ""                                                                    }, // handle in special reconstructor - translate textual to BAM CIGAR format + reconstruct l_read_name, n_cigar_op, l_seq
+                          { .dict_id = { _SAM_TLEN     }, .separator = { CI0_TRANS_NOR                     }, .translator = SAM2BAM_TLEN     }, // must be after CIGAR bc sam_piz_special_TLEN_old needs vb->seq_num
+                          { .dict_id = { _SAM_SQBITMAP }, .separator = "",                                    .translator = SAM2BAM_SEQ      }, // Translate - textual format to BAM format ; if --deep, store in deep_ents
+                          { .dict_id = { qual_dict_id  }, .separator = "",                                    .translator = SAM2BAM_QUAL     }, // Translate - textual format to BAM format ; set block_size ; if --deep, store in deep_ents
+                          { .dict_id = { _SAM_AUX      }, .separator = { CI0_TRANS_NOR                     }                                 }, // up to v11, this had the SAM2BAM_AUX translator
                         }
     };
 
@@ -834,7 +843,7 @@ void sam_segconf_finalize (VBlockP vb_)
                            segconf.has_bwa_meth; // note: methylation tags MM:Z and ML:B:C do not imply bisulfite - e.g. PacBio detects methylation differently: https://www.pacb.com/products-and-services/applications/epigenetics/
 
     segconf.sam_has_bismark_XM_XG_XR &= segconf.sam_bisulfite;
-    
+         
     ASSINP (!segconf.sam_bisulfite        // not a bisulfite file
          || segconf.sam_is_unmapped       // we can't use the bisulfite methods if unmapped             
          || flag.force                    // --force overrides
@@ -1358,7 +1367,7 @@ void sam_seg_aux_all (VBlockSAMP vb, ZipDataLineSAM𐤐 dl)
 {
     START_TIMER;
 
-    ASSSEG (vb->n_auxs < MAX_FIELDS, "too many optional fields, limit is %u", MAX_FIELDS-1);
+    ASSSEG (vb->n_auxs <= MAX_AUX, "too many optional fields, limit is %u", MAX_AUX);
 
     const bool is_bam = IS_BAM_ZIP;
 
@@ -1505,10 +1514,8 @@ static inline BuddyType sam_seg_saggy (VBlockSAMP vb, SamFlags f, STRp (qname), 
 
         // case: two alignments with the same QNAME, FLAG.is_first, and both are primary: usually a sign of defective BAM 
         if (vb->saggy_is_prim && !sam_is_depn (f)) {
-#ifdef DEBUG // turns out this is quite common
-            WARN_ONCE ("DEBUG: %s file violates the SAM specification: Found two alignments with the same QNAME, FLAG.IS_FIRST, and both are non-secondary, non-supplementary: QNAME=\"%.*s\". Not an issue for Genozip.",
-                       dt_name (vb->data_type), STRf(qname));
-#endif
+            𝒹ℯ𝒷𝓊ℊ (WARN_ONCE ("DEBUG: %s file violates the SAM specification: Found two alignments with the same QNAME, FLAG.IS_FIRST, and both are non-secondary, non-supplementary: QNAME=\"%.*s\". Not an issue for Genozip.",
+                              dt_name (vb->data_type), STRf(qname));)
             goto no_saggy;
         }
 
@@ -1799,7 +1806,7 @@ rom sam_seg_txt_line (VBlockP vb_, rom next_line, uint32_t remaining_txt_len, bo
     ZipDataLineSAM𐤐 dl = DATA_LINE(vb->line_i);
     dl->line_start = vb->line_start;
 
-    str_split_by_tab (next_line, remaining_txt_len, MAX_FIELDS + AUX, has_13, false, false, true); // also advances next_line to next line
+    str_split_by_tab (next_line, remaining_txt_len, MAX_AUX + AUX, has_13, false, false, true); // also advances next_line to next line
     
     ASSSEG (n_flds >= 11, "%s: (sam_seg_txt_line) Bad SAM file: alignment expected to have at least 11 fields, but found only %u", LN_NAME, n_flds);
 
@@ -1919,7 +1926,7 @@ rom sam_seg_txt_line (VBlockP vb_, rom next_line, uint32_t remaining_txt_len, bo
     // add BIN so this file can be reconstructed as BAM
     bam_seg_BIN (vb, dl, 0, false);
 
-    // AUX fields - up to MAX_FIELDS of them
+    // AUX fields - up to MAX_AUX of them
     sam_seg_aux_all (vb, dl);
 
     if (IS_PRIM(vb)) {

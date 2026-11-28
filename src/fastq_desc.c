@@ -70,7 +70,10 @@ void fastq_segconf_analyze_DESC (VBlockFASTQP vb, STRp(desc))
     // count auxes (an aux is eg "length=151")
     for (int i=n_items-1; i >= 0; i--, n_auxes++) {
         str_split (items[i], item_lens[i], 2, segconf.aux_sep, side, true); // an AUX field is a name=value pair, eg "length=151"
-        if (n_sides != 2) break;
+        
+        if (n_sides != 2 || 
+            side_lens[0] > 16) // heuristically, if the field name is too long, it is probably not a field name/value pair after all.
+            break;
 
         // set segconf.count[]. 
         DictId dict_id = dict_id_make (STRi(side,0), DTYPE_2);

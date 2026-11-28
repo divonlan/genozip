@@ -17,18 +17,18 @@
 #define _ID_BND2 DICT_ID_MAKEF_6("I1mate")
 
 #define decl_pbsv_ID_ctxs                                   \
-    ContextP id0_ctx  UNUSED = ctx_get_ctx (vb, _ID0);      \
-    ContextP id1_ctx  UNUSED = ctx_get_ctx (vb, _ID1);      \
-    ContextP bnd0_ctx UNUSED = ctx_get_ctx (vb, _ID_BND0);  \
-    ContextP bnd1_ctx UNUSED = ctx_get_ctx (vb, _ID_BND1);  \
-    ContextP bnd2_ctx UNUSED = ctx_get_ctx (vb, _ID_BND2); 
+    ContextP id0_ctx  𝓊𝓃𝓊𝓈ℯ𝒹 = ctx_get_ctx (vb, _ID0);      \
+    ContextP id1_ctx  𝓊𝓃𝓊𝓈ℯ𝒹 = ctx_get_ctx (vb, _ID1);      \
+    ContextP bnd0_ctx 𝓊𝓃𝓊𝓈ℯ𝒹 = ctx_get_ctx (vb, _ID_BND0);  \
+    ContextP bnd1_ctx 𝓊𝓃𝓊𝓈ℯ𝒹 = ctx_get_ctx (vb, _ID_BND1);  \
+    ContextP bnd2_ctx 𝓊𝓃𝓊𝓈ℯ𝒹 = ctx_get_ctx (vb, _ID_BND2); 
 
 static Container_3 id_bnd_con = { // goes into I1D
-    .nitems_lo = 3,
-    .repeats   = 1,
-    .items = { { .dict_id.num = _ID_BND0, .separator[0] = ':' },     // copy of CHROM
-               { .dict_id.num = _ID_BND1, .separator[0] = '-' },     // copy of POS
-               { .dict_id.num = _ID_BND0,                     } } }; // copy of chrom:pos of mate as appears in ALT
+    .n_items = 3,
+    .repeats = 1,
+    .items   = { { .dict_id.num = _ID_BND0, .separator[0] = ':' },     // copy of CHROM
+                 { .dict_id.num = _ID_BND1, .separator[0] = '-' },     // copy of POS
+                 { .dict_id.num = _ID_BND0,                     } } }; // copy of chrom:pos of mate as appears in ALT
 sSTRl(con_id_bnd_snip, con_snip_sizeof(3));
 
 static Did tw_dids[NUM_PBSV_TWs] = PBSV_TW_DIDS;
@@ -66,20 +66,18 @@ void vcf_pbsv_seg_initialize (VBlockVCFP vb)
     seg_mux_init (vb, id1_ctx->did_i, VCF_SPECIAL_DEMUX_BY_VARTYPE, false, pbsv_I1D);
 }
 
-StrText1K vcf_pbsv_get_mate_id (STRp(id), uint32_t *len/*out*/)
+void vcf_pbsv_get_mate_id (STR𐤐(id), 
+                           qSTR𐤐(mate_id)) // out: caller allocates space, and initializes mate_id_len to be size of allocated space
 {
-    StrText1K mate_id = {};
-    *len = 0;
-
-    if (id_len >= sizeof (mate_id.s) || id_len <= 9 || memcmp (id, "pbsv.BND.", 9))
-        return mate_id; // failed
+    if (id_len >= *mate_id_len || id_len <= 9 || memcmp (id, "pbsv.BND.", 9)) {
+        fail: *mate_id_len = 0;
+        return;
+    }
 
     str_split (id+9, id_len-9, 2, '-', id_item, true);
-    if (!n_id_items) return mate_id; // failed   
+    if (!n_id_items) goto fail;
 
-    *len = snprintf (mate_id.s, sizeof(mate_id.s), "pbsv.BND.%.*s-%.*s", STRfi(id_item, 1), STRfi(id_item, 0));
-
-    return mate_id;
+    *mate_id_len = snprintf (mate_id, *mate_id_len, "pbsv.BND.%.*s-%.*s", STRfi(id_item, 1), STRfi(id_item, 0));
 }
 
 // example: ID: pbsv.BND.hs37d5:35428322-hs37d5:24064194   MATEID: pbsv.BND.hs37d5:24064194-hs37d5:35428322
@@ -112,8 +110,9 @@ SPECIAL_RECONSTRUCTOR (vcf_piz_special_PBSV_MATEID)
 
     STRlast (id, VCF_ID);
 
-    snip = vcf_pbsv_get_mate_id (STRa(id), &snip_len).s;
-    RECONSTRUCT_snip;
+    STRl(mate_id, 1000) = 1000;
+    vcf_pbsv_get_mate_id (STRa(id), qSTRa(mate_id));
+    RECONSTRUCT (mate_id, mate_id_len);
 
     return NO_NEW_VALUE;
 }
@@ -183,8 +182,8 @@ SPECIAL_RECONSTRUCTOR (vcf_piz_special_PBSV_ID_BND)
 
 void vcf_seg_pbsv_ID (VBlockVCFP vb, STRp(id))
 {
-    STR(mate_id);
-    mate_id = vcf_pbsv_get_mate_id (STRa(id), &mate_id_len).s;
+    STRl(mate_id, 1000) = 1000;
+    vcf_pbsv_get_mate_id (STRa(id), qSTRa(mate_id));
 
     if (mate_id_len)
         vcf_seg_BND_mate (vb, STRa(id), STRa(mate_id), hash_crc32 (STRa(mate_id))); 

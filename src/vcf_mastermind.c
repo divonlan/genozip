@@ -25,10 +25,10 @@ void vcf_mastermind_zip_initialize (void)
     hgvsg_did_hgvs = ctx_add_new_zf_ctx_at_init ("HGVSG_HGVS", 10, hgvsg_dict_id_hgvs)->did_i;
     
     DO_ONCE {
-        Container_2 con = { .repeats   = 1,
-                             .nitems_lo = 2,
-                             .items     = { { .dict_id = hgvsg_dict_id_accession, .separator[0] = ':' },
-                                            { .dict_id = hgvsg_dict_id_hgvs                           } } };
+        Container_2 con = { .repeats = 1,
+                            .n_items = 2,
+                            .items   = { { .dict_id = hgvsg_dict_id_accession, .separator[0] = ':' },
+                                         { .dict_id = hgvsg_dict_id_hgvs                           } } };
 
         container_prepare_snip (&con, 0, 0, qSTRa(hgvsg_con_snip));
 
@@ -89,7 +89,7 @@ void vcf_seg_INFO_MMID3 (VBlockVCFP vb, ContextP ctx, STRp(value))
         .repsep[0] = ',',
         .repeats   = 1,  // faster seg if this happens to be correct
         .drop_final_repsep = true,
-        .nitems_lo = 2,
+        .n_items   = 2,
         .items     = { { .dict_id.num = DICT_ID_MAKE1_6("M0MID3"), .separator[0] = ':' },
                        { .dict_id.num = DICT_ID_MAKE1_6("M1MID3")                      } } 
     };

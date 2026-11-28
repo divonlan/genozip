@@ -13,6 +13,7 @@
 #include "buffer.h"
 #include "file.h"
 #include "local_type.h"
+#include "dyn_int.h"
 
 static alignas(8) LocalType lt_order[] = { 0/*uninitialzed*/, LT_UINT8, LT_INT8, LT_UINT16, LT_INT16, LT_UINT32, LT_INT32, LT_INT64 }; // seniority levels
 static alignas(8) LocalType lt_order_hex[] = { -1,            LT_hex8,  -1,      LT_hex16,  -1,       LT_hex32,  -1,       LT_hex64 }; // LT_DYN_INT_h
@@ -208,10 +209,8 @@ static void dyn_int_resize (VBlockP vb, ContextP ctx, LocalType old_lt, LocalTyp
 }
 
 // ZIP/PIZ
-void dyn_int_init_ctx (VBlockP vb, ContextP ctx, int64_t value)
+void dyn_int_init_ctx_do (VBlockP vb, ContextP ctx, int64_t value)
 {
-    if (ctx->dyn_lt_order) return; // already initialized
-
     ctx->dyn_lt_order = 1; // start with LT_UINT8 
     ctx->dyn_int_min = ctx->dyn_int_max = value;
 
@@ -256,7 +255,7 @@ static LocalType dyn_init_prepare (VBlockP vb, ContextP ctx, int64_t value)
 {
     // initialize if needed
     if (!ctx->dyn_lt_order) 
-        dyn_int_init_ctx (vb, ctx, value);
+        dyn_int_init_ctx_do (vb, ctx, value);
 
     if (IS_ZIP) // note: in PIZ, history is allocated in dyn_int_resize 
         dyn_init_alloc (vb, ctx);
@@ -283,7 +282,7 @@ static LocalType dyn_init_prepare (VBlockP vb, ContextP ctx, int64_t value)
 
                 if (flag.debug_dyn_int) 
                     iprintf ("%s: %s[%u].%s resized from %s to %s due to %"PRId64"\n", 
-                            VB_NAME, ctx->tag_name, ctx->did_i, (IS_ZIP ? "local" : "history"),
+                            VB_NAME, ctx->tag_name, (unsigned)ctx->did_i, (IS_ZIP ? "local" : "history"),
                             lt_name (dyn_ltype), lt_name (lt_order[i]), value);
 
                 ctx->dyn_lt_order = i;
@@ -294,7 +293,7 @@ static LocalType dyn_init_prepare (VBlockP vb, ContextP ctx, int64_t value)
 
         ASSERT (resized, "value=%"PRId64" in ctx=%s%s cannot be resized", // expected only if nothing_char!=0 and value=LT_INT64.max_int
                 value, ctx->tag_name, 
-                cond_str (nothing_char, " with nothing_char=", char_to_printable (ctx->nothing_char).s));
+                cond_StrText (nothing_char, " with nothing_char=", char_to_printable (ctx->nothing_char)));
     }
 
     return dyn_ltype;

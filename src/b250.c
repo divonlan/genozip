@@ -46,7 +46,7 @@
 // ZIP
 // ------
 
-static inline void memcpy4 (uint8_t *restrict dst, uint8_t *restrict src, uint_fast8_t n)
+static inline void memcpy4 (uint8_t *RESTRICT dst, uint8_t *RESTRICT src, uint_fast8_t n)
 {
     switch (n) { // caller guarantees that n∈[1-4]
         case 1: dst[0]=src[0]; break;
@@ -79,7 +79,7 @@ WordIndex b250_seg_get_wi (const uint8_t *msb_p) // pointer to msb - last byte o
 }
 
 // returns number of bytes written
-static inline uint32_t b250_set_wi (uint8_t *restrict dst, // begining of writing if piz_format=false, end of writing if true 
+static inline uint32_t b250_set_wi (uint8_t *RESTRICT dst, // begining of writing if piz_format=false, end of writing if true 
                                     WordIndex wi, bool piz_format)
 {
     uint32_t enc; // encoding
@@ -127,8 +127,8 @@ void b250_seg_append (VBlockP vb, ContextP ctx, WordIndex node_index)
                 memset (BAFT8(ctx->b250), *B1ST8(ctx->b250), ctx->b250.count - 1);
 
             else {
-                uint8_t *restrict first = B1ST8(ctx->b250);
-                uint8_t *restrict next  = first + word_len;
+                uint8_t *RESTRICT first = B1ST8(ctx->b250);
+                uint8_t *RESTRICT next  = first + word_len;
                 for (int i=0; i < ctx->b250.count - 1; i++, next += word_len) 
                     memcpy4 (next, first, word_len);
             }
@@ -211,14 +211,14 @@ bool b250_zip_generate (VBlockP vb, ContextP ctx)
     if (ctx->flags.all_the_same && ctx->b250.count > 1) { 
         if (flag.debug_generate) 
             iprintf ("%s: %s[%u].b250 is \"all_the_same\" - shortened b250 from count=%"PRIu64" to 1\n", 
-                     VB_NAME, ctx->tag_name, ctx->did_i, ctx->b250.count);
+                     VB_NAME, ctx->tag_name, (unsigned)ctx->did_i, ctx->b250.count);
         
         ctx->b250.count = 1;
     }
     else
         if (flag.debug_generate) 
             iprintf ("%s: %s[%u].b250 count=%"PRIu64" all_the_same=%s no_stons=%s\n", 
-                     VB_NAME, ctx->tag_name, ctx->did_i, ctx->b250.count, TF(ctx->flags.all_the_same), TF(ctx->no_stons));
+                     VB_NAME, ctx->tag_name, (unsigned)ctx->did_i, ctx->b250.count, TF(ctx->flags.all_the_same), TF(ctx->no_stons));
 
     // determine size of word_index elements
     ctx->b250_size = B250_VARL; // since 15.0.39
@@ -275,7 +275,9 @@ bool b250_zip_generate (VBlockP vb, ContextP ctx)
             ctx->b250.len = 0; 
             ret = false;
             
-            if (flag.debug_generate) iprintf ("%s: %s[%u].b250 dropped because it is an R2 section which is identical to its R1 counterpart\n", VB_NAME, ctx->tag_name, ctx->did_i);
+            if (flag.debug_generate) 
+                iprintf ("%s: %s[%u].b250 dropped because it is an R2 section which is identical to its R1 counterpart\n", 
+                         VB_NAME, ctx->tag_name, (unsigned)ctx->did_i);
         }
 
         // if we know the flavor - verify that VBs are indeed paired by requiring that all QNAME components (except for QmNAME) are identical
@@ -308,7 +310,7 @@ bool b250_zip_generate (VBlockP vb, ContextP ctx)
 // PIZ
 // ------
 
-WordIndex b250_piz_decode (ConstBufferP b250, uint32_t *restrict index, bool advance, B250Size b250_size, rom ctx_name)
+WordIndex b250_piz_decode (ConstBufferP b250, uint32_t *RESTRICT index, bool advance, B250Size b250_size, rom ctx_name)
 {
     #define RETURN(res,n) ({ if (advance) { *index += (n); } return (WordIndex)(res); })
 
@@ -373,7 +375,7 @@ WordIndex b250_piz_decode (ConstBufferP b250, uint32_t *restrict index, bool adv
 // Diagnostics:
 // Files b250_mismatch.R1.b250 b250_mismatch.R2.b250 b250_mismatch.dict expected in the current directory
 // ------------------------------------------------------------------------------------------------------
-noreturn void b250_mistmatch_diagnose (void)
+[[noreturn]] void b250_mistmatch_diagnose (void)
 {
     ContextP ctx = &evb->ca.contexts[0];
 

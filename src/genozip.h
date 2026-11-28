@@ -15,6 +15,7 @@
 #include <string.h> // must be after inttypes
 #include <stdnoreturn.h>
 #include <stdalign.h>
+#include <stdbool.h>
 
 #include "website.h"
 #include "pointer_rel.h"
@@ -24,7 +25,19 @@
 #pragma GCC diagnostic ignored "-Wmicrosoft-anon-tag" // a clang warning
 #endif
 
-#define UNUSED __attribute__((unused))
+
+#ifdef DEBUG
+#define 𝒹ℯ𝒷𝓊ℊ(x) x
+#define X𝒹ℯ𝒷𝓊ℊ(x)
+#else
+#define 𝒹ℯ𝒷𝓊ℊ(x) 
+#define X𝒹ℯ𝒷𝓊ℊ(x) x
+#endif
+
+#define 𝓊𝓃𝓈ℯ𝓆𝓊ℯ𝓃𝒸ℯ𝒹  __attribute__((const)) // math-like function: result depends solely on scalar parameters. does not access global variables, does not de-reference pointers (for reading or writing)
+#define 𝓇ℯ𝓅𝓇ℴ𝒹𝓊𝒸𝒾𝒷𝓁ℯ __attribute__((pure))  // like 𝓊𝓃𝓈ℯ𝓆𝓊ℯ𝓃𝒸ℯ𝒹 but can depend on dereferencing pointer parameters. cannot call sprintf, cannot modify pointed data.
+#define 𝓊𝓃𝓊𝓈ℯ𝒹 __attribute__((unused))
+
 
 // OS and CPU macros
 #ifdef _WIN32 // Windows-only code (greek letters than visually resemble "win")
@@ -92,13 +105,13 @@
 #define LTEN32F(x) ℒ𝒾𝓉ℰ(x)  ℬ𝒾ℊℰ(({ union { float f;  uint32_t i; } u = {.f = (x)}; u.i = __builtin_bswap32(u.i); u.f; }))
 #define LTEN64F(x) ℒ𝒾𝓉ℰ(x)  ℬ𝒾ℊℰ(({ union { double f; uint64_t i; } u = {.f = (x)}; u.i = __builtin_bswap64(u.i); u.f; }))
 
-// we defined these ourselves (normally defined in stdbool.h), as not always available on all platforms (namely issues with Docker Hub)
-#ifndef __bool_true_false_are_defined
-typedef _Bool bool;
-#define true 1
-#define false 0
+#ifndef NO_RESTRICT // to cancel "restrict" (for debugging): make NO_RESTRICT=1
+#define RESTRICT restrict
+#else
+#define RESTRICT
 #endif
-typedef bool *restrict bool𐤐;
+
+typedef bool *RESTRICT bool𐤐;
 
 #define packed_enum enum __attribute__ ((packed))
 
@@ -148,10 +161,6 @@ typedef uint128_t Timestamp;
 #define GENOZIP_HOME       "GENOZIP_HOME"       // developer only
 #define GENOZIP_TEST       "GENOZIP_TEST"       // developer only: code testing mode, set in test.sh
 
-#define MAX_DICTS 2048
-
-#define MAX_FIELDS 2047  // Maximum number of fields in a line (eg VCF variant, SAM alignment etc), including VCF/FORMAT fields, VCF/INFO fields GVF/ATTR fields, SAM/AUX fields etc. Also the max n_items in a container.
-
 #define MAX_TAG_LEN 64   // including terminating nul (must be divisible by 8 for Tag struct)
 
 #define DEFAULT_MAX_THREADS 8 // used if num_cores is not discoverable and the user didn't specifiy --threads
@@ -169,20 +178,20 @@ typedef uint128_t Timestamp;
 // ------------------------------------------------------------------------------------------------------------------------
 // pointers used in header files - so we don't need to include the whole .h (and avoid cyclicity and save compilation time)
 // ------------------------------------------------------------------------------------------------------------------------
-typedef struct VBlock *restrict VBlockP;
-typedef const struct VBlock *restrict ConstVBlockP;
+typedef struct VBlock *RESTRICT VBlockP;
+typedef const struct VBlock *RESTRICT ConstVBlockP;
 #define NULL_VB ((VBlockP)0)
 typedef struct VBlockPool *VBlockPoolP;
-typedef struct File *restrict FileP;
-typedef const struct File *restrict ConstFileP;
+typedef struct File *RESTRICT FileP;
+typedef const struct File *RESTRICT ConstFileP;
 typedef struct Buffer *BufferP;
 typedef const struct Buffer *ConstBufferP;
-typedef struct Buffer *restrict Buffer𐤐;
+typedef struct Buffer *RESTRICT Buffer𐤐;
 typedef struct ContainerItem *ContainerItemP;
 typedef const struct ContainerItem *ConstContainerItemP;
-typedef struct Context *restrict ContextP;
+typedef struct Context *RESTRICT ContextP;
 #define CTX_NONE ((ContextP)0)
-typedef const struct Context *restrict ConstContextP;
+typedef const struct Context *RESTRICT ConstContextP;
 typedef struct CtxNode *CtxNodeP;
 typedef struct SectionHeader *SectionHeaderP;
 typedef const struct SectionHeader *ConstSectionHeaderP;
@@ -191,8 +200,8 @@ typedef struct Range *RangeP;
 typedef const struct Range *ConstRangeP;
 typedef struct Buffer *BitsP;
 typedef const struct Buffer *ConstBitsP;
-typedef struct Buffer *restrict Bits𐤐;
-typedef const struct Buffer *restrict ConstBits𐤐;
+typedef struct Buffer *RESTRICT Bits𐤐;
+typedef const struct Buffer *RESTRICT ConstBits𐤐;
 typedef struct RAEntry *RAEntryP;
 typedef const struct RAEntry *ConstRAEntryP;
 typedef struct Mutex *MutexP;
@@ -211,11 +220,11 @@ typedef const union BamCigarOp *ConstBamCigarOpP;
 // union of pointers to all sizes of containers. designed to avoid strict-aliasing issues. add as needed.
 typedef union {
     // dereferencing is only through h, never through the other fields, but other fields (pointers) might be assigned
-    struct Container_0 *restrict h; 
+    struct Container_0 *RESTRICT h; 
     #define F(n) const struct Container_##n *c##n
     F(1);  F(2);  F(3);  F(4);  F(5);  F(6); F(7); F(8); F(9); F(10); 
     F(11); F(12); F(13); F(14); F(15); F(16); 
-    F(MAX_FIELDS); F(MAX_QNAME_ITEMS); F(MAX_TOKENS); F(MAX_FORMAT_FIELDS); F(FASTQ_NUM_TOP_LEVEL_FIELDS);
+    F(NUM_DICTS); F(MAX_QNAME_ITEMS); F(MAX_TOKENS); F(MAX_FORMAT_FIELDS); F(FASTQ_NUM_TOP_LEVEL_FIELDS);
     F(NUM_SA_ITEMS) ; F(MAX_CB_ITEMS) ; F(MAX_CSQ_ITEMS); F(MAX_ALLELES); F(DOUBLE_MAX_ALLELES) ;
     #undef F
 } ContainerP __attribute__((__transparent_union__));
@@ -279,10 +288,11 @@ typedef union DictId {
     } alt_key;
 } DictId __attribute__((__transparent_union__)); // DictId function parameters can receive arguments that are of the type of members of the union
 
-typedef uint16_t Did;    // index of a context in vb->contexts or z_file->contexts / a counter of contexts
-#define DID_NONE ((Did)0xFFFF)
-#define DID_EOL  ((Did)0xFFFe)
-
+typedef unsigned _BitInt(11) Did; // index of a context in vb->contexts or z_file->contexts / a counter of contexts
+#define NUM_DICTS  2046   // Maximum number of contexts, also the max n_items in a container.
+#define DID_EOL    ((Did)2046)
+#define DID_NONE   ((Did)2047)
+ 
 typedef uint8_t CompIType;    // comp_i 
 #define COMP_MAIN ((CompIType)0)
 #define COMP_ALL  ((CompIType)254)
@@ -294,19 +304,19 @@ typedef uint32_t VBIType;       // vblock_i
 typedef uint64_t CharIndex;     // index within dictionary
 typedef int32_t WordIndex;      // used for word and node indices
 typedef int64_t PosType64;      // used for position coordinate within a genome
-typedef PosType64 *restrict PosType64𐤐;
+typedef PosType64 *RESTRICT PosType64𐤐;
 typedef int32_t PosType32;    
 #define MAX_POS   ((PosType64)UINT32_MAX) // maximum allowed value for POS (constraint: fit into uint32 ctx.local). Note: in SAM the limit is 2^31-1
 #define MAX_POS32 ((PosType64)0x7fffffff) // max value of a POS field in VCF and SAM per their specifications
 #define NO_GPOS -1LL
 
-typedef int32_t LineIType;
+typedef int32_t LineIType;      // line in vb->txt_file 
 #define NO_LINE (-1)
 
 typedef const char *rom;        // "read-only memory"
-typedef const char *restrict rom𐤐;      
+typedef const char *RESTRICT rom𐤐;      
 typedef const uint8_t *bytes;   // read-only array of bytes
-typedef const uint8_t *restrict bytes𐤐;   
+typedef const uint8_t *RESTRICT bytes𐤐;   
 
 typedef uint8_t Ploidy;         // ploidy of a genotype
 
@@ -393,7 +403,7 @@ typedef packed_enum { // 1 byte
     CODEC_XZ=21, CODEC_BCF=22, CODEC_CRAM=24, CODEC_ZIP=25, CODEC_ORA=32,
 
     // simple codecs used in genozip files
-    CODEC_LZMA=4,  CODEC_BSC=5, /*CODEC_BZ2=3,*/
+    CODEC_LZMA=4,  CODEC_BSC=5, CODEC_ST=47, /*CODEC_BZ2=3,*/
     CODEC_ARTA=44/*O0*/, CODEC_ARTB=16/*O1*/,  CODEC_ARTV=43/*striped O0*/, CODEC_ARTW=17/*striped O1*/, // Arithmetic codecs 
     CODEC_RANA=45/*O0*/, CODEC_RANB=6 /*O1*/,  CODEC_RANV=46/*striped O0*/, CODEC_RANW=7 /*striped O1*/, CODEC_RAN0=42/*rANS 32x16 O0*/,
     /*obsolete htscodecs packed: */CODEC_RANb=8, CODEC_RANw=9, CODEC_ARTb=18, CODEC_ARTw=19, 
@@ -412,7 +422,7 @@ typedef packed_enum { // 1 byte
     CODEC_NORMQ   = 27, // compress QUAL data
     CODEC_T0      = 29, // compress the T0:Z field (Ultima) 
     CODEC_OQ      = 33, // compress the OQ:Z field (mostly generated by GATK BQSR) 
-    NUM_CODECS    = 47,
+    NUM_CODECS    = 48,
 } Codec; 
 
 // note: the numbering of the sections cannot be modified, for backward compatibility
@@ -586,9 +596,9 @@ static inline uint64_t fibonacci (uint64_t n, int n_bits) { return ((n * 1140071
 #define eSTR(x)  extern rom x; extern uint32_t x##_len
 #define STR0(x)  rom x=NULL;   uint32_t x##_len=0
 #define STRw(x)  char *x;      uint32_t x##_len    // writeable
-#define STRw𐤐(x) char *restrict x; uint32_t x##_len    // writeable
+#define STRw𐤐(x) char *RESTRICT x; uint32_t x##_len    // writeable
 #define STRw0(x) char *x=NULL; uint32_t x##_len=0  // writeable, initialized
-#define STRw0𐤐(x) char *restrict x=NULL; uint32_t x##_len=0  
+#define STRw0𐤐(x) char *RESTRICT x=NULL; uint32_t x##_len=0  
 #define sSTRl(name,len) static char name[len]; static uint32_t name##_len = (len)
 #define STRl(name,len) char name[len]; uint32_t name##_len
 #define mSTR(name,multi) rom name##s[multi]; uint32_t name##_len##s[multi]
@@ -599,30 +609,30 @@ static inline uint64_t fibonacci (uint64_t n, int n_bits) { return ((n * 1140071
 #define eSTRl(x) extern char x[]; extern uint32_t x##_len
 #define txtSTR(x,txtword) rom x = Btxt ((txtword).index); uint32_t x##_len = (txtword).len
 #define ASSERT_LAST_TXT_VALID(ctx) ASSERT (is_last_txt_valid(ctx), "%s.last_txt is INVALID", (ctx)->tag_name)
-#define STRlast(name,did_i)    ASSERT_LAST_TXT_VALID(CTX(did_i)); rom name UNUSED = last_txt((VBlockP)(vb), did_i); uint32_t name##_len UNUSED = CTX(did_i)->last_txt.len
+#define STRlast(name,did_i)    ASSERT_LAST_TXT_VALID(CTX(did_i)); rom name 𝓊𝓃𝓊𝓈ℯ𝒹 = last_txt((VBlockP)(vb), did_i); uint32_t name##_len 𝓊𝓃𝓊𝓈ℯ𝒹 = CTX(did_i)->last_txt.len
 #define SETlast(name,did_i) ({ ASSERT_LAST_TXT_VALID(CTX(did_i));     name = last_txt((VBlockP)(vb), did_i);          name##_len = CTX(did_i)->last_txt.len; })
 
 #define STR_ARRAY_(x,n) rom x##s[n]; uint32_t x##_lens[n]
-#define STR_ARRAY(x,n) STR_ARRAY_(x,n); uint32_t n_##x##s UNUSED
+#define STR_ARRAY(x,n) STR_ARRAY_(x,n); uint32_t n_##x##s 𝓊𝓃𝓊𝓈ℯ𝒹
 #define STRl_ARRAY(x,n,l) char x##s[n][l]; uint32_t x##_lens[n]
 #define eSTRl_ARRAY(x,n,l) extern char x##s[n][l]; extern uint32_t x##_lens[n]
 #define sSTRl_ARRAY(x,n,l) static char x##s[n][l]; static uint32_t x##_lens[n]
 
 // Strings - function parameters
-#define STRp(x)  rom x,       uint32_t x##_len    
-#define STR𐤐(x)  rom𐤐 x,      uint32_t x##_len    
-#define STR8p(x) bytes x,     uint32_t x##_len    
-#define STR8𐤐(x) bytes𐤐 x,    uint32_t x##_len    
-#define STRc𐤐(x)  char * restrict x, uint32_t x##_len  // string is fixed-length, but editable 
-#define STRc(x)  char *x,     uint32_t x##_len  // string is fixed-length, but editable 
-#define STR8c(x) uint8_t *x,  uint32_t x##_len
-#define STR8c𐤐(x) uint8_t *restrict x, uint32_t x##_len
-#define pSTRp(x) rom *x,      uint32_t *x##_len  
-#define 𐤐STR𐤐(x) rom𐤐 *restrict x, uint32_t *restrict x##_len  
-#define qSTRp(x) char *x,     uint32_t *x##_len // function populates a string and updates its length
-#define qSTR𐤐(x) char *restrict x, uint32_t *restrict x##_len // function populates a string and updates its length
-#define qSTR8p(x) uint8_t *x, uint32_t *x##_len 
-#define STR𐤐s(x) uint32_t n_##x##s, rom𐤐 restrict *x##s, const uint32_t *restrict x##_lens  
+#define STRp(x)   rom x,               uint32_t x##_len    
+#define STR𐤐(x)   rom𐤐 x,              uint32_t x##_len    
+#define STR8p(x)  bytes x,             uint32_t x##_len    
+#define STR8𐤐(x)  bytes𐤐 x,            uint32_t x##_len    
+#define STRc𐤐(x)  char *RESTRICT x,    uint32_t x##_len  // string is fixed-length, but editable 
+#define STRc(x)   char *x,             uint32_t x##_len  // string is fixed-length, but editable 
+#define STR8c(x)  uint8_t *x,          uint32_t x##_len
+#define STR8c𐤐(x) uint8_t *RESTRICT x, uint32_t x##_len
+#define pSTRp(x)  rom *x,              uint32_t *x##_len  
+#define 𐤐STR𐤐(x)  rom𐤐 *RESTRICT x,    uint32_t *RESTRICT x##_len  
+#define qSTRp(x)  char *x,             uint32_t *x##_len // function populates a string and updates its length
+#define qSTR𐤐(x)  char *RESTRICT x,    uint32_t *RESTRICT x##_len // function populates a string and updates its length
+#define qSTR8p(x) uint8_t *x,          uint32_t *x##_len 
+#define STR𐤐s(x)  uint32_t n_##x##s, rom𐤐 RESTRICT *x##s, const uint32_t *RESTRICT x##_lens  
 
 // Strings - function arguments
 #define STRa(x)     x, x##_len                       
@@ -698,9 +708,7 @@ typedef SPECIAL_RECONSTRUCTOR ((*PizSpecialReconstructor));
     enum { dt##_SPECIAL_##name = (num + 32) }; // define constant - +32 to make it printable ASCII that can go into a snip 
 
 // translations of Container items - when genounzipping one format translated to another
-typedef uint8_t TranslatorId;
-#define TRANS_ID_NONE    ((TranslatorId)0)
-#define TRANS_ID_UNKNOWN ((TranslatorId)255)
+typedef unsigned _BitInt(5) TranslatorId;
 
 #define TRANSLATOR_FUNC(func) int32_t func(VBlockP vb, ContextP ctx, char *recon, int32_t recon_len, uint32_t item_prefix_len, bool validate_only)
 #define TRANSLATOR(src_dt,dst_dt,num,name,func)\
@@ -770,19 +778,19 @@ typedef packed_enum { BGZF_NOT_INITIALIZED    = -100,
 void func (VBlockP vb,                                              \
            ContextP ctx, /* NULL if not compressing a context */    \
            LineIType vb_line_i,                                     \
-           char *restrict *line_data,                               \
-           uint32_t *restrict line_data_len,                        \
+           char *RESTRICT *line_data,                               \
+           uint32_t *RESTRICT line_data_len,                        \
            uint32_t maximum_size, /* might be less than the size available if we're sampling in codec_assign_best_codec() */ \
-           bool *restrict is_rev) // QUAL and SEQ callbacks - must be returned in SAM/BAM and set to 0 elsewhere
+           bool *RESTRICT is_rev) // QUAL and SEQ callbacks - must be returned in SAM/BAM and set to 0 elsewhere
 
 #define COMPRESSOR_CALLBACK_DT(func)                                \
 void func (VBlockP vb_,                                             \
            ContextP ctx, /* NULL if not compressing a context */    \
            LineIType vb_line_i,                                     \
-           char *restrict *line_data,                               \
-           uint32_t *restrict line_data_len,                        \
+           char *RESTRICT *line_data,                               \
+           uint32_t *RESTRICT line_data_len,                        \
            uint32_t maximum_size, /* might be less than the size available if we're sampling in codec_assign_best_codec() */ \
-           bool *restrict is_rev)  // QUAL and SEQ callbacks - must be returned in SAM/BAM and set to 0 elsewhere
+           bool *RESTRICT is_rev)  // QUAL and SEQ callbacks - must be returned in SAM/BAM and set to 0 elsewhere
 
 #define CALLBACK_NO_SIZE_LIMIT 0xffffffff // for maximum_size
 
@@ -808,7 +816,7 @@ typedef COMPRESSOR_CALLBACK (LocalGetLineCB);
 typedef enum {             EXIT_OK=0, EXIT_GENERAL_ERROR=1, EXIT_INVALID_GENOZIP_FILE=2, EXIT_DOWNSTREAM_LOST=3, EXIT_SIGHUP=5, EXIT_SIGSEGV=6, EXIT_ABNORMAL=7, EXIT_STREAM=127/*value that doesn't overlap curl or wget exit codes*/, NUM_EXIT_CODES } ExitCode;
 #define EXIT_CODE_NAMES { "EXIT_OK", "EXIT_GENERAL_ERROR", "EXIT_INVALID_GENOZIP_FILE", "EXIT_DOWNSTREAM_LOST", "EXIT_SIGHUP", "EXIT_SIGSEGV", "EXIT_ABNORMAL", [EXIT_STREAM]="EXIT_STREAM" }
 
-extern noreturn void error_exit (bool show_stack, bool is_error);
+[[noreturn]] extern void error_exit (bool show_stack, bool is_error);
 #define exit_on_error(show_stack) error_exit (show_stack, true)
 #define exit_ok                   error_exit (false, false)
 
@@ -821,7 +829,7 @@ static inline void iputc(char c) { fputc ((c), info_stream); } // no flushing
 static inline void iprint0 (rom str) { fprintf (info_stream, "%s", str); fflush (info_stream); } 
 static inline void iprint_newline (void) { fprintf (info_stream, "\n"); fflush (info_stream); } 
 
-extern noreturn void stall (void);
+[[noreturn]] extern void stall (void);
 
 extern rom main_input_filename (int file_i);
 
@@ -834,9 +842,9 @@ extern StrText1K str_time (void);
 extern StrText license_get_number (void);
 extern rom report_support (void);
 extern rom report_support_if_unexpected (void);
-extern noreturn void error_assertinp_failed (rom format, ...);
-extern noreturn void error_assert_failed (Caller caller, rom format, ...);
-extern noreturn void error_restart (rom add_cmd_option, rom format, ...);
+[[noreturn]] extern void error_assertinp_failed (rom format, ...);
+[[noreturn]] extern void error_assert_failed (Caller caller, rom format, ...);
+[[noreturn]] extern void error_restart (rom add_cmd_option, rom format, ...);
 extern void warn (rom format, ...);
 
 #define _ERR "❌ " // Error - usually causing termination

@@ -48,7 +48,7 @@ void stats_add_one_program (STRp(prog_name))
 
 rom stats_find_in_programs (rom signature)
 {
-    if (!stats_programs.len) return false;
+    if (!stats_programs.len) return NULL;
 
     SAFE_NULB(stats_programs);
     rom found = strstr (B1STc(stats_programs), signature);
@@ -61,7 +61,7 @@ void stats_remove_data_after_program_name (rom program)
 {
     rom prog = stats_find_in_programs (program);
 
-    if (!program || (prog != B1STc (stats_programs) && prog[-1] != '\n')) return;
+    if (!prog || (prog != B1STc (stats_programs) && prog[-1] != '\n')) return;
 
     rom sep = strpbrk (prog, " \t;"); // note: programs always end with a ;
     if (*sep == ';') return; // no data after program name 
@@ -427,8 +427,8 @@ static void stats_output_file_metadata (void)
                                deep_pc, 
                                qtype_name (segconf.deep_qtype), TF(segconf.deep_no_qual), 
                                segconf_deep_trimming_name(),
-                               cond_str (segconf.deep_N_sam_score && segconf.deep_N_fq_score, " N_qual=", char_to_printable_json (segconf.deep_N_fq_score).s),
-                               cond_str (segconf.deep_N_sam_score && segconf.deep_N_fq_score, "→", char_to_printable_json (segconf.deep_N_sam_score).s));
+                               cond_StrText (segconf.deep_N_sam_score && segconf.deep_N_fq_score, " N_qual=", char_to_printable_json (segconf.deep_N_fq_score)),
+                               cond_StrText (segconf.deep_N_sam_score && segconf.deep_N_fq_score, "→", char_to_printable_json (segconf.deep_N_sam_score)));
 
                 if (flag.deep)
                     FEATURE (z_file->num_lines, "SAM qname: %s%s", "SAM_Qname=%s%s", 
@@ -447,6 +447,9 @@ static void stats_output_file_metadata (void)
 
                 if (z_file->sam_num_by_saggy)    // seg SEQ vs saggy line
                     bufprintf (evb, &features, "seq_by_saggy=%.1f%%;", percent (z_file->sam_num_by_saggy, num_alignments)); 
+
+                if (z_file->sam_num_by_monochar)    // seg SEQ vs saggy line
+                    bufprintf (evb, &features, "seq_by_monochar=%.1f%%;", percent (z_file->sam_num_by_monochar, num_alignments)); 
 
                 if (z_file->sam_num_genozip_aln)    // seg SEQ vs external reference using our aligner
                     bufprintf (evb, &features, "seq_by_aligner (perfect)=%.1f%% (%.1f%%);", percent (z_file->sam_num_genozip_aln, num_alignments), percent (z_file->sam_num_genozip_aln_perfect, num_alignments)); // report even if num_aligned=0 (i.e. wrong reference)           
@@ -687,8 +690,8 @@ static void stats_consolidate_ctxs (StatsByLine *sbl, unsigned num_stats)
 
                     if (flag.debug_stats)
                         iprintf ("Consolidated %s (did=%u) (txt_len=%"PRIu64" z_size=%"PRIu64") into %s (did=%u) (AFTER: txt_len=%"PRIu64" z_size=%"PRIu64")\n",
-                                 sbl[child].name, sbl[child].my_did_i, sbl[child].txt_len, sbl[child].z_size, 
-                                 sbl[parent].name, sbl[parent].my_did_i, sbl[parent].txt_len, sbl[parent].z_size);
+                                 sbl[child].name,  (unsigned)sbl[child].my_did_i,  sbl[child].txt_len,  sbl[child].z_size, 
+                                 sbl[parent].name, (unsigned)sbl[parent].my_did_i, sbl[parent].txt_len, sbl[parent].z_size);
 
                     sbl[child] = (StatsByLine){ .my_did_i = DID_NONE, .st_did_i = DID_NONE };
                 }
@@ -836,11 +839,11 @@ static void stats_output_STATS (StatsByLine *s, unsigned num_stats,
 void stats_generate (void) // specific section, or COMP_NONE if for the entire file
 {
     // initial allocation
-    buf_alloc (evb, &stats,      0, 8 KB, char, 1, "stats");
-    buf_alloc (evb, &STATS,      0, 8 KB, char, 1, "stats");
-    buf_alloc (evb, &features,   0, 1 KB, char, 1, "stats");
-    buf_alloc (evb, &exceptions, 0, 1 KB, char, 1, "stats");
-    buf_alloc (evb, &internals,  0, 8 KB, char, 1, "stats");
+    buf_alloc (evb, &stats,      0, 8 KB, char, 1, "stats.stats");
+    buf_alloc (evb, &STATS,      0, 8 KB, char, 1, "stats.STATS");
+    buf_alloc (evb, &features,   0, 1 KB, char, 1, "stats.features");
+    buf_alloc (evb, &exceptions, 0, 1 KB, char, 1, "stats.exceptions");
+    buf_alloc (evb, &internals,  0, 8 KB, char, 1, "stats.internals");
 
     if (flag.show_stats_comp_i == COMP_NONE) {
         stats_output_file_metadata();
@@ -1118,6 +1121,7 @@ void stats_show_seg_summary (void)
     SUMMARIZE(sam_num_verbatim,         num_alignments, 1);
     SUMMARIZE(sam_num_by_prim,          num_alignments, 1);
     SUMMARIZE(sam_num_by_saggy,         num_alignments, 1);
+    SUMMARIZE(sam_num_by_monochar,      num_alignments, 1);
     SUMMARIZE(sam_num_tlen_pred,        num_alignments, 1);
     
     if (num_fq_reads) iprintf ("fq_num_reads=%"PRIu64" (100%%)\n", num_fq_reads);

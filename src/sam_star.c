@@ -116,10 +116,11 @@ SPECIAL_RECONSTRUCTOR_DT (sam_piz_special_jI)
             }
 
             count_N++;
-            // fallthrough
+            [[fallthrough]];
 
         case BC_M: case BC_D: case BC_E: case BC_X:
             pos += op->n;
+            break;
 
         default: {} // BC_I, BC_S, BC_H, BC_P
     }

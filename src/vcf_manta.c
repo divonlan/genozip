@@ -11,15 +11,15 @@
 #include "libdeflate_1.19/libdeflate.h"
 
 static const Container_7 id_con = {
-    .nitems_lo = 7,
-    .repeats   = 1,
-    .items = { { .dict_id.num = DICT_ID_MAKEF_3("I0D"), .separator[0] = ':' },
-               { .dict_id.num = DICT_ID_MAKEF_3("I1D"), .separator[0] = ':' },
-               { .dict_id.num = DICT_ID_MAKEF_3("I2D"), .separator[0] = ':' },
-               { .dict_id.num = DICT_ID_MAKEF_3("I3D"), .separator[0] = ':' },
-               { .dict_id.num = DICT_ID_MAKEF_3("I4D"), .separator[0] = ':' },
-               { .dict_id.num = DICT_ID_MAKEF_3("I5D"), .separator[0] = ':' },
-               { .dict_id.num = DICT_ID_MAKEF_3("I6D"),                     } } };
+    .n_items = 7,
+    .repeats = 1,
+    .items   = { { .dict_id.num = DICT_ID_MAKEF_3("I0D"), .separator[0] = ':' },
+                 { .dict_id.num = DICT_ID_MAKEF_3("I1D"), .separator[0] = ':' },
+                 { .dict_id.num = DICT_ID_MAKEF_3("I2D"), .separator[0] = ':' },
+                 { .dict_id.num = DICT_ID_MAKEF_3("I3D"), .separator[0] = ':' },
+                 { .dict_id.num = DICT_ID_MAKEF_3("I4D"), .separator[0] = ':' },
+                 { .dict_id.num = DICT_ID_MAKEF_3("I5D"), .separator[0] = ':' },
+                 { .dict_id.num = DICT_ID_MAKEF_3("I6D"),                     } } };
 
 static Did tw_dids[NUM_MANTA_TWs] = MANTA_TW_DIDS;
 
@@ -74,7 +74,7 @@ void vcf_seg_manta_ID (VBlockVCFP vb, STRp(id))
         seg_special0 (VB, VCF_SPECIAL_COPY_MATE, CTX(VCF_ID), id_len + 1); // +1 for \t
 
     else
-        seg_struct (VB, CTX(VCF_ID), &id_con, STRa(id), callbacks, id_len + 1, true);
+        seg_struct (VB, CTX(VCF_ID), &id_con, STRa(id), callbacks, id_len + 1, true, CALLBACKS_ALWAYS_SUCCEED);
 }
 
 static void vcf_manta_predcited_CIGAR (VBlockVCFP vb, qSTRp (cigar))

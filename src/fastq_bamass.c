@@ -159,7 +159,7 @@ static rom bamass_get_one_bam_aln (VBlockFASTQP vb, BAMAlignmentFixedP aln, uint
 
     ASSERTNOTINUSE (vb->scratch);
     buf_alloc (vb, &vb->scratch, 0, l_seq + 2, char, 0, "scratch");
-    bam_seq_to_sam (VB, bam_seq, l_seq, false, false, &vb->scratch, false);
+    bam_seq_to_sam (VB, bam_seq, l_seq, false, &vb->scratch, false);
 
     *seq       = B1STc(vb->scratch);
     *seq_len   = l_seq;
@@ -767,7 +767,7 @@ void fastq_bamass_retrieve_ent (VBlockP vb, // note: doesn't require FASTQ VB, c
     if (seq_len || ref_consumed) 
         for_cigar (vb_bamass_cigar) {
             case BC_M : sam_seq_len += op->n; sam_ref_consumed += op->n; sam_ref_and_seq_consumed += op->n; break;
-            case BC_I : sam_insertions   += op->n; // fallthrough
+            case BC_I : sam_insertions   += op->n; [[fallthrough]];
             case BC_S : sam_seq_len      += op->n; break;
             case BC_D : sam_ref_consumed += op->n; break;
             // note: bamass cigar does not have N,H,X,=,P
@@ -1275,7 +1275,7 @@ SPECIAL_RECONSTRUCTOR_DT (fastq_special_SEQ_by_bamass)
                 deferred_ins = true;
                 break;
             }
-            // fallthrough
+            [[fallthrough]];
 
         case BC_S : // this might have been an I in the original SAM cigar
             if (op->n == 1)  // shortcut for most common case

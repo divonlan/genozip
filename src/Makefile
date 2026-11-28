@@ -111,13 +111,20 @@ else
 			# starting 15.0.88 distribution-gcc.16.1-sysroot.2.17 (see "development environment.txt")
 			# To see the glibc version genozip requires: 'objdump -T genozip | grep GLIBC_' (the highest version listed)
 			GCC_BIN := /home_local_fs/divon/miniforge3/envs/distribution_gcc-16.1_sysroot-2.17/bin
-            $(call verify_dir,GCC_BIN)
+            $(call verify_dir,GCC_BIN) # Note: GCC_BIN is grepped in scripts/Makefile
 
 			CC  := $(GCC_BIN)/x86_64-conda-linux-gnu-gcc
 			CXX := $(GCC_BIN)/x86_64-conda-linux-gnu-g++
 
 		else ifdef osx_arm64 # Mac but not conda
-			CFLAGS += -DDEFAULT_SYSROOT=/Library/Developer/CommandLineTools/SDKs/MacOSX13.sdk 
+			CLANG_BIN := /opt/homebrew/Cellar/llvm/23.1.5/bin
+			CC  = $(CLANG_BIN)/clang
+			CXX = $(CLANG_BIN)/clang++
+			SYSROOT = /Library/Developer/CommandLineTools/SDKs/MacOSX14.sdk
+			CFLAGS   += -isysroot $(SYSROOT)
+			CXXFLAGS += -isysroot $(SYSROOT)
+			SFLAGS   += -isysroot $(SYSROOT)			
+            $(call info_once,ℹ️ Target sysroot=$(SYSROOT))
 		endif
 	endif
 
@@ -131,15 +138,18 @@ endif
 # Flags that are on all platforms and regardless of conda
 #--------------------------------------------------------
 LDFLAGS    += -lpthread -lm 
-CFLAGS     += -Wall -Wstrict-aliasing=2 -D_LARGEFILE64_SOURCE=1 -D_GNU_SOURCE -std=gnu11 -D_7ZIP_ST -fms-extensions
-CXXFLAGS   += -Wall -D_LARGEFILE64_SOURCE=1 -D_GNU_SOURCE -std=gnu++11 -Ibsc 
+CFLAGS     += -Wall -Wstrict-aliasing=2 -Wimplicit-fallthrough -D_GNU_SOURCE -std=gnu23 -fms-extensions
+CXXFLAGS   += -Wall -D_GNU_SOURCE -std=gnu++11 -Ibsc 
 OPTFLAGS   += -O3 
 DEBUGFLAGS += -DDEBUG -ggdb3 -O0 -fstack-check -fstack-protector-strong
 
-$(call info_once,ℹ️ Compiler version=$(shell $(CC) --version | head -1))
-ifdef linux_x86
-    $(call info_once,ℹ️ Target sysroot/glibc=$(shell $(CC) -dM -E -include features.h - < /dev/null | egrep -w "__GLIBC__|__GLIBC_MINOR__" | grep -v __GLIBC_PREREQ | awk '{printf "%s%s", sep, $$3; sep="."}' ))
+ifdef NO_RESTRICT # to cancel "restrict" (for debugging): make NO_RESTRICT=1
+$(call info_once,ℹ️ NO_RESTRICT=true)
+CFLAGS     += -DNO_RESTRICT 
 endif
+
+$(call info_once,ℹ️ CC=$(CC))
+$(call info_once,ℹ️ Compiler version=$(shell $(CC) --version | head -1))
 $(call info_once,ℹ️ make version=$(shell $(MAKE) --version | head -1))
 $(call info_once,ℹ️ tar version=$(shell tar --version | head -1))
 
@@ -170,14 +180,14 @@ ifdef win_x86
 	endif
 
     $(call info_once,ℹ️ NASM version=$(shell $(NASM) --version | head -1))
-
+    $(call info_once,ℹ️ Target sysroot=$(shell $(CC) $(CFLAGS) -print-sysroot))
 
 else ifdef linux_x86
 	OBJDIR  := $(OBJDIR_LINUX)
 	NASM    := nasm
 	ASMC    := asmc
 	MASM    := $(ASMC) -c -10 -elf64 -DABI_LINUX 
-	
+
 	NASM_FLAGS := -f elf64 -DINTEL_CET_ENABLED -DAS_FEATURE_LEVEL=10 -DHAVE_AS_KNOWS_AVX512
 	
 	LDFLAGS += -lrt -rdynamic # rt is required by pthreads ; rdynamic for backtrace_symbols_fd to show function names
@@ -191,6 +201,7 @@ else ifdef linux_x86
 	# DEBUGFLAGS += -fsanitize=address -Dsanitize_address=1 
 
     $(call info_once,ℹ️ NASM version=$(shell $(NASM) --version | head -1))
+    $(call info_once,ℹ️ Target sysroot=$(shell $(CC) $(CFLAGS) -print-sysroot))
 
 else ifdef osx_arm64
 	OBJDIR  := $(OBJDIR_OSX_ARM)
@@ -223,7 +234,9 @@ SRC_DIRS := \
 	secure zlib bzlib lzma bsc libdeflate_1.7 libdeflate_1.19 libdeflate_1.19/x86 libdeflate_1.19/arm 	\
 	htscodecs igzip igzip/aarch64 igzip/x86_64 igzip/noarch
 
+# Note: pointer_rel.c MUST be first file for ANCHOR to work
 C_SRCS := \
+    pointer_rel.c \
 	genozip.c genols.c context.c context_stats.c container.c strings.c arch.c tip.c seg_id.c dyn_int.c	\
 	data_types.c bits.c progress.c writer.c zriter.c tar.c chrom.c qname.c tokenizer.c mutex.c 			\
 	threads.c error.c context_validate.c crc64.c stats.c 												\
@@ -279,7 +292,7 @@ C_SRCS := \
 
 CXX_SRCS := \
 	bsc/bwt.cpp bsc/coder.cpp bsc/detectors.cpp bsc/libbsc.cpp bsc/lzp.cpp bsc/platform.cpp 			\
-    bsc/preprocessing.cpp bsc/qlfc.cpp bsc/qlfc_model.cpp bsc/adler32.cpp 
+    bsc/preprocessing.cpp bsc/qlfc.cpp bsc/qlfc_model.cpp bsc/adler32.cpp bsc/st.cpp
 
 # "make distribution" runs on Windows, so C_SRCS etc is set by the Windows build. Here we list 
 # sources files needed for remote builds (i.e. conda and mac) beyond those *built* for Windows:
@@ -314,7 +327,7 @@ OTHER_SRCS := \
 	\
 	bsc/adler32.h bsc/bwt.h bsc/coder.h bsc/coder_tables.h bsc/filter_tables.h bsc/filters.h 			\
 	bsc/libbsc.h bsc/libsais.h bsc/lzp.h bsc/platform.h bsc/predictor.h bsc/qlfc.h bsc/qlfc_model.h 	\
-	bsc/rangecoder.h																					\
+	bsc/rangecoder.h bsc/st.h																			\
 	\
 	libdeflate_1.7/unaligned.h libdeflate_1.7/deflate_compress.h libdeflate_1.7/arm_matchfinder_impl.h 	\
 	libdeflate_1.7/deflate_constants.h libdeflate_1.7/bt_matchfinder.h libdeflate_1.7/hc_matchfinder.h 	\
@@ -391,11 +404,11 @@ ifdef x86_64
 	ifdef NEHALEM 
         $(call info_once,ℹ️ Target x86_64 architecture=nehalem)
 		CFLAGS     += -march=nehalem 
-		CXXFLAGS   += -DLIBBSC_ALLOW_UNALIGNED_ACCESS -march=nehalem -DLIBBSC_CPU_FEATURE=LIBBSC_CPU_FEATURE_SSE42 
+		CXXFLAGS   += -DLIBBSC_ALLOW_UNALIGNED_ACCESS -march=nehalem -DLIBBSC_CPU_FEATURE=LIBBSC_CPU_FEATURE_SSE42
 	else
         $(call info_once,ℹ️ Target x86_64 architecture=haswell)
 		CFLAGS     += -march=haswell 
-		CXXFLAGS   += -DLIBBSC_ALLOW_UNALIGNED_ACCESS -march=haswell -DLIBBSC_CPU_FEATURE=LIBBSC_CPU_FEATURE_AVX2 
+		CXXFLAGS   += -DLIBBSC_ALLOW_UNALIGNED_ACCESS -march=haswell -DLIBBSC_CPU_FEATURE=LIBBSC_CPU_FEATURE_AVX2
 	endif
 
 	NASM_FLAGS += -Iigzip/x86_64
@@ -408,12 +421,12 @@ else ifdef arm64
 	CFLAGS   += -DZ7_LZMA_DEC_OPT
 	CXXFLAGS += -DLIBBSC_ALLOW_UNALIGNED_ACCESS  
 
-	ifdef conda # we can't yet compile igzip .S on conda - appears to be some Assembler syntax difference between the versions of clang
-		C_SRCS += \
-			igzip/noarch/igzip_base_aliases.c igzip/proc_heap_base.c igzip/noarch/crc_base_aliases.c
+# 	ifdef conda # we can't yet compile igzip .S on conda - appears to be some Assembler syntax difference between the versions of clang
+# 		C_SRCS += \
+# 			igzip/noarch/igzip_base_aliases.c igzip/proc_heap_base.c igzip/noarch/crc_base_aliases.c
 
-		CFLAGS += -Iigzip/noarch
-	else
+# 		CFLAGS += -Iigzip/noarch
+# 	else
 		C_SRCS += \
 			igzip/aarch64/crc_aarch64_dispatcher.c igzip/aarch64/igzip_multibinary_aarch64_dispatcher.c \
 			igzip/proc_heap_base.c
@@ -432,7 +445,7 @@ else ifdef arm64
 			igzip/aarch64/crc_multibinary_arm.S 
 
 		SFLAGS += -Iigzip/aarch64
-	endif
+# 	endif
 	
 else # another CPU
 	C_SRCS += \
@@ -546,6 +559,14 @@ endif
 $(OBJDIR):
 	@echo Making directory $@ and its subdirs
 	@mkdir -p $@ $(addprefix $@/,$(SRC_DIRS)) 
+
+# zlib has K&R function declarations not supported in clang with gnu23
+$(OBJDIR)/zlib/%.o      $(OBJDIR)/zlib/%.debug-o      $(OBJDIR)/zlib/%.opt-o      : CFLAGS += -D_LARGEFILE64_SOURCE=1 -std=gnu11
+
+# switch statements have fallthroughs without [[fallthrough]]
+$(OBJDIR)/bzlib/%.o     $(OBJDIR)/bzlib/%.debug-o     $(OBJDIR)/bzlib/%.opt-o     : CFLAGS += -Wno-implicit-fallthrough
+$(OBJDIR)/igzip/%.o     $(OBJDIR)/igzip/%.debug-o     $(OBJDIR)/igzip/%.opt-o     : CFLAGS += -Wno-implicit-fallthrough
+$(OBJDIR)/htscodecs/%.o $(OBJDIR)/htscodecs/%.debug-o $(OBJDIR)/htscodecs/%.opt-o : CFLAGS += -Wno-implicit-fallthrough
 
 $(OBJDIR)/%.o: %.c $(OBJDIR)/%.d
 	@echo "Compiling ($(architecture)) $<" 			;\

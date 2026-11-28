@@ -6,7 +6,6 @@
 //   WARNING: Genozip is proprietary, not open source software. Modifying the source code is strictly prohibited,
 //   under penalties specified in the license.
  
-#define Z_LARGE64
 #include <errno.h>
 #include "txtfile.h"
 #include "file.h"
@@ -80,7 +79,7 @@ void txtfile_fwrite (const void *data, uint32_t size)
     ASSERTNOTNULL (txt_file->os_file);
     ASSERTNOTNULL (data);
     
-    uint32_t bytes = fwrite (data, 1, size, txt_file->os_file); 
+    uint32_t bytes = file_fwrite (txt_file->os_file, data, size); 
 
     // if we're streaming our txt output to another process and that process has ended prematurely or 
     // otherwise closed the pipe, then exit quietly (note: sometimes the shell will kill us before we reach here) 
@@ -656,7 +655,7 @@ static inline uint32_t txtfile_read_block_bz2 (VBlockP vb, uint32_t max_bytes)
     return bytes_read;
 }
 
-static noreturn void txtfile_dump_comp_txt_data (VBlockP vb, uint32_t this_block_start, Caller caller)
+[[noreturn]] static void txtfile_dump_comp_txt_data (VBlockP vb, uint32_t this_block_start, Caller caller)
 {
     char dump_fn[strlen(txt_name)+100];
     snprintf (dump_fn, sizeof (dump_fn), "%s.vb-%u.bad-%s.bad-offset-0x%x", 
@@ -698,7 +697,7 @@ void txtfile_update_gz_digests (VBlockP vb)
     buf_alloc (evb, &txt_file->mgzip_digests, 0, txt_file->mgzip_digests.len, uint32_t, 0, "txt_file->mgzip_digests"); 
     
     // copy gz block digests from vb to txt_file
-    uint32_t *restrict txt_digests = B32(txt_file->mgzip_digests, vb->vb_mgzip_i);
+    uint32_t *RESTRICT txt_digests = B32(txt_file->mgzip_digests, vb->vb_mgzip_i);
     for_buf2𐤐 (GzBlockZip, bb, bb_i, vb->gz_blocks)
         txt_digests[bb_i] = bb->gz_digest;
 }
@@ -784,7 +783,7 @@ static inline uint32_t txtfile_read_block_mgzip (VBlockP vb,
                 GzBlockZip *bb = BLST (GzBlockZip, vb->gz_blocks);
                 iprintf ("READ       %-4s thread=MAIN   %-11s block_i=%-7"PRIu64" %s%s disk_so_far=%"PRIu64"\n",
                          codec_name (txt_file->effective_codec), 
-                         cond_str (vb->vblock_i, " vb=", VB_NAME), txt_file->gz_blocks_so_far, dis_GzBlockZip(vb, bb).s,
+                         cond_StrText (vb->vblock_i, " vb=", vb_name(VB)), txt_file->gz_blocks_so_far, dis_GzBlockZip(vb, bb).s,
                          str_issame_(Bc(vb->comp_txt_data, this_block_start), txt_file->gz_data.comp_len, _S(BGZF_EOF)) ? " BGZF_EOF  " : "",
                          txt_file->disk_so_far);
             }
@@ -1400,8 +1399,8 @@ StrText1K txtfile_codec_name (FileP z_file/*obscures global*/, CompIType comp_i,
     else if (src_codec == CODEC_GZ) 
         snprintf (s.s, sizeof (s), "GZ(%.800s%.12s%.12s)", 
                   display_gz_header (z_file->comp_gz_header[comp_i], MAX_GZ_HEADER_LEN, obscure_fname).s,
-                  cond_str (z_file->gz_isize[comp_i][0], "-", str_size (z_file->gz_isize[comp_i][0]).s),
-                  cond_str (z_file->gz_isize[comp_i][1], "-", str_size (z_file->gz_isize[comp_i][1]).s));
+                  cond_StrText (z_file->gz_isize[comp_i][0], "-", str_size (z_file->gz_isize[comp_i][0])),
+                  cond_StrText (z_file->gz_isize[comp_i][1], "-", str_size (z_file->gz_isize[comp_i][1])));
 
     else 
         strcpy (s.s, codec_name (src_codec));

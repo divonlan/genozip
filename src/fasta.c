@@ -410,12 +410,12 @@ void fasta_seg_finalize (VBlockP vb)
     if (!flag.make_reference) {
         // top level snip
         Container_2 top_level = { 
-            .repeats      = vb->lines.len,
-            .is_toplevel  = true,
-            .callback     = true,
-            .nitems_lo    = 2,
-            .items        = { { .dict_id = { _FASTA_LINEMETA }  },
-                              { .dict_id = { _FASTA_EOL      }  } }
+            .repeats     = vb->lines.len,
+            .is_toplevel = true,
+            .callback    = true,
+            .n_items     = 2,
+            .items       = { { .dict_id = { _FASTA_LINEMETA }  },
+                             { .dict_id = { _FASTA_EOL      }  } }
         };
 
         container_seg (vb, CTX(FASTA_TOPLEVEL), &top_level, 0, 0, 0);

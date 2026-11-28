@@ -43,12 +43,12 @@ typedef struct {
 
 #include "aligner_layered.h" // backward compatabilities with reference files up to 15.0.80
 
-static inline uint32_t nuke_encode_dir (char c, bool is_forward) 
+𝓊𝓃𝓈ℯ𝓆𝓊ℯ𝓃𝒸ℯ𝒹 static inline uint32_t nuke_encode_dir (char c, bool is_forward)
 { 
     return is_forward ? nuke_encode(c) : nuke_encode_comp(c); 
 }
 
-static inline int percent_match (uint32_t n_matching, uint32_t seq_len)
+𝓊𝓃𝓈ℯ𝓆𝓊ℯ𝓃𝒸ℯ𝒹 static inline int percent_match (uint32_t n_matching, uint32_t seq_len)
 {
     return n_matching * 100 / seq_len; 
 }
@@ -56,7 +56,7 @@ static inline int percent_match (uint32_t n_matching, uint32_t seq_len)
 // Foward example: If seq is: G-AGGGCT  (G is the hook)  -- matches reference AGGGCT       - function returns 110110101000 (A=00 is the LSb)
 // Reverse       : If seq is: CGCCCT-C  (C is the hook)  -- also matches reference AGGGCT  - function returns 110110101000 - the same
 // calculates a refhash word from 14 nucleotides following a 'G' (only last G in a sequenece of GGGG...)
-static inline uint64_t aligner_get_kmer (Bits𐤐 seq, uint64_t bit_i, bool is_forward)
+𝓇ℯ𝓅𝓇ℴ𝒹𝓊𝒸𝒾𝒷𝓁ℯ static inline uint64_t aligner_get_kmer (Bits𐤐 seq, uint64_t bit_i, bool is_forward)
 {
     // note on 'N' in sequence: aligner_seq_to_bitmap() encoded non-ACGT as 00 ('A').
     if (!is_forward)
@@ -108,7 +108,7 @@ uint64_t aligner_prefetch_gpos (VBlockP vb, Bits𐤐 seq, uint64_t base_i, bool 
 
 // converts a string sequence to a 2-bit bitmap
 static Bits aligner_seq_to_bitmap (VBlockP vb, rom𐤐 seq, uint64_t seq_len, 
-                                   uint64_t *restrict bitmap_words, // allocated by caller
+                                   uint64_t *RESTRICT bitmap_words, // allocated by caller
                                    bool𐤐 seq_is_all_acgt)  
 {
     START_TIMER;
@@ -146,15 +146,16 @@ static Bits aligner_seq_to_bitmap (VBlockP vb, rom𐤐 seq, uint64_t seq_len,
 
 // return number of mismatching bases between seq_bis and the candidate genomic region
 // note: we already verified (in aligner_collect_gpos) that seq_bits doesn't go before or after the edge of the genome
-static inline uint32_t aligner_count_mismatches (ConstBits𐤐 seq_bits, // the entire bit array (restrict-ed!)
-                                                 ConstBits𐤐 genome, 
-                                                 PosType64 gpos,
-                                                 bool is_forward)
+𝓇ℯ𝓅𝓇ℴ𝒹𝓊𝒸𝒾𝒷𝓁ℯ static inline uint32_t aligner_count_mismatches (
+    ConstBits𐤐 seq_bits, // the entire bit array (restrict-ed!)
+    ConstBits𐤐 genome, 
+    PosType64 gpos,
+    bool is_forward)
 {
     uint64_t genome_bit_i = (gpos * 2) + (is_forward ? 0 : seq_bits->nbits);  // index of bit in genome that matches first bit in seq_bits 
 
-    const uint64_t *restrict words_1 = seq_bits->words;
-    const uint64_t *restrict words_2 = &genome->words[genome_bit_i >> 6];
+    const uint64_t *RESTRICT words_1 = seq_bits->words;
+    const uint64_t *RESTRICT words_2 = &genome->words[genome_bit_i >> 6];
     const uint64_t *after_1 = words_1 + seq_bits->nwords;
     uint64_t diff=0;
     int shift_2 = genome_bit_i & 0b111111;
@@ -197,7 +198,7 @@ static inline bool aligner_update_best (VBlockP vb, PosType64 gpos,
                                         PosType64 gpos1,   // if splicing: main gpos of sequence
                                         Bits𐤐 seq_bits, uint32_t seq_len, bool fwd, 
                                         ConstBits𐤐 genome, PosType64 genome_nbases, uint32_t near_perfect_max_mismatches,
-                                        BestAlignment *restrict best) // in/out
+                                        BestAlignment *RESTRICT best) // in/out
 {
     // START_TIMER; // this has a small performance impact as it is called in a tight loop - uncomment when needed
 
@@ -239,7 +240,7 @@ PosType64 aligner_collect_gpos (VBlockP vb,
                                 uint64_t s1_hash, Direction s1_is_fwd, PosType64 s1_gpos_decrement,
                                 PosType64 gpos1, uint32_t seq_len, 
                                 ConstBits𐤐 genome, PosType64 genome_nbases,
-                                BestAlignment *restrict best)
+                                BestAlignment *RESTRICT best)
 {
     PosType64 gpos;
 
@@ -292,7 +293,7 @@ static void aligner_evaluate_hooks (
     ConstBits𐤐 genome, PosType64 genome_nbases,  // genome aligned against 
     PosType64 gpos_R1,  // we are R2, this is the gpos of our counterpart in R1
     PosType64 gpos1,    // we are looking for the 2nd segment of a splice alignment, this is the gpos of the first segment
-    BestAlignment *restrict best) // out
+    BestAlignment *RESTRICT best) // out
 {
     START_TIMER;
     
@@ -481,8 +482,8 @@ void aligner_seg_gpos_and_fwd (VBlockP vb,
     strand_ctx->last_value.i = is_forward;
 }
 
-// to find out whether 1 or ref2 are first, we compare the first few bases - at least 75% match
-static thool who_is_first (STR𐤐(seq), rom ref1, rom ref2, bool test_left)
+// to find out whether ref1 or ref2 are first, we compare the first few bases - at least 75% match
+𝓇ℯ𝓅𝓇ℴ𝒹𝓊𝒸𝒾𝒷𝓁ℯ static thool who_is_first (STR𐤐(seq), rom ref1, rom ref2, bool test_left)
 {
     #define WHO_IS_FIRST_N_SEQ 16
 
@@ -511,7 +512,7 @@ static thool who_is_first (STR𐤐(seq), rom ref1, rom ref2, bool test_left)
 }
 
 // assuming the beginning of seq aligns with ref1, and the end with ref2, find the ideal junction index
-static void aligner_get_junction_do (STR𐤐(seq), rom ref1, rom ref2, int *restrict max_matches, int *restrict junction)
+static void aligner_get_junction_do (STR𐤐(seq), rom ref1, rom ref2, int *RESTRICT max_matches, int *RESTRICT junction)
 {
     int my_max_matches   = 0;
     int my_junction = seq_len;
@@ -641,7 +642,7 @@ static inline void aligner_get_textual_ref (VBlockP vb,
 static bool aligner_seg_mismatches (VBlockP vb, STR𐤐(seq), 
                                     PosType64𐤐 gpos, PosType64𐤐 gpos2, // might be swapped
                                     bool is_forward, bool can_match_as_nonspliced,
-                                    uint32_t *restrict junction) // out
+                                    uint32_t *RESTRICT junction) // out
 {
     START_TIMER;
 
@@ -698,14 +699,10 @@ static bool aligner_seg_mismatches (VBlockP vb, STR𐤐(seq),
     for (uint32_t i=0; i < seq_len; i++, r++, seq++, bit_i++) {
         if (i == *junction) {
             r = &ref2[i]; // starting at the junction, compare to ref2 instead
-#ifdef DEBUG 
-            if (flag.debug_aligner) iprint0 ("+"); // separator between two spliced segments
-#endif
+            𝒹ℯ𝒷𝓊ℊ (if (flag.debug_aligner) iprint0 ("+");) // separator between two spliced segments
         }
         if (*seq != *r) {
-#ifdef DEBUG 
-            if (flag.debug_aligner) iprintf ("%c", is_forward ? *r : COMPLEM[(uint8_t)*r]); 
-#endif
+            𝒹ℯ𝒷𝓊ℊ (if (flag.debug_aligner) iprintf ("%c", is_forward ? *r : COMPLEM[(uint8_t)*r]););
             bits_clear (bitmap, bit_i); 
             BNXTc (seqmis_ctx[nuke_encode_dir (*r, is_forward)].local) = *seq;
             
@@ -713,9 +710,7 @@ static bool aligner_seg_mismatches (VBlockP vb, STR𐤐(seq),
         }
     }
 
-#ifdef DEBUG 
-    if (flag.debug_aligner) iprint_newline();
-#endif
+    𝒹ℯ𝒷𝓊ℊ (if (flag.debug_aligner) iprint_newline();)
 
     if (!is_perfect)
         bitmap_ctx->next_local += seq_len;
@@ -1068,9 +1063,7 @@ void aligner_reconstruct_seq (VBlockP vb,
                 if (has_mismatch) {
                     uint8_t base_2bit = nuke_encode_dir (*recon, is_forward); // if is_forward, *recon (the reconstructed ref base) is revcomped - we complement it back to its original
 
-#ifdef DEBUG 
-                    if (flag.debug_aligner) iprintf ("%c", acgt_decoder[base_2bit]);
-#endif
+                    𝒹ℯ𝒷𝓊ℊ (if (flag.debug_aligner) iprintf ("%c", acgt_decoder[base_2bit]);)
                     
                     ContextP mis_ctx = VER(14) ? &seqmis_ctx[base_2bit] : nonref_ctx;
                     ASSPIZ (mis_ctx->next_local < mis_ctx->local.len32, NEXT_ERRFMT". "_TIP"genozip-debug --debug-aligner, compare seg and piz output", 
@@ -1087,9 +1080,7 @@ void aligner_reconstruct_seq (VBlockP vb,
                     }
                 }
             }
-#ifdef DEBUG 
-            if (flag.debug_aligner) iprint_newline();
-#endif
+            𝒹ℯ𝒷𝓊ℊ (if (flag.debug_aligner) iprint_newline();)
         }
 
         if (reconstruct) Ltxt += seq_len;

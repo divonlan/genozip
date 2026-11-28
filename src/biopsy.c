@@ -133,7 +133,7 @@ start_biopsy:
 
     ASSERT (fp, "failed to open biopsy file %s: %s", biopsy_fn.s, strerror (errno));
 
-    ASSERT (fwrite (B1STtxt, 1, Ltxt, fp) == Ltxt, "failed to write %u bytes to biopsy file %s: %s", 
+    ASSERT (file_fwrite (fp, B1STtxt, Ltxt) == Ltxt, "failed to write %u bytes to biopsy file %s: %s", 
             Ltxt, biopsy_fn.s, arch_str_error());
 
     ASSERT (!fclose (fp), "failed to close biopsy file %s: %s", biopsy_fn.s, strerror (errno)); 
@@ -184,7 +184,7 @@ void biopsy_bytes_init (rom optarg)
     flag.biopsy_bytes.len   = items[1];
 }
 
-noreturn void biopsy_bytes (rom filename)
+[[noreturn]] void biopsy_bytes (rom filename)
 {
     ASSERTISNULL (txt_file);
     txt_file = file_open_txt_read (filename);
@@ -227,7 +227,7 @@ noreturn void biopsy_bytes (rom filename)
 
     ASSERT (evb->txt_data.len >= flag.biopsy_bytes.len, "Too few bytes read: only %"PRIu64, evb->txt_data.len);
     
-    ASSERT (1 == fwrite (B1STc(evb->txt_data), flag.biopsy_bytes.len, 1, fp), // to file or stdout
+    ASSERT (flag.biopsy_bytes.len == file_fwrite (fp, B1STc(evb->txt_data), flag.biopsy_bytes.len), // to file or stdout
             "Failed to write %"PRIu64" bytes: %s", flag.biopsy_bytes.len, arch_str_error());
 
     fprintf (flag.out_filename ? stdout : stderr, "Biopsy done.\n");

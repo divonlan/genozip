@@ -20,7 +20,7 @@
 #define DTYPE_QNAME     DTYPE_1
 #define DTYPE_FASTQ_AUX DTYPE_2
 
-#define MAX_DESC_FIELDS (MAX_FIELDS-100)
+#define MAX_DESC_FIELDS (NUM_DICTS-100) 
 
 typedef struct {
     TxtWord qname;              // the qname part of the description line
@@ -32,7 +32,7 @@ typedef struct {
     bool deep_qual;             // QUAL is to be fully or partially copied from Deep
     bool monochar;              // sequence is entirely of the same character (eg: NNNNN)
     bool qual_is_trims_only;    // Deep: fastq_zip_qual has modified the QUAL data to be trims only 
-} ZipDataLineFASTQ, *restrict ZipDataLineFASTQ𐤐;
+} ZipDataLineFASTQ, *RESTRICT ZipDataLineFASTQ𐤐;
 
 // IMPORTANT: if changing fields in VBlockFASTQ, also update vb_fast_release_vb 
 typedef struct VBlockFASTQ {
@@ -66,7 +66,7 @@ typedef struct VBlockFASTQ {
     bool has_extra;                 // ZIP: a VB-private copy of segconf.has_extra
 
     #define FASTQ_NUM_TOP_LEVEL_FIELDS 16
-    bool item_filter[FASTQ_NUM_TOP_LEVEL_FIELDS];  // PIZ: item filter - true if to reconstrut, false if not. index is item in toplevel container. length must be >= nitems_lo of all genozip verions
+    bool item_filter[FASTQ_NUM_TOP_LEVEL_FIELDS];  // PIZ: item filter - true if to reconstrut, false if not. index is item in toplevel container. length must be >= n_items of all genozip verions
 
     // stats
     uint32_t deep_stats[NUM_DEEP_STATS_ZIP];  // ZIP: stats collection regarding deep / bamass
@@ -78,7 +78,7 @@ typedef struct VBlockFASTQ {
     uint32_t num_bamass;            // number oflines segged by bamass
     uint32_t num_r2_gpos_Δ;         // number of R2 (R2 file or interleaved) reads with GPOS segged as delta R1's GPOS
     Multiplexer2 mux_illum_v;
-} VBlockFASTQ, *restrict VBlockFASTQP;
+} VBlockFASTQ, *RESTRICT VBlockFASTQP;
 
 #define VB_FASTQ ((VBlockFASTQP)vb)
 

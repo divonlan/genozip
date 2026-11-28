@@ -103,6 +103,7 @@
 #pragma GENDICT SAM_NONBIO_LINK0=DTYPE_FIELD=L0INKER
 #pragma GENDICT SAM_NONBIO_LINK1=DTYPE_FIELD=L1INKER
 #pragma GENDICT SAM_NONBIO_EXCESS=DTYPE_FIELD=EXCESSNB
+#pragma GENDICT SAM_LAST_NIBBLE=DTYPE_FIELD=LASTNIBB  // 15.0.101: BAM only: for odd-length SEQ, value of last unused SEQ nibble. used only VB contains at least one non-zero value for this.
 
 #pragma GENDICT SAM_QUAL=DTYPE_FIELD=QUAL 
 #pragma GENDICT SAM_DOMQRUNS=DTYPE_FIELD=DOMQRUNS // these 3 must be right after SAM_QUAL. DOMQRUNS is also used by LONGR. For backwards compatability, we can never change its name.
@@ -609,6 +610,7 @@
 #pragma GENDICT OPTION_sd_f=DTYPE_2=sd:f     // possibly the output of the option "--rna-quantification-fld-sd", not sure
 #pragma GENDICT OPTION_xq_i=DTYPE_2=xq:i     // Extended MAPQ, output of --generate-xq-tags
 //#pragma GENDICT OPTION_XQ_i=DTYPE_2=XQ:i   // (dup) same as xq:i
+#pragma GENDICT OPTION_XG_LOC=DTYPE_2=XG_LOC // Subfield of XG:Z of ExpansionHunter
 
 #pragma GENDICT OPTION_ga_Z=DTYPE_2=ga:Z     // "graph alignment", formated like SA:Z: https://help.dragen.illumina.com/product-guides/dragen-v4.5/dragen-host-software
 #pragma GENDICT OPTION_ga_CONTIG=DTYPE_2=g0a_CONTIG  
@@ -942,6 +944,7 @@ SPECIAL (SAM, 80, xcons_XD,              sam_piz_special_xcons_XD);             
 SPECIAL (SAM, 81, Parse_copy_QNAME,      sam_piz_special_Parse_copy_QNAME);      // 15.0.83
 SPECIAL (SAM, 82, GX_GN,                 sam_piz_special_GX_GN);                 // 15.0.83
 SPECIAL (SAM, 83, DEMUX_by_empty_field,  sam_piz_special_DEMUX_by_empty_field);  // 15.0.83
+SPECIAL (SAM, 84, XG_ExtHunter_CIGAR,    sam_piz_special_XG_ExtHunter_CIGAR);    // 15.0.101
 
 #define SAM_LOCAL_GET_LINE_CALLBACKS(dt)        \
     { dt, _OPTION_BD_BI,    sam_zip_BD_BI    }, \

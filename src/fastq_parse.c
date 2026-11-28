@@ -224,9 +224,9 @@ void fastq_segconf_check_if_Parse (VBlockP vb)
 
         // prepare container
         const Container_7 con = {
-            .nitems_lo = 7,
-            .repeats   = 1,
-            .items = {
+            .n_items = 7,
+            .repeats = 1,
+            .items   = {
                 { .dict_id.num = _FASTQ_NONBIO_UMI,   .separator = { CI0_FIXED_0_PAD, 10              } }, // UMI
                 { .dict_id.num = _FASTQ_NONBIO_BC0,   .separator = { CI0_FIXED_0_PAD, 8               } }, // barcode
                 { .dict_id.num = _FASTQ_NONBIO_LINK0, .separator = { CI0_FIXED_0_PAD, X.linker_len[0] } }, // linker

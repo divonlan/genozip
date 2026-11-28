@@ -235,6 +235,7 @@ typedef struct File {
     uint64_t sam_num_verbatim;         // Z_FILE: ZIP: SAM/BAM: number of alignments segged verbatim
     uint64_t sam_num_by_prim;          // Z_FILE: ZIP: SAM/BAM: number of alignments segged against prim
     uint64_t sam_num_by_saggy;         // Z_FILE: ZIP: SAM/BAM: number of alignments segged against saggy
+    uint64_t sam_num_by_monochar;      // Z_FILE: ZIP: SAM/BAM
     uint64_t sam_num_tlen_pred;        // Z_FILE: ZIP: SAM/BAM: number of alignments with TLEN successfully predicteds
     uint64_t fq_num_aligned;           // Z_FILE: ZIP: SAM/BAM/FASTQ: number of alignments successfully found by aligner. for stats 
     uint64_t fq_num_aligned_perfect;   // Z_FILE: ZIP: SAM/BAM/FASTQ: number of perfect matches found by aligner. for stats 
@@ -330,6 +331,7 @@ extern void file_gzip (char *filename);
 extern void file_mkfifo (rom filename);
 extern uint64_t file_get_size (rom filename);
 extern uint64_t file_get_size_or_0 (rom filename);
+extern uint64_t file_fwrite (FILE *os_file, rom data, uint64_t data_len);
 extern StrText1K file_compressible_extensions (bool plain_only);
 extern bool file_buf_locate (FileP file, ConstBufferP buf);
 

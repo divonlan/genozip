@@ -46,7 +46,7 @@ static bool val_illum_gs (STR𐤐s(item)) // lane is merged into Q0NAME
 //          ------- Q0NAME -------
 static QnameContainer con_illumina_7 = {
     .repeats   = 1,
-    .nitems_lo = 5,
+    .n_items   = 5,
     .items     = { { .dict_id = { _SAM_Q0NAME }, .separator = { CI0_COLONn, 4 } }, // instrument ID (alphanumeric) : Run ID (integer) : Flow Cell ID (alphanumeric) : Lane (single digit)
                    { .dict_id = { _SAM_Q1NAME }, .separator = ":"               }, // Tile
                    { .dict_id = { _SAM_Q2NAME }, .separator = ":"               }, // X
@@ -57,7 +57,7 @@ static QnameContainer con_illumina_7 = {
 // Example: G10321:222:ASCASDFDA:1:2299:15331:1995#CTGGGAAG
 static QnameContainer con_illumina_7i = {
     .repeats   = 1,
-    .nitems_lo = 6,
+    .n_items   = 6,
     .items     = { { .dict_id = { _SAM_Q0NAME }, .separator = { CI0_COLONn, 4 } }, // instrument ID (alphanumeric) : Run ID (integer) : Flow Cell ID (alphanumeric) : Lane (single digit)
                    { .dict_id = { _SAM_Q1NAME }, .separator = ":"               }, // Tile
                    { .dict_id = { _SAM_Q2NAME }, .separator = ":"               }, // X
@@ -69,7 +69,7 @@ static QnameContainer con_illumina_7i = {
 // Example: A00488:61:HMLGNDSXX:4:1101:4345:1000:CAGACGCGCACATACTTTTCTCACG
 static QnameContainer con_illumina_7bc = {
     .repeats   = 1,
-    .nitems_lo = 6,
+    .n_items   = 6,
     .items     = { { .dict_id = { _SAM_Q0NAME }, .separator = { CI0_COLONn, 4 } }, // instrument ID (alphanumeric) : Run ID (integer) : Flow Cell ID (alphanumeric) : Lane (single digit)
                    { .dict_id = { _SAM_Q1NAME }, .separator = ":"               }, // Tile
                    { .dict_id = { _SAM_Q2NAME }, .separator = ":"               }, // X
@@ -81,7 +81,7 @@ static QnameContainer con_illumina_7bc = {
 // Example: A00488:61:HMLGNDSXX:4:1101:4345:1000:TGCTGGG+ACTTTTA
 static QnameContainer con_illumina_7bc2 = {
     .repeats   = 1,
-    .nitems_lo = 7,
+    .n_items   = 7,
     .items     = { { .dict_id = { _SAM_Q0NAME }, .separator = { CI0_COLONn, 4 } }, // instrument ID (alphanumeric) : Run ID (integer) : Flow Cell ID (alphanumeric) : Lane (single digit)
                    { .dict_id = { _SAM_Q1NAME }, .separator = ":"               }, // Tile
                    { .dict_id = { _SAM_Q2NAME }, .separator = ":"               }, // X
@@ -94,7 +94,7 @@ static QnameContainer con_illumina_7bc2 = {
 // Example: A00488:61:HMLGNDSXX:4:1101:4345:1000;umi=ACCTTCCAA
 static QnameContainer con_illumina_7umi = {
     .repeats   = 1,
-    .nitems_lo = 6,
+    .n_items   = 6,
     .items     = { { .dict_id = { _SAM_Q0NAME }, .separator = { CI0_COLONn, 4 } }, // instrument ID (alphanumeric) : Run ID (integer) : Flow Cell ID (alphanumeric) : Lane (single digit)
                    { .dict_id = { _SAM_Q1NAME }, .separator = ":"               }, // Tile
                    { .dict_id = { _SAM_Q2NAME }, .separator = ":"               }, // X
@@ -108,7 +108,7 @@ static QnameContainer con_illumina_7umi = {
 // Example: A00488:61:HMLGNDSXX:4:1101:4345:1000:rTGTATGTCCC
 static QnameContainer con_illumina_7rbc = {
     .repeats   = 1,
-    .nitems_lo = 6,
+    .n_items   = 6,
     .items     = { { .dict_id = { _SAM_Q0NAME }, .separator = { CI0_COLONn, 4 } }, // instrument ID (alphanumeric) : Run ID (integer) : Flow Cell ID (alphanumeric) : Lane (single digit)
                    { .dict_id = { _SAM_Q1NAME }, .separator = ":"               }, // Tile
                    { .dict_id = { _SAM_Q2NAME }, .separator = ":"               }, // X
@@ -120,7 +120,7 @@ static QnameContainer con_illumina_7rbc = {
 // Example: ST-E00314:354:H7J2YCCXY:1:1101:19025:1502 1:N:0:GAACGCAATA+ACAGTAAGAT
 static QnameContainer con_illumina_embS = {
     .repeats   = 1,
-    .nitems_lo = 6,
+    .n_items   = 6,
     .items     = { { .dict_id = { _SAM_Q0NAME }, .separator = { CI0_COLONn, 4 } }, // instrument ID (alphanumeric) : Run ID (integer) : Flow Cell ID (alphanumeric) : Lane (single digit)
                    { .dict_id = { _SAM_Q1NAME }, .separator = ":"               }, // Tile
                    { .dict_id = { _SAM_Q2NAME }, .separator = ":"               }, // X
@@ -132,7 +132,7 @@ static QnameContainer con_illumina_embS = {
 // Example: A00180:28:HC3F5DRXX:2:2110:27453:21981_1:N:0:ATTACTCGATCT+GGCTCTGA
 static QnameContainer con_illumina_emb_ = {
     .repeats   = 1,
-    .nitems_lo = 6,
+    .n_items   = 6,
     .items     = { { .dict_id = { _SAM_Q0NAME }, .separator = { CI0_COLONn, 4 } }, // instrument ID (alphanumeric) : Run ID (integer) : Flow Cell ID (alphanumeric) : Lane (single digit)
                    { .dict_id = { _SAM_Q1NAME }, .separator = ":"               }, // Tile
                    { .dict_id = { _SAM_Q2NAME }, .separator = ":"               }, // X
@@ -144,7 +144,7 @@ static QnameContainer con_illumina_emb_ = {
 // Example: ATATA-ATGCATAG|ab|A00488:61:HMLGNDSXX:4:1101:4345:1000|1 (BAM only)
 static QnameContainer con_illumina_7gs = {
     .repeats   = 1,
-    .nitems_lo = 7,
+    .n_items   = 7,
     .items     = { { .dict_id = { _SAM_Q0NAME }, .separator = "|"               }, // the two parts of the barcode are correletated and hence segged together
                    { .dict_id = { _SAM_Q1NAME }, .separator = "|"               },
                    { .dict_id = { _SAM_Q2NAME }, .separator = { CI0_COLONn, 4 } }, // instrument ID (alphanumeric) : Run ID (integer) : Flow Cell ID (alphanumeric) : Lane (single digit)
@@ -157,7 +157,7 @@ static QnameContainer con_illumina_7gs = {
 // Example: ATATA-ATGCATAG|ab|A00488:61:HMLGNDSXX:4:1101:4345:1000 (FASTQ only)
 static QnameContainer con_illumina_7gsFQ = {
     .repeats   = 1,
-    .nitems_lo = 7,
+    .n_items   = 7,
     .items     = { { .dict_id = { _SAM_Q0NAME }, .separator = "|"               },
                    { .dict_id = { _SAM_Q1NAME }, .separator = "|"               },
                    { .dict_id = { _SAM_Q2NAME }, .separator = { CI0_COLONn, 4 } }, // instrument ID (alphanumeric) : Run ID (integer) : Flow Cell ID (alphanumeric) : Lane (single digit)
@@ -182,7 +182,7 @@ static bool val_illum_q2 (STR𐤐s(item))
 // Example: 2:N:0:CTGAAGCT
 static QnameContainer con_qname2_0bc = {
     .repeats   = 1,
-    .nitems_lo = 2,
+    .n_items   = 2,
     .items     = { { .dict_id = { _SAM_Q0NAME }, .separator = { CI0_COLONn, 3 } },  
                    { .dict_id = { _SAM_Q1NAME }                                 } }  // barcode
 };
@@ -190,7 +190,7 @@ static QnameContainer con_qname2_0bc = {
 // Example: 2:N:0:CTGAAGCT+ATAGAGGC
 static QnameContainer con_qname2_2bc = {
     .repeats   = 1,
-    .nitems_lo = 3,
+    .n_items   = 3,
     .items     = { { .dict_id = { _SAM_Q0NAME }, .separator = { CI0_COLONn, 3 } }, 
                    { .dict_id = { _SAM_Q1NAME }, .separator = "+"               },  // first barcode
                    { .dict_id = { _SAM_Q2NAME },                                } } // second barcode
@@ -209,14 +209,14 @@ static bool val_ultim_q1 (STR𐤐s(item))
 // Example: 2:N
 static QnameContainer con_single_item = {
     .repeats   = 1,
-    .nitems_lo = 1,
+    .n_items   = 1,
     .items     = { { .dict_id = { _SAM_Q0NAME } } }
 };
 
 // Example: 2-ACAGCAAG+TCCGATCA
 static QnameContainer con_sikun_2bc = {
     .repeats   = 1,
-    .nitems_lo = 3,
+    .n_items   = 3,
     .items     = { { .dict_id = { _SAM_Q0NAME }, .separator = "-"                    },  
                    { .dict_id = { _SAM_Q1NAME }, .separator = "+"                    },  // first barcode
                    { .dict_id = { _SAM_Q2NAME },                                     } } // second barcode
@@ -227,7 +227,7 @@ static QnameContainer con_sikun_2bc = {
 #define CON_MGI_NEW(n)                                                                                                  \
 static QnameContainer con_mgi_new##n = {                                                                                \
     .repeats             = 1,                                                                                           \
-    .nitems_lo           = 10,                                                                                          \
+    .n_items             = 10,                                                                                          \
     .items               = { { .dict_id = { _SAM_Q0NAME }, .separator = ":"                     },  /* Sequencer    */  \
                              { .dict_id = { _SAM_Q1NAME }, .separator = { CI0_FIXED_0_PAD, 3  } },  /* ?            */  \
                              { .dict_id = { _SAM_Q2NAME }, .separator = ":"                     },  /* Flow cell    */  \
@@ -253,7 +253,7 @@ static bool val_mgi_new (STR𐤐s(item))
 // example: SOME:2:PREFIX:L01:R001C012:0000:8199
 static QnameContainer con_mgi_sap8 = {
     .repeats   = 1,
-    .nitems_lo = 7,
+    .n_items   = 7,
     .items     = { { .dict_id = { _SAM_Q0NAME }, .separator = { CI0_LAST_MATCH, 'L'} },  
                    { .dict_id = { _SAM_Q1NAME }, .separator = { CI0_FIXED_0_PAD, 2 } }, // lane
                    { .dict_id = { _SAM_Q2NAME }, .separator = { CI0_FIXED_0_PAD, 3 } }, // row
@@ -268,7 +268,7 @@ static QnameContainer con_mgi_sap8 = {
 // Example: C2506230018:S:PRM72604270026:2:230346:R004:C032
 static QnameContainer con_mgi_7 = {  
     .repeats             = 1,
-    .nitems_lo           = 5,
+    .n_items             = 5,
     .items               = { { .dict_id = { _SAM_Q0NAME }, .separator = { CI0_COLONn, 4 }      }, // C2506230018:S:PRM72604270026:2
                              { .dict_id = { _SAM_Q1NAME }, .separator = { CI0_FIXED_0_PAD, 6 } }, 
                              { .dict_id = { _SAM_Q2NAME }, .separator = { CI0_FIXED_0_PAD, 3 } }, // row
@@ -281,7 +281,7 @@ static QnameContainer con_mgi_7 = {
 // example: M:0:FT100099999:1:C001R001:0:1220
 static QnameContainer con_mgi_mft = {
     .repeats   = 1,
-    .nitems_lo = 9,
+    .n_items   = 9,
     .items     = { { .dict_id = { _SAM_Q0NAME }, .separator = ":"                    }, // prefix 1 (constant)
                    { .dict_id = { _SAM_Q1NAME }, .separator = ":"                    }, // prefix 2 (constant) 
                    { .dict_id = { _SAM_Q2NAME }, .separator = ":"                    }, // prefix 3 (constant) 
@@ -314,7 +314,7 @@ static QnameContainer con_mgi_mft = {
 #define CON_MGI_R(n)                    \
 static QnameContainer con_mgi_R##n = {  \
     .repeats             = 1,           \
-    .nitems_lo           = 6,           \
+    .n_items             = 6,           \
     .items               = { { .dict_id = { _SAM_Q0NAME }, .separator = { CI0_LAST_MATCH, 'L'} }, /* Flow cell */ \
                              { .dict_id = { _SAM_Q1NAME }, .separator = { CI0_FIXED_0_PAD, 1 } }, /* Lane      */ \
                              { .dict_id = { _SAM_Q2NAME }, .separator = { CI0_FIXED_0_PAD, 3 } }, /* Column    */ \
@@ -332,7 +332,7 @@ CON_MGI_R(8);
 #define CON_MGI_R_1bc(n)                 \
 static QnameContainer con_mgi_R##n##_1bc = {  \
     .repeats             = 1,           \
-    .nitems_lo           = 7,           \
+    .n_items             = 7,           \
     .items               = { { .dict_id = { _SAM_Q0NAME }, .separator = { CI0_LAST_MATCH, 'L'} }, /* Flow cell */ \
                              { .dict_id = { _SAM_Q1NAME }, .separator = { CI0_FIXED_0_PAD, 1 } }, /* Lane      */ \
                              { .dict_id = { _SAM_Q2NAME }, .separator = { CI0_FIXED_0_PAD, 3 } }, /* Column    */ \
@@ -348,7 +348,7 @@ CON_MGI_R_1bc(8);
 #define CON_MGI_R_2bc(n)                 \
 static QnameContainer con_mgi_R##n##_2bc = {  \
     .repeats             = 1,           \
-    .nitems_lo           = 8,           \
+    .n_items             = 8,           \
     .items               = { { .dict_id = { _SAM_Q0NAME }, .separator = { CI0_LAST_MATCH, 'L'} }, /* Flow cell */ \
                              { .dict_id = { _SAM_Q1NAME }, .separator = { CI0_FIXED_0_PAD, 1 } }, /* Lane      */ \
                              { .dict_id = { _SAM_Q2NAME }, .separator = { CI0_FIXED_0_PAD, 3 } }, /* Column    */ \
@@ -364,7 +364,7 @@ CON_MGI_R_2bc(8);
 #define CON_MGI_die(n)                   \
 static QnameContainer con_mgi_die##n = {  \
     .repeats             = 1,            \
-    .nitems_lo           = 6,            \
+    .n_items             = 6,            \
     .items               = { { .dict_id = { _SAM_Q0NAME }, .separator = { CI0_FIXED_0_PAD, 1 } }, /* Die       */ \
                              { .dict_id = { _SAM_Q1NAME }, .separator = "C"                    }, /* Flow cell */ \
                              { .dict_id = { _SAM_Q2NAME }, .separator = { CI0_FIXED_0_PAD, 3 } }, /* Column    */ \
@@ -379,7 +379,7 @@ CON_MGI_die(6);
 #define CON_MGI_Rgs(n) /* SAM/BAM only*/    \
 static QnameContainer con_mgi_Rgs##n = {    \
     .repeats             = 1,               \
-    .nitems_lo           = 8,               \
+    .n_items             = 8,               \
     .items               = { { .dict_id = { _SAM_Q0NAME }, .separator = "|"                    }, /* the two parts of the barcode are correletated and hence segged together */ \
                              { .dict_id = { _SAM_Q1NAME }, .separator = "|"                    },                 \
                              { .dict_id = { _SAM_Q2NAME }, .separator = { CI0_LAST_MATCH, 'L'} }, /* Flow cell */ \
@@ -397,7 +397,7 @@ CON_MGI_Rgs(8);
 #define CON_MGI_RgsFQ(n) /* FASTQ only */ \
 static QnameContainer con_mgi_RgsFQ##n = {  \
     .repeats             = 1,           \
-    .nitems_lo           = 8,           \
+    .n_items             = 8,           \
     .items               = { { .dict_id = { _SAM_Q0NAME }, .separator = "|"                    }, /* the two parts of the barcode are correletated and hence segged together */ \
                              { .dict_id = { _SAM_Q1NAME }, .separator = "|"                    },                 \
                              { .dict_id = { _SAM_Q2NAME }, .separator = { CI0_LAST_MATCH, 'L'} }, /* Flow cell */ \
@@ -415,7 +415,7 @@ CON_MGI_RgsFQ(8);
 // Example: DP8400010271TLL1C005R0511863479
 static QnameContainer con_mgi_varlen = {  \
     .repeats             = 1,           \
-    .nitems_lo           = 6,           \
+    .n_items             = 6,           \
     .items               = { { .dict_id = { _SAM_Q0NAME }, .separator = { CI0_LAST_MATCH, 'L'} }, /* Flow cell */ \
                              { .dict_id = { _SAM_Q1NAME }, .separator = { CI0_FIXED_0_PAD, 1 } }, /* Lane      */ \
                              { .dict_id = { _SAM_Q2NAME }, .separator = { CI0_FIXED_0_PAD, 3 } }, /* Column    */ \
@@ -433,7 +433,7 @@ static QnameContainer con_mgi_varlen = {  \
 //--------------------------------------------------------------------------------------------------------------------
 static QnameContainer con_mgi__varlen = {
     .repeats             = 1,
-    .nitems_lo           = 6,
+    .n_items             = 6,
     .items               = { { .dict_id = { _SAM_Q0NAME }, .separator = { CI0_LAST_MATCH, 'L'} },                     /* Flow cell */
                              { .dict_id = { _SAM_Q1NAME }, .separator = { CI0_FIXED_0_PAD, 1 } },  /* Lane      */
                              { .dict_id = { _SAM_Q2NAME }, .separator = { CI0_FIXED_0_PAD, 3 } },  /* Column    */
@@ -464,7 +464,7 @@ static bool val_ultima (STR𐤐s(item))
 // Examples: 014214_2-UGAv1-143-9871314132, 012345678_2-UGAv3-3-9871314132, 012345-UGAv1-3-9871314132
 static QnameContainer con_ultima = {
     .repeats             = 1,
-    .nitems_lo           = 3,
+    .n_items             = 3,
     .items               = { { .dict_id = { _SAM_Q0NAME }, .separator = { CI0_LAST_MATCH, '-' } }, // 004733_1-X0003 (expecting two snips: for _1 and _2)
                              { .dict_id = { _SAM_Q1NAME }, .separator = { CI0_FIXED_0_PAD, 10 } },
                              { .dict_id = { _SAM_QmNAME }, I_AM_MATE                            } } 
@@ -477,7 +477,7 @@ static QnameContainer con_ultima = {
 // Examples: 014214_2-UGAv1-143-9871314132_AGTAC, 012345678-UGAv1-143-9871314132_AGTAC
 static QnameContainer con_ultima_bc = {
     .repeats             = 1,
-    .nitems_lo           = 4,
+    .n_items             = 4,
     .items               = { { .dict_id = { _SAM_Q0NAME }, .separator = { CI0_LAST_MATCH, '-' } }, // 004733_1-X0003 (expecting two snips: for _1 and _2)
                              { .dict_id = { _SAM_Q1NAME }, .separator = { CI0_FIXED_0_PAD, 10 } },
                              { .dict_id = { _SAM_Q2NAME }                                       },
@@ -489,7 +489,7 @@ static QnameContainer con_ultima_bc = {
 // example: 1
 static QnameContainer con_ultima_n = {
     .repeats             = 1,
-    .nitems_lo           = 2,
+    .n_items             = 2,
     .items               = { { .dict_id = { _SAM_Q0NAME }, .separator = { CI0_FIXED_0_PAD, 10 } },
                              { .dict_id = { _SAM_QmNAME }, I_AM_MATE                            } }
 };
@@ -506,7 +506,7 @@ static bool val_ug100 (STR𐤐s(item))
 // Example: V222:23526:::1:1:7:9831:222:1:443:N:0.99:Z0199:
 static QnameContainer con_UG100 = {
     .repeats   = 1,
-    .nitems_lo = 12,
+    .n_items   = 12,
     .items     = { { .dict_id = { _SAM_Q0NAME }, .separator = { CI0_COLONn, 4 } },  
                    { .dict_id = { _SAM_Q1NAME }, .separator = ":" },
                    { .dict_id = { _SAM_Q2NAME }, .separator = ":" },
@@ -524,7 +524,7 @@ static QnameContainer con_UG100 = {
 // Example: V222:23526:::1:1:7:9831:222:1:443:N:0.99:Z0199:_GCTGCTGACA
 static QnameContainer con_UG100_bc = {
     .repeats   = 1,
-    .nitems_lo = 13,
+    .n_items   = 13,
     .items     = { { .dict_id = { _SAM_Q0NAME }, .separator = { CI0_COLONn, 4 } }, // V131:439897:439897:439897
                    { .dict_id = { _SAM_Q1NAME }, .separator = ":"  },
                    { .dict_id = { _SAM_Q2NAME }, .separator = ":"  },
@@ -543,7 +543,7 @@ static QnameContainer con_UG100_bc = {
 // example: V131:439897:439897:439897:2:2:3:1272:584:1:378:N:0.329:CTGCACCATCATATGAT:CCTGTATCCT:2667819, 2:N
 static QnameContainer con_UG100_2bc = {
     .repeats   = 1,
-    .nitems_lo = 14,
+    .n_items   = 14,
     .items     = { { .dict_id = { _SAM_Q0NAME }, .separator = { CI0_COLONn, 4 } }, // V131:439897:439897:439897
                    { .dict_id = { _SAM_Q1NAME }, .separator = ":"  }, // 2
                    { .dict_id = { _SAM_Q2NAME }, .separator = ":"  }, // 2
@@ -564,7 +564,7 @@ static QnameContainer con_UG100_2bc = {
 // example: B05:000:FC2:4:1:272670:483
 static QnameContainer con_singular = {
     .repeats   = 1,
-    .nitems_lo = 8,
+    .n_items   = 8,
     .items     = { { .dict_id = { _SAM_Q0NAME }, .separator = ":"                    },  
                    { .dict_id = { _SAM_Q1NAME }, .separator = { CI0_FIXED_0_PAD, 3 } },
                    { .dict_id = { _SAM_Q2NAME }, .separator = ":"                    },
@@ -590,7 +590,7 @@ static bool val_element (STR𐤐s(item))
 
 static QnameContainer con_element = {
     .repeats   = 1,
-    .nitems_lo = 6,
+    .n_items   = 6,
     .items     = { { .dict_id = { _SAM_Q0NAME }, .separator = { CI0_COLONn, 3 }      }, // instrument ([a-zA-Z0-9_]+) : run name ([a-zA-Z0-9_]+) : flow cell ID ([a-zA-Z0-9]+) from the barcode scan or the Run ID if no barcode scan. May be empty. constant in file.
                    { .dict_id = { _SAM_Q1NAME }, .separator = ":"                    }, // lane: 1 or 2
                    { .dict_id = { _SAM_Q2NAME }, .separator = ":"                    }, // tile: a number, from a limited set (~200) 
@@ -604,7 +604,7 @@ static QnameContainer con_element = {
 // Example: SDF-02:GFH-0166::1:13435:2311:1233:GTAGCCAATCA
 static QnameContainer con_element_umi = {
     .repeats   = 1,
-    .nitems_lo = 7,
+    .n_items   = 7,
     .items     = { { .dict_id = { _SAM_Q0NAME }, .separator = { CI0_COLONn, 3 }      }, // instrument ([a-zA-Z0-9_]+) : run name ([a-zA-Z0-9_]+) : flow cell ID ([a-zA-Z0-9]+) from the barcode scan or the Run ID if no barcode scan. May be empty. Q0NAME is constant in file.
                    { .dict_id = { _SAM_Q1NAME }, .separator = ":"                    }, // lane: 1 or 2
                    { .dict_id = { _SAM_Q2NAME }, .separator = ":"                    }, // tile: a number, from a limited set (~200) 
@@ -618,7 +618,7 @@ static QnameContainer con_element_umi = {
 // Example: SDF-02:GFH-0166:1324334413:1:13435:2311:1233:GTAGCCAATCA+CATGAGAAGTT
 static QnameContainer con_element_2umi = {
     .repeats   = 1,
-    .nitems_lo = 8,
+    .n_items   = 8,
     .items     = { { .dict_id = { _SAM_Q0NAME }, .separator = { CI0_COLONn, 3 }      }, // instrument ([a-zA-Z0-9_]+) : run name ([a-zA-Z0-9_]+) : flow cell ID ([a-zA-Z0-9]+) from the barcode scan or the Run ID if no barcode scan. May be empty. Q0NAME is constant in file.
                    { .dict_id = { _SAM_Q1NAME }, .separator = ":"                    }, // lane: 1 or 2
                    { .dict_id = { _SAM_Q2NAME }, .separator = ":"                    }, // tile: a number, from a limited set (~200) 
@@ -637,7 +637,7 @@ static QnameContainer con_element_2umi = {
 //--------------------------------------------------------------------------------------------------------------
 static QnameContainer con_ion_torrent_3 = {
     .repeats   = 1,
-    .nitems_lo = 4,
+    .n_items   = 4,
     .items     = { { .dict_id = { _SAM_Q0NAME }, .separator = { CI0_FIXED_0_PAD, 5 } },  
                    { .dict_id = { _SAM_Q1NAME }, .separator = { CI0_FIXED_0_PAD, 5 } },
                    { .dict_id = { _SAM_Q2NAME }, .separator = { CI0_FIXED_0_PAD, 5 } },
@@ -654,7 +654,7 @@ static QnameContainer con_ion_torrent_3 = {
 //--------------------------------------------------------------------------------------------------------------
 static QnameContainer con_illumina_5 = {
     .repeats   = 1,
-    .nitems_lo = 5,
+    .n_items   = 5,
     .items     = { { .dict_id = { _SAM_Q0NAME }, .separator = { CI0_COLONn, 2 } }, // <instrument serial>:<lane>
                    { .dict_id = { _SAM_Q1NAME }, .separator = ":"               }, // <tile>
                    { .dict_id = { _SAM_Q2NAME }, .separator = ":"               }, // <x>
@@ -665,7 +665,7 @@ static QnameContainer con_illumina_5 = {
 // HWI-ST550_0201:3:1101:1626:2216#ACAGTG
 static QnameContainer con_illumina_5bc = {
     .repeats   = 1,
-    .nitems_lo = 6,
+    .n_items   = 6,
     .items     = { { .dict_id = { _SAM_Q0NAME }, .separator = { CI0_COLONn, 2 } }, // <instrument serial>:<lane>
                    { .dict_id = { _SAM_Q1NAME }, .separator = ":"               },
                    { .dict_id = { _SAM_Q2NAME }, .separator = ":"               },
@@ -677,7 +677,7 @@ static QnameContainer con_illumina_5bc = {
 // 43HN8AAXX090222:1:7:566:1210#0
 static QnameContainer con_illumina_5_0 = {
     .repeats   = 1,
-    .nitems_lo = 6,
+    .n_items   = 6,
     .items     = { { .dict_id = { _SAM_Q0NAME }, .separator = { CI0_COLONn, 2 } }, // <instrument serial>:<lane>
                    { .dict_id = { _SAM_Q1NAME }, .separator = ":"               },
                    { .dict_id = { _SAM_Q2NAME }, .separator = ":"               },
@@ -691,7 +691,7 @@ static QnameContainer con_illumina_5_0 = {
 // Example: TPNB123456AR:1:11101:2162:1546#ATTGCTCG+CAAGATTA
 static QnameContainer con_illumina_5bc2 = {
     .repeats   = 1,
-    .nitems_lo = 7,
+    .n_items   = 7,
     .items     = { { .dict_id = { _SAM_Q0NAME }, .separator = { CI0_COLONn, 2 } }, // <instrument serial>:<lane>
                    { .dict_id = { _SAM_Q1NAME }, .separator = ":"               }, // <tile>
                    { .dict_id = { _SAM_Q2NAME }, .separator = ":"               }, // <x>
@@ -704,7 +704,7 @@ static QnameContainer con_illumina_5bc2 = {
 // NOVID_3053_FC625AGAAXX:6:1:1069:11483:0,84
 static QnameContainer con_illumina_5rng = {
     .repeats   = 1,
-    .nitems_lo = 8,
+    .n_items   = 8,
     .items     = { { .dict_id = { _SAM_Q0NAME }, .separator = ":"          },  
                    { .dict_id = { _SAM_Q1NAME }, .separator = ":"          },
                    { .dict_id = { _SAM_Q2NAME }, .separator = ":"          },
@@ -718,7 +718,7 @@ static QnameContainer con_illumina_5rng = {
 // Example: HWI-ST156_288:4:1:10000:112636:0
 static QnameContainer con_illumina_6 = {
     .repeats   = 1,
-    .nitems_lo = 7,
+    .n_items   = 7,
     .items     = { { .dict_id = { _SAM_Q0NAME }, .separator = ":"          },  
                    { .dict_id = { _SAM_Q1NAME }, .separator = ":"          },
                    { .dict_id = { _SAM_Q2NAME }, .separator = ":"          },
@@ -735,7 +735,7 @@ static QnameContainer con_illumina_6 = {
 //--------------------------------------------------------------------------------------------------------------------
 static QnameContainer con_roche_454 = {
     .repeats             = 1,
-    .nitems_lo           = 4,
+    .n_items             = 4,
     .items               = { { .dict_id = { _SAM_Q0NAME }, .separator = { CI0_FIXED_0_PAD, 6 } }, 
                              { .dict_id = { _SAM_Q1NAME }, .separator = { CI0_FIXED_0_PAD, 4 } },
                              { .dict_id = { _SAM_Q2NAME }, .separator = { CI0_FIXED_0_PAD, 4 } },
@@ -748,7 +748,7 @@ static QnameContainer con_roche_454 = {
 // example: VHE-242383071011-15-1-0-2
 static QnameContainer con_helicos = {
     .repeats             = 1,
-    .nitems_lo           = 7,
+    .n_items             = 7,
     .items               = { { .dict_id = { _SAM_Q0NAME }, .separator = "-"          }, 
                              { .dict_id = { _SAM_Q1NAME }, .separator = "-"          },
                              { .dict_id = { _SAM_Q2NAME }, .separator = "-"          },
@@ -760,7 +760,7 @@ static QnameContainer con_helicos = {
 
 static QnameContainer con_pacbio_3 = {
     .repeats             = 1,
-    .nitems_lo           = 4,
+    .n_items             = 4,
     .items               = { { .dict_id = { _SAM_Q0NAME }, .separator = { CI0_FIXED_0_PAD, 8 } }, 
                              { .dict_id = { _SAM_Q1NAME }, .separator = "_"                    },
                              { .dict_id = { _SAM_Q2NAME }                                      },
@@ -775,7 +775,7 @@ static QnameContainer con_pacbio_3 = {
 // See: https://pacbiofileformats.readthedocs.io/en/3.0/BAM.html
 static QnameContainer con_pacbio_range = {
     .repeats             = 1,
-    .nitems_lo           = 5,
+    .n_items             = 5,
     .items               = { { .dict_id = { _SAM_Q0NAME }, .separator = "/"              }, 
                              { .dict_id = { _SAM_Q1NAME }, .separator = "/"              },
                              { .dict_id = { _SAM_Q2NAME }, .separator = "_"              },
@@ -788,7 +788,7 @@ static QnameContainer con_pacbio_range = {
 // see: https://pacbiofileformats.readthedocs.io/en/3.0/BAM.html
 static QnameContainer con_pacbio_label = {
     .repeats             = 1,
-    .nitems_lo           = 4,
+    .n_items             = 4,
     .items               = { { .dict_id = { _SAM_Q0NAME }, .separator = "/"          }, 
                              { .dict_id = { _SAM_Q1NAME }, .separator = "/"          }, // monotonically-increasing integer if collated
                              { .dict_id = { _SAM_Q2NAME }                            }, // usually all-the-same
@@ -798,7 +798,7 @@ static QnameContainer con_pacbio_label = {
 // @<MovieName>/<ZMW_number>
 static QnameContainer con_pacbio_plain = {
     .repeats             = 1,
-    .nitems_lo           = 3,
+    .n_items             = 3,
     .items               = { { .dict_id = { _SAM_Q0NAME }, .separator = "/"          }, 
                              { .dict_id = { _SAM_Q1NAME }                            },
                              { .dict_id = { _SAM_QmNAME }, I_AM_MATE                 } } 
@@ -816,7 +816,7 @@ static bool val_pacbio (STR𐤐s(item))
 
 static QnameContainer con_onso = {
     .repeats   = 1,
-    .nitems_lo = 9,
+    .n_items   = 9,
     .items     = { { .dict_id = { _SAM_Q0NAME }, .separator = ":"                    },  
                    { .dict_id = { _SAM_Q1NAME }, .separator = ":"                    },
                    { .dict_id = { _SAM_Q2NAME }, .separator = "-"                    },
@@ -833,7 +833,7 @@ static QnameContainer con_onso = {
 // example: someid-1-0-183413-321
 static QnameContainer con_sikun = {
     .repeats   = 1,
-    .nitems_lo = 6,
+    .n_items   = 6,
     .items     = { { .dict_id = { _SAM_Q0NAME }, .separator = "-"                    },  
                    { .dict_id = { _SAM_Q1NAME }, .separator = "-"                    },
                    { .dict_id = { _SAM_Q2NAME }, .separator = "-"                    },
@@ -846,7 +846,7 @@ static QnameContainer con_sikun = {
 // example: af84b0c1-6945-4323-9193-d9f6f2c38f9a
 static QnameContainer con_nanopore = {
     .repeats             = 1,
-    .nitems_lo           = 6,
+    .n_items             = 6,
     .items               = { { .dict_id = { _SAM_Q0NAME }, .separator = { CI0_FIXED_0_PAD, 8  } },
                              { .dict_id = { _SAM_Q1NAME }, .separator = { CI0_FIXED_0_PAD, 4  } }, 
                              { .dict_id = { _SAM_Q2NAME }, .separator = { CI0_FIXED_0_PAD, 4  } }, 
@@ -859,7 +859,7 @@ static QnameContainer con_nanopore = {
 // example: 2a228edf-218c-46b3-b1b8-3d613b8530dc_39-13665
 static QnameContainer con_nanopore_rng = {
     .repeats             = 1,
-    .nitems_lo           = 8,
+    .n_items             = 8,
     .items               = { { .dict_id = { _SAM_Q0NAME }, .separator = { CI0_FIXED_0_PAD, 8  } },
                              { .dict_id = { _SAM_Q1NAME }, .separator = { CI0_FIXED_0_PAD, 4  } }, 
                              { .dict_id = { _SAM_Q2NAME }, .separator = { CI0_FIXED_0_PAD, 4  } }, 
@@ -874,7 +874,7 @@ static QnameContainer con_nanopore_rng = {
 // example: 2a228edf-d8bc-45d4-9c96-3d613b8530dc_Basecall_2D_000_template
 static QnameContainer con_nanopore_ext = {
     .repeats             = 1,
-    .nitems_lo           = 7,
+    .n_items             = 7,
     .items               = { { .dict_id = { _SAM_Q0NAME }, .separator = { CI0_FIXED_0_PAD, 8  } },
                              { .dict_id = { _SAM_Q1NAME }, .separator = { CI0_FIXED_0_PAD, 4  } }, 
                              { .dict_id = { _SAM_Q2NAME }, .separator = { CI0_FIXED_0_PAD, 4  } }, 
@@ -890,7 +890,7 @@ static QnameContainer con_nanopore_ext = {
 //           01_01_01__T__1_1_1__CATTCCTA_AACGTGAT_AACGTGAT__AACTACCCGT__231201Aa_TCATTCCT+AATGCCTG
 static QnameContainer con_parse_illum = {
     .repeats             = 1,
-    .nitems_lo           = 8,
+    .n_items             = 8,
     .items               = { { .dict_id = { _SAM_Q0NAME }, .separator = { CI0_ACGTN, 16 } }, // 01_01_01__R__97_1_1__
                              { .dict_id = { _SAM_Q1NAME }, .separator = "_"               }, // parse barcode[0] 
                              { .dict_id = { _SAM_Q2NAME }, .separator = "_"               }, // parse barcode[1] 
@@ -904,7 +904,7 @@ static QnameContainer con_parse_illum = {
 // example: 01_01_03__R__1_1_3__CATCATCC_AACGTGAT_ATGCCTAA__AATTACCCAC__260415Pj__SI_N__OH_@V131:439897:439897:439897:1:5:837:4436:1068:1:1142:N:0.466:CTTCAGCATACAGAT:AATTACCCAC:2997885514,
 static QnameContainer con_parse_emb = {
     .repeats             = 1,
-    .nitems_lo           = 7,
+    .n_items             = 7,
     .items               = { { .dict_id = { _SAM_Q0NAME }, .separator = { CI0_ACGTN, 16 } }, // 01_01_01__R__97_1_1__
                              { .dict_id = { _SAM_Q1NAME }, .separator = "_"               }, // parse barcode[0] 
                              { .dict_id = { _SAM_Q2NAME }, .separator = "_"               }, // parse barcode[1] 
@@ -918,7 +918,7 @@ static QnameContainer con_parse_emb = {
 // example: 22:33597495-34324994_726956_727496_0:0:0_0:0:0_2963e
 static QnameContainer con_bamsurgeon = {
     .repeats             = 1,
-    .nitems_lo           = 9,
+    .n_items             = 9,
     .items               = { { .dict_id = { _SAM_Q0NAME }, .separator = ":"          }, 
                              { .dict_id = { _SAM_Q1NAME }, .separator = "-"          }, 
                              { .dict_id = { _SAM_Q2NAME }, .separator = "_"          }, 
@@ -934,7 +934,7 @@ static QnameContainer con_bamsurgeon = {
 // example: SRR11215720.1_1_length=120: items 2 and 3 are usually equal, item 4 equals seq_len
 static QnameContainer con_ncbi_sra_L = {
     .repeats             = 1,
-    .nitems_lo           = 5,
+    .n_items             = 5,
     .items               = { { .dict_id = { _SAM_Q0NAME }, .separator = { CI0_FIXED_0_PAD, 3 } }, // three uppercase letters (usually SRR, ERR or DRR) - usually all-the-same context. See: https://www.biostars.org/p/381527/ and https://www.ncbi.nlm.nih.gov/books/NBK569234/#search.what_do_the_different_sra_accessi
                              { .dict_id = { _SAM_Q1NAME }, .separator = "."                    }, // SRA number - usually all-the-same - seg as snip and not numeric
                              { .dict_id = { _SAM_Q2NAME }, .separator = "_"                    }, // usually sequential number
@@ -947,7 +947,7 @@ static QnameContainer con_ncbi_sra_L = {
 // example: ERR811170.1
 static QnameContainer con_ncbi_sra = {
     .repeats             = 1,
-    .nitems_lo           = 3,
+    .n_items             = 3,
     .items               = { { .dict_id = { _SAM_Q0NAME }, .separator = { CI0_FIXED_0_PAD, 3 } },  // three uppercase letters (usually SRR, ERR or DRR) - usually all-the-same context. See: https://www.biostars.org/p/381527/ and https://www.ncbi.nlm.nih.gov/books/NBK569234/#search.what_do_the_different_sra_accessi
                              { .dict_id = { _SAM_Q1NAME }, .separator = "."                    },  // SRA number - sometimes all-the-same but not always - seg as snip and not numeric
                              { .dict_id = { _SAM_Q2NAME }                                      } } // usually sequential number in FASTQ
@@ -959,7 +959,7 @@ static QnameContainer con_ncbi_sra = {
 // example: ERR811170.1_mylabel
 static QnameContainer con_ncbi_sra_label = {
     .repeats             = 1,
-    .nitems_lo           = 4,
+    .n_items             = 4,
     .items               = { { .dict_id = { _SAM_Q0NAME }, .separator = { CI0_FIXED_0_PAD, 3 } },  // three uppercase letters (usually SRR, ERR or DRR) - usually all-the-same context. See: https://www.biostars.org/p/381527/ and https://www.ncbi.nlm.nih.gov/books/NBK569234/#search.what_do_the_different_sra_accessi
                              { .dict_id = { _SAM_Q1NAME }, .separator = "."                    },  // SRA number - sometimes all-the-same but not always - seg as snip and not numeric
                              { .dict_id = { _SAM_Q2NAME }, .separator = "_"                    },  // usually sequential number in FASTQ
@@ -969,7 +969,7 @@ static QnameContainer con_ncbi_sra_label = {
 // example: ERR2708427.1.1
 static QnameContainer con_ncbi_sra2 = {
     .repeats             = 1,
-    .nitems_lo           = 4,
+    .n_items             = 4,
     .items               = { { .dict_id = { _SAM_Q0NAME }, .separator = { CI0_FIXED_0_PAD, 3 } },  // three uppercase letters - usually all-the-same
                              { .dict_id = { _SAM_Q1NAME }, .separator = "."                    },  // SRA number - sometimes all-the-same but not always - seg as snip and not numeric
                              { .dict_id = { _SAM_Q2NAME }, .separator = "."                    },  // 1st number - usually sequential number in FASTQ
@@ -992,7 +992,7 @@ static bool val_sikun_q2 (STR𐤐s(item))
 // example: basic.1
 static QnameContainer con_genozip_opt = {
     .repeats             = 1,
-    .nitems_lo           = 3,
+    .n_items             = 3,
     .items               = { { .dict_id = { _SAM_Q0NAME }, .separator = "."          }, 
                              { .dict_id = { _SAM_Q1NAME }                            },
                              { .dict_id = { _SAM_QmNAME }, I_AM_MATE                 } }
@@ -1001,7 +1001,7 @@ static QnameContainer con_genozip_opt = {
 // example: mapped.ILLUMINA.bwa:1
 static QnameContainer con_generated = {
     .repeats             = 1,
-    .nitems_lo           = 3,
+    .n_items             = 3,
     .items               = { { .dict_id = { _SAM_Q0NAME }, .separator = ":"          }, 
                              { .dict_id = { _SAM_Q1NAME }                            },
                              { .dict_id = { _SAM_QmNAME }, I_AM_MATE                 } }
@@ -1009,7 +1009,7 @@ static QnameContainer con_generated = {
 
 static QnameContainer con_prfx_and_int = {
     .repeats             = 1,
-    .nitems_lo           = 1,
+    .n_items             = 1,
     .items               = { { .dict_id = { _SAM_Q0NAME } } }
 };
 
@@ -1020,7 +1020,7 @@ static QnameContainer con_prfx_and_int = {
 // example: read_1
 static QnameContainer con_str_integer = {
     .repeats             = 1,
-    .nitems_lo           = 3,
+    .n_items             = 3,
     .items               = { { .dict_id = { _SAM_Q0NAME }, .separator = "_"          }, 
                              { .dict_id = { _SAM_Q1NAME }                            },
                              { .dict_id = { _SAM_QmNAME }, I_AM_MATE                 } }
@@ -1029,7 +1029,7 @@ static QnameContainer con_str_integer = {
 // example: adeno-reads100.fasta.000000008
 static QnameContainer con_seqan = {
     .repeats             = 1,
-    .nitems_lo           = 4,
+    .n_items             = 4,
     .items               = { { .dict_id = { _SAM_Q0NAME }, .separator = "."          }, 
                              { .dict_id = { _SAM_Q1NAME }, .separator = "."          },
                              { .dict_id = { _SAM_Q2NAME }, .separator = { CI0_FIXED_0_PAD, 9 } },
@@ -1041,7 +1041,7 @@ static QnameContainer con_seqan = {
 // example: "umi64163_count1" - generated by CLC Genomics Workbench
 static QnameContainer con_clc_gw = {
     .repeats             = 1,
-    .nitems_lo           = 3,
+    .n_items             = 3,
     .items               = { { .dict_id = { _SAM_Q0NAME }, .separator = "_"          }, 
                              { .dict_id = { _SAM_Q1NAME },                           },
                              { .dict_id = { _SAM_QmNAME }, I_AM_MATE                 } }
@@ -1052,7 +1052,7 @@ static QnameContainer con_clc_gw = {
 // example: 1
 static QnameContainer con_integer = {
     .repeats             = 1,
-    .nitems_lo           = 2,
+    .n_items             = 2,
     .items               = { { .dict_id = { _SAM_Q0NAME }                            },
                              { .dict_id = { _SAM_QmNAME }, I_AM_MATE                 } }
 };
@@ -1060,7 +1060,7 @@ static QnameContainer con_integer = {
 // example: 30cf_chr10 (possibly from wgsim simulator, not sure)
 static QnameContainer con_hex_chr = {
     .repeats             = 1,
-    .nitems_lo           = 3,
+    .n_items             = 3,
     .items               = { { .dict_id = { _SAM_Q0NAME }, .separator = { CI0_FIXED_0_PAD, 4 } }, 
                              { .dict_id = { _SAM_Q1NAME }                                      },
                              { .dict_id = { _SAM_QmNAME }, I_AM_MATE                           } }

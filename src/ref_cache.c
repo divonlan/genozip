@@ -70,13 +70,13 @@ static void ref_cache_posix_touch_registry (rom shm_name)
 {
     // add to shm_name registry
     mkdir (SHM_NAME_DIR, 0777); // ignore errors
-    rom registry_name = ref_cache_get_posix_shm_registry_name (shm_name).s;
+    StrText registry_name = ref_cache_get_posix_shm_registry_name (shm_name);
 
-    int fd = open (registry_name, O_CREAT | O_WRONLY, 0666); // ignore errors
+    int fd = open (registry_name.s, O_CREAT | O_WRONLY, 0666); // ignore errors
     if (fd >= 0) close (fd);
 
     struct timespec times[2] = { { .tv_nsec = UTIME_OMIT }, { .tv_nsec = UTIME_NOW } };
-    utimensat (AT_FDCWD, registry_name, times, 0); // update mtime to now (ignore errors)  
+    utimensat (AT_FDCWD, registry_name.s, times, 0); // update mtime to now (ignore errors)  
 }
 
 #else // Windows
@@ -242,44 +242,44 @@ bool ref_cache_initialize_genome (void)
 
     gref.cache_id = fibonacci (st.st_ino + 20010802/*salt*/, 31);
 
-    rom shm_name = ref_cache_posix_get_shm_name (gref.cache_id).s;
+    StrText shm_name = ref_cache_posix_get_shm_name (gref.cache_id);
 
     bool cache_did_not_exist = false;
 
     if (flag.removing_cache) {
-        gref.cache_shm = shm_open (shm_name, O_RDWR, 0); // open existing 
+        gref.cache_shm = shm_open (shm_name.s, O_RDWR, 0); // open existing 
 
         if (gref.cache_shm < 0) {
             cache_did_not_exist = (errno == ENOENT);
 
             ASSGOTO (cache_did_not_exist, "%sshm_open (%s name=%s) failed: %s.%s",
-                     FAIL_MSG, gref.filename, shm_name, strerror (errno), tip);
+                     FAIL_MSG, gref.filename, shm_name.s, strerror (errno), tip);
         }
     }
 
     else {
-        gref.cache_shm = shm_open (shm_name, O_RDWR | O_CREAT | O_EXCL,  // O_EXCL makes creation atomic with respect to other processes.
+        gref.cache_shm = shm_open (shm_name.s, O_RDWR | O_CREAT | O_EXCL,  // O_EXCL makes creation atomic with respect to other processes.
                                    0600 | (st.st_mode & 066)); // RW for me, RW for group, other copied from reference file
         if (gref.cache_shm >= 0) {
             cache_did_not_exist = true;
 
             // set shm size
             ASSGOTO (ftruncate (gref.cache_shm, (off_t)shm_size) == 0, "%sftruncate (%s name=%s size=%"PRIu64") failed: %s",
-                     FAIL_MSG, gref.filename, shm_name, shm_size, strerror(errno));
+                     FAIL_MSG, gref.filename, shm_name.s, shm_size, strerror(errno));
         }
 
         else if (errno == EEXIST) {
-            gref.cache_shm = shm_open (shm_name, O_RDWR, 0);
+            gref.cache_shm = shm_open (shm_name.s, O_RDWR, 0);
 
             ASSGOTO (gref.cache_shm >= 0, "%sshm_open existing (%s name=%s) failed: %s.%s",
-                     FAIL_MSG, gref.filename, shm_name, strerror(errno), tip);
+                     FAIL_MSG, gref.filename, shm_name.s, strerror(errno), tip);
         }
 
         else 
             ASSGOTO (false, "%sshm_open (%s name=%s size=%"PRIu64") failed: %s.%s",
-                     FAIL_MSG, gref.filename, shm_name, shm_size, strerror(errno), tip);
+                     FAIL_MSG, gref.filename, shm_name.s, shm_size, strerror(errno), tip);
 
-        ref_cache_posix_touch_registry (shm_name);
+        ref_cache_posix_touch_registry (shm_name.s);
     }
 
     // verify that an existing segment has exactly the expected size.
@@ -291,7 +291,7 @@ bool ref_cache_initialize_genome (void)
         shm_size = ((shm_size + page_size - 1) / page_size) * page_size; // round up to next page
         
         ASSGOTO (fstat (gref.cache_shm, &shm_st) == 0, "%sfstat (%s name=%s) failed: %s",
-                 FAIL_MSG, gref.filename, shm_name, strerror(errno));
+                 FAIL_MSG, gref.filename, shm_name.s, strerror(errno));
 
         ASSGOTO ((uint64_t)shm_st.st_size == shm_size, "%sshm_size=%"PRIu64" != size of existing shm segment=%"PRIu64,
                  FAIL_MSG, shm_size, (uint64_t)shm_st.st_size);
@@ -299,13 +299,13 @@ bool ref_cache_initialize_genome (void)
 
     if (flag.show_cache)
         iprintf ("%s%s shm_open %s (%s)\n", _SHOW_CACHE, primary_command_name(), 
-                 shm_name, cache_did_not_exist ? "populated from file" : "existing");
+                 shm_name.s, cache_did_not_exist ? "populated from file" : "existing");
 
     if (gref.cache_shm >= 0) {
         gref.cache = mmap (NULL, shm_size, PROT_READ | PROT_WRITE, MAP_SHARED, gref.cache_shm, 0);
 
         ASSGOTO (gref.cache != MAP_FAILED, "%smmap (%s name=%s size=%"PRIu64") failed: %s.%s",
-                 FAIL_MSG, gref.filename, shm_name, shm_size, strerror(errno), tip);
+                 FAIL_MSG, gref.filename, shm_name.s, shm_size, strerror(errno), tip);
     
         if (cache_did_not_exist)
             memset (gref.cache, 0, sizeof (RefCache)); // initialize header, don't worry about the rest - we are going to populated it with the genome and ref_hash
@@ -501,10 +501,10 @@ static unsigned ref_cache_iterator (RefCacheIteratorCallback (callback), bool do
 
             // filter out non-dormant if needed
             if (dormant_only) { 
-                rom register_name = ref_cache_get_posix_shm_registry_name (shm_name).s;
+                StrText register_name = ref_cache_get_posix_shm_registry_name (shm_name);
                 struct stat st;
 
-                if (stat (register_name, &st) != 0 || // stat failed
+                if (stat (register_name.s, &st) != 0 || // stat failed
                     time (NULL) - st.st_mtime <= 24 * 60 * 60) // modified in past 24 hours
                     continue;
             }
@@ -604,12 +604,12 @@ static CACHE_ITERATOR_CB(do_remove)
     name = cache->ref_basename;
 
 #elif defined USE_POSIX_SHM
-    rom shm_name = ref_cache_posix_get_shm_name (cache_id).s;
+    StrText shm_name = ref_cache_posix_get_shm_name (cache_id);
 
-    ASSRET (!shm_unlink (shm_name), false, _WRN "shm_unlink (%s) failed: %s", shm_name, strerror (errno));    
+    ASSRET (!shm_unlink (shm_name.s), false, _WRN "shm_unlink (%s) failed: %s", shm_name.s, strerror (errno));    
     
-    rom registry_name = ref_cache_get_posix_shm_registry_name (shm_name).s;
-    file_remove (registry_name, true);
+    StrText registry_name = ref_cache_get_posix_shm_registry_name (shm_name.s);
+    file_remove (registry_name.s, true);
     
     name = cache->ref_basename;
 
@@ -739,7 +739,7 @@ rom cache_state_name (RefCacheState cs)
 
 // Windows-only, run by cache-hold process: since it inherited the file mapping handle, the file mapping
 // will remain in memory as long as this process is alive. It dies when it is asked to.
-void noreturn ref_cache_hold (rom handle_str)
+[[noreturn]] void ref_cache_hold (rom handle_str)
 {
 #ifdef _WIN32
     HANDLE h = (HANDLE)atoll (handle_str); // inherited from cache creator process

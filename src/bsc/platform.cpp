@@ -8,7 +8,7 @@
 This file is a part of bsc and/or libbsc, a program and a library for
 lossless, block-sorting data compression.
 
-   Copyright (c) 2009-2024 Ilya Grebnov <ilya.grebnov@gmail.com>
+   Copyright (c) 2009-2025 Ilya Grebnov <ilya.grebnov@gmail.com>
 
    Licensed under the Apache License, Version 2.0 (the "License");
    you may not use this file except in compliance with the License.
@@ -40,7 +40,7 @@ See also the bsc and libbsc web site:
 
 #if defined(_WIN32)
   #include <windows.h>
-  SIZE_T g_LargePageSize = 0;
+  SIZE_T bsc_LargePageSize = 0;
 #endif
 
 #if (LIBBSC_CPU_FEATURE >= LIBBSC_CPU_FEATURE_SSE2)
@@ -107,9 +107,9 @@ int bsc_get_cpu_features(void)
     if ((regs[1] & (1 << 16)) == 0)     { return g_cpu_features = LIBBSC_CPU_FEATURE_AVX2; }    // no AVX512F
     if ((regs[1] & (1 << 28)) == 0)     { return g_cpu_features = LIBBSC_CPU_FEATURE_AVX2; }    // no AVX512CD
     if ((bsc_xgetbv() & 0xE0) != 0xE0)  { return g_cpu_features = LIBBSC_CPU_FEATURE_AVX2; }    // AVX512 not enabled by OS
-    if ((regs[1] & (1 << 17)) == 0)     { return g_cpu_features = LIBBSC_CPU_FEATURE_AVX512F; } // no AVX512DQ
-    if ((regs[1] & (1 << 31)) == 0)     { return g_cpu_features = LIBBSC_CPU_FEATURE_AVX512F; } // no AVX512VL
-    if ((regs[1] & (1 << 30)) == 0)     { return g_cpu_features = LIBBSC_CPU_FEATURE_AVX512F; } // no AVX512BW
+    if ((regs[1] & (1 << 17)) == 0)     { return g_cpu_features = LIBBSC_CPU_FEATURE_AVX512CD; } // no AVX512DQ
+    if ((regs[1] & (1 << 31)) == 0)     { return g_cpu_features = LIBBSC_CPU_FEATURE_AVX512CD; } // no AVX512VL
+    if ((regs[1] & (1 << 30)) == 0)     { return g_cpu_features = LIBBSC_CPU_FEATURE_AVX512CD; } // no AVX512BW
     
     return g_cpu_features = LIBBSC_CPU_FEATURE_AVX512BW;
 }
@@ -118,7 +118,7 @@ int bsc_get_cpu_features(void)
 
 int bsc_get_cpu_features(void)
 {
-    return LIBBSC_CPU_FEATURE_NONE;
+    return LIBBSC_CPU_FEATURE;
 }
 
 #endif
@@ -126,9 +126,9 @@ int bsc_get_cpu_features(void)
 static void * bsc_default_malloc(size_t size)
 {
 #if defined(_WIN32)
-    if ((g_LargePageSize != 0) && (size >= 256 * 1024))
+    if ((bsc_LargePageSize != 0) && (size >= 256 * 1024))
     {
-        void * address = VirtualAlloc(0, (size + g_LargePageSize - 1) & (~(g_LargePageSize - 1)), MEM_COMMIT | MEM_LARGE_PAGES, PAGE_READWRITE);
+        void * address = VirtualAlloc(0, (size + bsc_LargePageSize - 1) & (~(bsc_LargePageSize - 1)), MEM_COMMIT | MEM_LARGE_PAGES, PAGE_READWRITE);
         if (address != NULL) return address;
     }
     return VirtualAlloc(0, size, MEM_COMMIT, PAGE_READWRITE);
@@ -140,9 +140,9 @@ static void * bsc_default_malloc(size_t size)
 static void * bsc_default_zero_malloc(size_t size)
 {
 #if defined(_WIN32)
-    if ((g_LargePageSize != 0) && (size >= 256 * 1024))
+    if ((bsc_LargePageSize != 0) && (size >= 256 * 1024))
     {
-        void * address = VirtualAlloc(0, (size + g_LargePageSize - 1) & (~(g_LargePageSize - 1)), MEM_COMMIT | MEM_LARGE_PAGES, PAGE_READWRITE);
+        void * address = VirtualAlloc(0, (size + bsc_LargePageSize - 1) & (~(bsc_LargePageSize - 1)), MEM_COMMIT | MEM_LARGE_PAGES, PAGE_READWRITE);
         if (address != NULL) return address;
     }
     return VirtualAlloc(0, size, MEM_COMMIT, PAGE_READWRITE);
@@ -248,7 +248,7 @@ int bsc_platform_init(int features, void* (* malloc)(size_t size), void* (* zero
 
                     if ((largePageSize & (largePageSize - 1)) != 0) largePageSize = 0;
 
-                    g_LargePageSize = largePageSize;
+                    bsc_LargePageSize = largePageSize;
                 }
             }
         }

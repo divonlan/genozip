@@ -114,21 +114,18 @@ static void sam_seg_CB_Z_segconf (VBlockSAMP vb, STRp(cb))
 
     if (n_items > MAX_CB_ITEMS) return; // it won't fit in the container - we will just seg as a whole
 
-    segconf.CB_con.nitems_lo = n_items;
-    segconf.CB_con.repeats   = 1;
+    segconf.CB_con.n_items = n_items;
+    segconf.CB_con.repeats = 1;
 
     for (int i=0; i < n_items-1; i++)
         segconf.CB_con.items[i] = (ContainerItem){ .dict_id = { _OPTION_CB_ARR }, .separator = { segconf.CR_CB_seperator } };
 
     segconf.CB_con.items[n_items-1].dict_id.num = has_suffix ? _OPTION_CB_SUFFIX : _OPTION_CB_ARR;
-
-    container_prepare_snip (&segconf.CB_con, 0, 0, qSTRa(segconf.CB_con_snip));
 }
 
 static void sam_seg_CB_do_seg (VBlockSAMP vb, ContextP channel_ctx, STRp(cb), unsigned add_bytes)
 {
-    if (!seg_by_container (VB, channel_ctx, &segconf.CB_con, STRa(cb), STRa(segconf.CB_con_snip), NULL, false, add_bytes))
-        seg_add_to_local_string (VB, channel_ctx, STRa(cb), WITH_LOOKUP, add_bytes); // requires no_stons
+    seg_struct (VB, channel_ctx, &segconf.CB_con, STRa(cb), NULL, add_bytes, true, 0);
 }
 
 bytes sam_solo_sag_data (VBlockSAMP vb, const SoloAln *solo_aln, SoloTags solo)
@@ -872,31 +869,31 @@ SPECIAL_RECONSTRUCTOR (sam_piz_special_COPY_TEXTUAL_CIGAR)
 void sam_seg_TX_AN_Z (VBlockSAMP vb, ZipDataLineSAM𐤐 dl, Did did_i, STRp(value), unsigned add_bytes)
 {
     static const Container_7 tx_con = {
-        .nitems_lo         = 7, 
-        .repeats           = 1, // most common number of repeats (faster seg if correct)
+        .n_items = 7, 
+        .repeats = 1, // most common number of repeats (faster seg if correct)
         .drop_final_repsep = true,
-        .repsep            = {';'},
-        .items             = { { .dict_id = { _OPTION_TX_LOOKBACK  }, .separator = { CI0_INVISIBLE, CI1_LOOKBACK } }, 
-                               { .dict_id = { _OPTION_TX_NEGATIVE  }, .separator = { CI0_INVISIBLE, CI1_LOOKBACK } }, 
-                               { .dict_id = { _OPTION_TX_GENE      }, .separator = {',',            CI1_LOOKBACK } },
-                               { .dict_id = { _OPTION_TX_STRAND    }, .separator = { CI0_DIGIT                   } },
-                               { .dict_id = { _OPTION_TX_POS       }, .separator = { ',',           CI1_LOOKBACK } },
-                               { .dict_id = { _OPTION_TX_CIGAR     },                                              },
-                               { .dict_id = { _OPTION_TX_SAM_POS   }, .separator = { CI0_INVISIBLE, CI1_LOOKBACK   } } }
+        .repsep  = {';'},
+        .items   = { { .dict_id = { _OPTION_TX_LOOKBACK  }, .separator = { CI0_INVISIBLE, CI1_LOOKBACK } }, 
+                     { .dict_id = { _OPTION_TX_NEGATIVE  }, .separator = { CI0_INVISIBLE, CI1_LOOKBACK } }, 
+                     { .dict_id = { _OPTION_TX_GENE      }, .separator = {',',            CI1_LOOKBACK } },
+                     { .dict_id = { _OPTION_TX_STRAND    }, .separator = { CI0_DIGIT                   } },
+                     { .dict_id = { _OPTION_TX_POS       }, .separator = { ',',           CI1_LOOKBACK } },
+                     { .dict_id = { _OPTION_TX_CIGAR     },                                              },
+                     { .dict_id = { _OPTION_TX_SAM_POS   }, .separator = { CI0_INVISIBLE, CI1_LOOKBACK   } } }
     };
 
     static const Container_7 an_con = {
-        .nitems_lo         = 7,
-        .repeats           = 1, // most common number of repeats (faster seg if correct)
+        .n_items = 7,
+        .repeats = 1, // most common number of repeats (faster seg if correct)
         .drop_final_repsep = true,
-        .repsep            = {';'},
-        .items             = { { .dict_id = { _OPTION_AN_LOOKBACK  }, .separator = { CI0_INVISIBLE, CI1_LOOKBACK } }, 
-                               { .dict_id = { _OPTION_AN_NEGATIVE  }, .separator = { CI0_INVISIBLE, CI1_LOOKBACK } }, 
-                               { .dict_id = { _OPTION_AN_GENE      }, .separator = {',',            CI1_LOOKBACK } },
-                               { .dict_id = { _OPTION_AN_STRAND    }, .separator = { CI0_DIGIT                   } },
-                               { .dict_id = { _OPTION_AN_POS       }, .separator = { ',',           CI1_LOOKBACK } },
-                               { .dict_id = { _OPTION_AN_CIGAR     },                                              },
-                               { .dict_id = { _OPTION_AN_SAM_POS   }, .separator = { CI0_INVISIBLE, CI1_LOOKBACK   } } }
+        .repsep  = {';'},
+        .items   = { { .dict_id = { _OPTION_AN_LOOKBACK  }, .separator = { CI0_INVISIBLE, CI1_LOOKBACK } }, 
+                     { .dict_id = { _OPTION_AN_NEGATIVE  }, .separator = { CI0_INVISIBLE, CI1_LOOKBACK } }, 
+                     { .dict_id = { _OPTION_AN_GENE      }, .separator = {',',            CI1_LOOKBACK } },
+                     { .dict_id = { _OPTION_AN_STRAND    }, .separator = { CI0_DIGIT                   } },
+                     { .dict_id = { _OPTION_AN_POS       }, .separator = { ',',           CI1_LOOKBACK } },
+                     { .dict_id = { _OPTION_AN_CIGAR     },                                              },
+                     { .dict_id = { _OPTION_AN_SAM_POS   }, .separator = { CI0_INVISIBLE, CI1_LOOKBACK   } } }
     };
 
     bool use_lb = segconf.is_sorted && !segconf_running;

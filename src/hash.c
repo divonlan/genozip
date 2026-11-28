@@ -127,12 +127,12 @@ uint32_t hash_get_estimated_entries (VBlockP vb, ContextP zctx, ConstContextP vc
     // which mostly show up in n1, and then a long tail of low frequency entries. The comparison of n2 to n3,
     // assuming that the new snips first introduced in them are mostly low frequency ones, will give us a more accurate predication
     // of the gradient appearance of new snips
-    double n1 = vctx->nodes_len_at_⅓[0];
-    double n2 = vctx->nodes_len_at_⅓[1] ? ((double)vctx->nodes_len_at_⅓[1] - (double)vctx->nodes_len_at_⅓[0]) : 0;
+    double n1 = vctx->nodes_len_at_3[0];
+    double n2 = vctx->nodes_len_at_3[1] ? ((double)vctx->nodes_len_at_3[1] - (double)vctx->nodes_len_at_3[0]) : 0;
     double n3 = (double)vctx->nodes.len - n1 - n2;
 
-    double n1_lines      = (double)vb->num_lines_at_⅓[0];
-    double n2_lines      = (double)vb->num_lines_at_⅓[1] - n1_lines;
+    double n1_lines      = (double)vb->num_lines_at_3[0];
+    double n2_lines      = (double)vb->num_lines_at_3[1] - n1_lines;
     double n2_n3_lines   = (double)vb->lines.len - n1_lines;
     double n3_lines      = (double)vb->lines.len - n1_lines - n2_lines;
 

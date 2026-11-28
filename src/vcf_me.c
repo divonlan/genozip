@@ -20,13 +20,13 @@ sSTRl(con_meinfo_snip, con_snip_sizeof(5));
 #define _MEINFO_POLARITY DICT_ID_MAKE1_8("M4E_POLR")
 
 static Container_5 meinfo_con = { 
-    .repeats   = 1, 
-    .nitems_lo = 5, 
-    .items     = { { .dict_id.num = _MEINFO_NAME,  .separator = ","               }, 
-                   { .dict_id.num = _MEINFO_START, .separator = ","               }, 
-                   { .dict_id.num = _MEINFO_DELTA, .separator = { CI0_INVISIBLE } }, // MEINFO_END - (MEINFO_START + SVLEN) - calculated but not reconstructed
-                   { .dict_id.num = _MEINFO_END,   .separator = ","               }, 
-                   { .dict_id.num = _MEINFO_POLARITY                              } }
+    .repeats = 1, 
+    .n_items = 5, 
+    .items   = { { .dict_id.num = _MEINFO_NAME,  .separator = ","               }, 
+                 { .dict_id.num = _MEINFO_START, .separator = ","               }, 
+                 { .dict_id.num = _MEINFO_DELTA, .separator = { CI0_INVISIBLE } }, // MEINFO_END - (MEINFO_START + SVLEN) - calculated but not reconstructed
+                 { .dict_id.num = _MEINFO_END,   .separator = ","               }, 
+                 { .dict_id.num = _MEINFO_POLARITY                              } }
 };
 
 void vcf_me_zip_initialize (void)
@@ -125,13 +125,13 @@ void vcf_seg_melt_ADJRIGHT (VBlockVCFP vb, ContextP ctx, STRp(adjright_str))
 void vcf_seg_melt_INTERNAL (VBlockVCFP vb, ContextP ctx, STRp(internal))
 {
     Container_2 con = {
-        .repeats   = 1,
-        .nitems_lo = 2,
-        .items     = { { .dict_id.num = DICT_ID_MAKE1_8("I0N_GENE"), .separator = "," },
-                       { .dict_id.num = DICT_ID_MAKE1_8("I1N_DESC")                   } }
+        .repeats = 1,
+        .n_items = 2,
+        .items   = { { .dict_id.num = DICT_ID_MAKE1_8("I0N_GENE"), .separator = "," },
+                     { .dict_id.num = DICT_ID_MAKE1_8("I1N_DESC")                   } }
     };    
 
-    seg_struct (VB, ctx, &con, STRa(internal), NULL, internal_len, true);
+    seg_struct (VB, ctx, &con, STRa(internal), NULL, internal_len, true, 0);
 }
 
 static bool vcf_seg_melt_DIFF_arr (VBlockP vb, ContextP ctx, STRp(diff_arr), uint32_t repeat)
@@ -146,11 +146,11 @@ static bool vcf_seg_melt_DIFF_arr (VBlockP vb, ContextP ctx, STRp(diff_arr), uin
 void vcf_seg_melt_DIFF (VBlockVCFP vb, ContextP ctx, STRp(diff))
 {
     Container_2 con = {
-        .repeats   = 1,
-        .nitems_lo = 2,
-        .items     = { { .dict_id.num = DICT_ID_MAKE1_8("D0FF_VAL"), .separator = ":" },
-                       { .dict_id.num = DICT_ID_MAKE1_8("D1FF_ARR")                   } }
+        .repeats = 1,
+        .n_items = 2,
+        .items   = { { .dict_id.num = DICT_ID_MAKE1_8("D0FF_VAL"), .separator = ":" },
+                     { .dict_id.num = DICT_ID_MAKE1_8("D1FF_ARR")                   } }
     };    
 
-    seg_struct (VB, ctx, &con, STRa(diff), (SegCallback[]){ 0, vcf_seg_melt_DIFF_arr }, diff_len, true);
+    seg_struct (VB, ctx, &con, STRa(diff), (SegCallback[]){ 0, vcf_seg_melt_DIFF_arr }, diff_len, true, CALLBACKS_ALWAYS_SUCCEED);
 }

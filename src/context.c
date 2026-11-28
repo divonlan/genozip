@@ -322,7 +322,7 @@ static WordIndex ctx_commit_node (VBlockP vb, ContextP zctx, ContextP vctx, STRp
 
 // Seg: inserts snip into the hash, nodes and dictionary, if it was not already there, and returns its node index.
 // Does NOT add the word index to b250.
-WordIndex ctx_create_node_do (VBlockP vb, ContextP vctx, STR𐤐(snip), bool *restrict is_new/*optional out*/)
+WordIndex ctx_create_node_do (VBlockP vb, ContextP vctx, STR𐤐(snip), bool *RESTRICT is_new/*optional out*/)
 {
     ASSERTNOTNULL (vctx);
     ASSERT (vctx->dict_id.num, "vctx has no dict_id (did_i=%u)", (unsigned)(vctx - vb->ca.contexts));
@@ -396,8 +396,8 @@ WordIndex ctx_create_node_do (VBlockP vb, ContextP vctx, STR𐤐(snip), bool *re
 
 done:
     if (HAS_DEBUG_SEG(vctx)) { 
-        if (snip) iprintf ("create_node: %s %s(%u): snip=%s snip_len=%u node_index=%d\n",  LN_NAME, vctx->tag_name, vctx->did_i, str_snip, snip_len, node_index);
-        else      iprintf ("create_node: %s %s(%u): snip=NULL snip_len=0 node_index=%d\n", LN_NAME, vctx->tag_name, vctx->did_i, node_index);
+        if (snip) iprintf ("create_node: %s %s(%u): snip=%s snip_len=%u node_index=%d\n",  LN_NAME, vctx->tag_name, (unsigned)vctx->did_i, str_snip, snip_len, node_index);
+        else      iprintf ("create_node: %s %s(%u): snip=NULL snip_len=0 node_index=%d\n", LN_NAME, vctx->tag_name, (unsigned)vctx->did_i, node_index);
     }
 
     return node_index;
@@ -440,7 +440,7 @@ void ctx_decrement_count (VBlockP vb, ContextP ctx, WordIndex node_index)
     ASSSEG (node_index < (WordIndex)ctx->counts.len32, "node_index=%d out of range %s.count.len=%"PRIu64, 
             node_index, ctx->tag_name, ctx->counts.len);
 
-    uint32_t *restrict count_p = B32(ctx->counts, node_index);
+    uint32_t *RESTRICT count_p = B32(ctx->counts, node_index);
 
     if (node_index < 0) return; // WORD_INDEX_EMPTY or WORD_INDEX_MISSING
      
@@ -584,7 +584,7 @@ void ctx_clone (VBlockP vb)
 
 static void ctx_initialize_ctx (ContextArrayP ca, Did did_i, DictId dict_id, STRp(tag_name))
 {
-    ASSERT (did_i < MAX_DICTS, "did_i=%u ∉ [0,%u]", did_i, MAX_DICTS-1);
+    ASSERT (did_i < NUM_DICTS, "did_i=%u ∉ [0,%u]", did_i, NUM_DICTS-1);
 
     ContextP ctx = &ca->contexts[did_i];
     
@@ -716,8 +716,8 @@ ContextP ctx_get_existing_zctx (DictId dict_id)
 
 static ContextP ctx_add_new_zf_ctx_do (STRp (tag_name), DictId dict_id, Did st_did_i, bool is_stats_parent)
 {
-    ASSERT (z_file->ca._num_contexts+1 < MAX_DICTS, // load num_contexts - this time with mutex protection - it could have changed
-            "z_file has more dict_id types than MAX_DICTS=%u", MAX_DICTS);
+    ASSERT (z_file->ca._num_contexts+1 < NUM_DICTS, // load num_contexts - this time with mutex protection - it could have changed
+            "z_file has more dict_id types than NUM_DICTS=%u", NUM_DICTS);
 
     decl_zctx(z_file->ca._num_contexts);
     zctx->did_i           = z_file->ca._num_contexts; 
@@ -938,7 +938,7 @@ static inline bool vctx_needs_merge (VBlockP vb, ContextP vctx)
 // run by the vb_i=1 thread
 static void ctx_set_vb_1_pending_merges (VBlockP vb)
 {
-    int8_t vb_1_merges_needed[MAX_DICTS] = {};
+    int8_t vb_1_merges_needed[NUM_DICTS] = {};
 
     // set alias count to the number of vctxs which have nodes that map to this zctx
     for_vctx_that (vctx_needs_merge (vb, vctx)) 
@@ -946,7 +946,7 @@ static void ctx_set_vb_1_pending_merges (VBlockP vb)
 
     // set vb_1_pending_merges - other VBs can merge only with this number of VB merges has occurred
     // note: for contexts where no vb=1 merge is needed, this updates vb_1_pending_merges from -1 to 0, allowing other threads to proceed
-    for (Did did_i=0; did_i < MAX_DICTS; did_i++)
+    for (Did did_i=0; did_i < NUM_DICTS; did_i++)
         store_release (ZCTX(did_i)->vb_1_pending_merges, vb_1_merges_needed[did_i]); 
 }
 
@@ -1160,7 +1160,7 @@ void ctx_merge_in_vb_ctx (VBlockP vb)
     }
 
     if (vb->vblock_i == 1) 
-        for (Did did_i=0; did_i < MAX_DICTS; did_i++)
+        for (Did did_i=0; did_i < NUM_DICTS; did_i++)
             ASSERT (!ZCTX(did_i)->vb_1_pending_merges, "Expecting %s[%u].vb_1_pending_merges=%u to be 0", ZCTX(did_i)->tag_name, did_i, ZCTX(did_i)->vb_1_pending_merges);
 
     COPY_TIMER (ctx_merge_in_vb_ctx);
@@ -1187,13 +1187,13 @@ Did ctx_get_unmapped_existing_did_i (ConstContextArrayP ca, DictId dict_id)
     if (ca->ctx_index.len && 
         (ent = binary_search (ctx_did_i_search, ContextIndex, ca->ctx_index, dict_id.num))) {
         
-        if (!IN_RANGE((int16_t)ent->did_i, 0, ca->ctx_index.len32)) {
+        if (ent->did_i >= ca->ctx_index.len32) {
             printf ("ctx_index (mapping dict_id->did_i sorted by dict_id.num). len=%"PRIu64" :", ca->ctx_index.len);
             
             for_buf2 (ContextIndex, ci, i, ca->ctx_index)
-                printf ("[%u] dict_id=%s (%"PRIu64") did_i=%u\n", i, dis_dict_id(ci->dict_id).s, ci->dict_id.num, ci->did_i);
+                printf ("[%u] dict_id=%s (%"PRIu64") did_i=%u\n", i, dis_dict_id(ci->dict_id).s, ci->dict_id.num, (unsigned)ci->did_i);
             
-            ABORT ("did_i=%d ∉ [0,ctx_index.len=%u). dict_id=%s", ent->did_i, ca->ctx_index.len32, dis_dict_id (dict_id).s); 
+            ABORT ("did_i=%u ∉ [0,ctx_index.len=%u). dict_id=%s", ent->did_i, ca->ctx_index.len32, dis_dict_id (dict_id).s); 
         }
 
         return ent->did_i;
@@ -1219,8 +1219,8 @@ ContextP ctx_get_unmapped_ctx (ContextArrayP ca, DataType dt, DictId dict_id, ST
     ContextP ctx = &ca->contexts[ca->_num_contexts]; 
 
     //iprintf ("New context: dict_id=%s in did_i=%u \n", dis_dict_id (dict_id).s, did_i);
-    ASSERT (ca->_num_contexts < MAX_DICTS, "cannot create a context for %.*s (dict_id=%s) because number of dictionaries would exceed MAX_DICTS=%u", 
-            tag_name_len, tag_name, dis_dict_id (dict_id).s, MAX_DICTS);
+    ASSERT (ca->_num_contexts < NUM_DICTS, "cannot create a context for %.*s (dict_id=%s) because number of dictionaries would exceed NUM_DICTS=%u", 
+            tag_name_len, tag_name, dis_dict_id (dict_id).s, NUM_DICTS);
 
     ctx_initialize_ctx (ca, ca->_num_contexts, dict_id, STRa(tag_name));
 
@@ -1233,7 +1233,7 @@ ContextP ctx_get_unmapped_ctx (ContextArrayP ca, DataType dt, DictId dict_id, ST
 
 void ca_init_d2d_map (ContextArrayP ca)
 {
-    memset (ca->d2d_map, 0xff, sizeof (ca->d2d_map)); // DID_NONE
+    memset (ca->d2d_map, 0xff, sizeof (ca->d2d_map)); // _BitInt logic will make these 0xffff entries appear as DID_NONE
 }
 
 // called from seg_all_data_lines (ZIP) and ctx_piz_initialize_zctxs (PIZ) to initialize all
@@ -1251,7 +1251,7 @@ void ctx_initialize_predefined_ctxs (DataType dt)
 
     ConstBufferP aliases = aliases_get(); // NULL if no aliases
     Did alias_dids[aliases->len+1]; // entry i corresponds to alias i (+1 just to avoid array of length 0 which causes an error with -fsanitize=undefined)
-    memset (alias_dids, 0xff, sizeof (alias_dids)); // initialize to DID_NONE to detect duplicates
+    memset (alias_dids, 0xff, sizeof (alias_dids)); // initialize to DID_NONE to detect duplicates (_BitInt logic will make these 0xffff entries appear as DID_NONE)
 
     for (Did did_i=0; did_i < dt_fields[dt].num_fields; did_i++) {
         DictId dict_id = dt_fields[dt].predefined[did_i].dict_id;
@@ -1549,7 +1549,8 @@ static void ctx_show_counts (ContextP zctx)
     if (!maybe_longr)
         qsort (counts, counts_len, sizeof (ShowCountsEnt), show_counts_cmp);
 
-    iprintf ("\nShowing counts of %s (did_i=%u). Occurances=%"PRIu64" Snips=%u\n", ctx_tag_name_ex (zctx).s, zctx->did_i, sum_count, (unsigned)counts_len);    
+    iprintf ("\nShowing counts of %s (did_i=%u). Occurances=%"PRIu64" Snips=%u\n", 
+             ctx_tag_name_ex (zctx).s, (unsigned)zctx->did_i, sum_count, (unsigned)counts_len);    
 
     if (sum_count)
         for (uint32_t i=0; i < counts_len; i++) {            
@@ -1795,8 +1796,8 @@ StrText ctx_tag_name_ex (ConstContextP ctx)
 // rolls back a context to the rollback point registered in ctx_set_rollback
 void ctx_rollback (VBlockP vb, ContextP ctx, bool override_id)
 {
-    ASSERT (override_id || ctx->rback.id == vb->rback_id, "Expected ctx->rback.id=%d == vb->rback_id=%d", 
-            ctx->rback.id, vb->rback_id);
+    ASSERT (override_id || ctx->rback.id == vb->rback_id, "%s: Expected %s->rback.id=%d == vb->rback_id=%d", 
+            LN_NAME, ctx->tag_name, ctx->rback.id, vb->rback_id);
              
     if (HAS_DEBUG_SEG(ctx)) 
         iprintf ("%s: ctx_rollback: %s: rolling back b250=%u nodes=%u\n", VB_NAME, ctx->tag_name, 

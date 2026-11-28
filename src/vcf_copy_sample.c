@@ -82,7 +82,7 @@ bool vcf_seg_copy_one_sample (VBlockVCFP vb, ZipDataLineVCF𐤐 dl, ContextP *ct
         success = true;
 
         // update txt_len for all subfields
-        str_split (sample, sample_len, con_nitems (format) - 1, ':', sf, false);
+        str_split (sample, sample_len, format->n_items - 1, ':', sf, false);
 
         for (uint32_t i=0; i < n_sfs; i++) {
             // account for subfields
@@ -181,16 +181,12 @@ SPECIAL_RECONSTRUCTOR_DT (vcf_piz_special_COPY_SAMPLE)
 
         ContainerP con = vb->con_stack[vb->con_stack_len-1].con;
 
-        str_split (recon, BAFTtxt - recon, con_nitems(con)-1, ':', sf, false);
+        str_split (recon, BAFTtxt - recon, con.h->n_items - 1, ':', sf, false);
 
-        for (int i=0; i  < n_sfs; i++) {
-            ContextP item_ctx = !con.h->items[i+1].dict_id.num      ? NULL // note: +1 bc first con element in VCF_COPY_SAMPLE
-                              : con.h->items[i+1].did_i_small < 255 ? CTX(con.h->items[i+1].did_i_small)
-                              :                                       ECTX(con.h->items[i+1].dict_id);
-
-            set_last_txt_(item_ctx->did_i, sfs[i], sf_lens[i]);
-
-            switch (item_ctx->did_i) {
+        for (int i=0; i < n_sfs; i++) {
+            Did did_i = con.h->items[i+1].did_i; // +1 bc first con element in VCF_COPY_SAMPLE
+            
+            switch (did_i) {
                 case FORMAT_GT: // handle GT for INFO_SF: logic simlar to vcf_piz_container_cb
                     vcf_piz_GT_update_other_fields (vb, sfs[i]);
                     break;
@@ -199,9 +195,9 @@ SPECIAL_RECONSTRUCTOR_DT (vcf_piz_special_COPY_SAMPLE)
                     if (!IS_PERIODi(sf,i)) {
                         int64_t dp;
                         ASSPIZ (str_get_int (STRi(sf,i), &dp), "Expecting FORMAT/DP to be an integer: %.*s", STRfi(sf,i));
-                        ctx_set_last_value_in_sample (VB, item_ctx, dp);
+                        ctx_set_last_value_in_sample (VB, CTX(FORMAT_DP), dp);
                     }
-                    // fallthrough
+                    [[fallthrough]];
 
                 case FORMAT_SB:
                 case FORMAT_PS:
@@ -211,6 +207,8 @@ SPECIAL_RECONSTRUCTOR_DT (vcf_piz_special_COPY_SAMPLE)
 
                 default: {}
             }
+
+            set_last_txt_(did_i, sfs[i], sf_lens[i]);
         }
     }
 
