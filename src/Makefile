@@ -421,12 +421,12 @@ else ifdef arm64
 	CFLAGS   += -DZ7_LZMA_DEC_OPT
 	CXXFLAGS += -DLIBBSC_ALLOW_UNALIGNED_ACCESS  
 
-# 	ifdef conda # we can't yet compile igzip .S on conda - appears to be some Assembler syntax difference between the versions of clang
-# 		C_SRCS += \
-# 			igzip/noarch/igzip_base_aliases.c igzip/proc_heap_base.c igzip/noarch/crc_base_aliases.c
+	ifdef conda # we can't yet compile igzip .S on conda - appears to be some Assembler syntax difference between the versions of clang
+		C_SRCS += \
+			igzip/noarch/igzip_base_aliases.c igzip/proc_heap_base.c igzip/noarch/crc_base_aliases.c
 
-# 		CFLAGS += -Iigzip/noarch
-# 	else
+		CFLAGS += -Iigzip/noarch
+	else
 		C_SRCS += \
 			igzip/aarch64/crc_aarch64_dispatcher.c igzip/aarch64/igzip_multibinary_aarch64_dispatcher.c \
 			igzip/proc_heap_base.c
@@ -445,7 +445,7 @@ else ifdef arm64
 			igzip/aarch64/crc_multibinary_arm.S 
 
 		SFLAGS += -Iigzip/aarch64
-# 	endif
+	endif
 	
 else # another CPU
 	C_SRCS += \
