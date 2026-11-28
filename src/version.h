@@ -1,4 +1,4 @@
-#define GENOZIP_CODE_VERSION "15.0.101"
+#define GENOZIP_CODE_VERSION "15.0.100"
 // ⇑ MUST be first line, analyzed by scripts, incremented by increment-version.sh ⇑
 
 #pragma once
