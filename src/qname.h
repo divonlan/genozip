@@ -23,6 +23,8 @@ typedef packed_enum {
     QF2_ILLUM_2bc, QF2_ILLUM_1bc, QF2_ILLUM_0, QF2_ILLUM_00, QF2_ULTIM_0, 
     // MGI flavors
     QF_MGI_NEW6, QF_MGI_NEW7, QF_MGI_NEW8, QF_MGI_SAP8, QF_MGI_MFT, QF_MGI_varlen, QF_MGI_R6, QF_MGI_die6, QF_MGI_R7, QF_MGI_R8, QF_MGI_R8_1bc, QF_MGI_R8_2bc, QF_MGI__varlen, QF_MGI_Rgs8, QF_MGI_Rgs8FQ, QF_MGI_7,
+    // MGI CycloneSEQ (long reads)
+    QF_CYCLONE,
     // PacBio flavors 
     QF_PACBIO_3, QF_PACBIO_rng, QF_PACBIO_lbl, QF_PACBIO_pln, QF_ONSO,
     // Nanopore flavors

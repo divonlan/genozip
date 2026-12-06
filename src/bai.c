@@ -1192,7 +1192,7 @@ void bai_show (rom filename)
 
     if ((IS_BAI && memcmp (bai, BAI_MAGIC, STRLEN(BAI_MAGIC)))
     ||  (IS_TBI && memcmp (bai, TBI_MAGIC, STRLEN(TBI_MAGIC))))
-        ABORTINP ("%s: bad magic: not a %s file", filename, IS_BAI?"BAI":"TBI");
+        ABORTINP (_ERR "%s: bad magic: not a %s file", filename, IS_BAI?"BAI":"TBI");
 
     // handle TBI header
     if (IS_TBI) {

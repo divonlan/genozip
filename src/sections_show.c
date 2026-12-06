@@ -587,16 +587,16 @@ void sections_show_header (SectionHeaderUnionP header,
     RESTORE_FLAG (quiet);
     ASSERTNOTNULL (z_file);
     
-    SectionHeaderGenozipHeader header;
-
-    TEMP_FLAG (show_headers, false); // avoid showing the genozip header twice 
-    TEMP_FLAG (genocat_no_reconstruct, 1);
-    zfile_read_genozip_header (&header, HARD_FAIL); // also sets z_file->genozip_ver
-    RESTORE_FLAG (show_headers);
-    RESTORE_FLAG (genocat_no_reconstruct);
+    SectionHeaderGenozipHeader header = {};
 
     // normal --show-headers - go by the section list
     if (!flag.force) {
+        TEMP_FLAG (show_headers, false); // avoid showing the genozip header twice 
+        TEMP_FLAG (genocat_no_reconstruct, 1);
+        zfile_read_genozip_header (&header, HARD_FAIL); // also sets z_file->genozip_ver
+        RESTORE_FLAG (show_headers);
+        RESTORE_FLAG (genocat_no_reconstruct);
+
         for_buf2 (SectionEnt, sec, sec_i, z_file->section_list)
             if (flag.show_headers && is_show_header (sec->st, sec_i, DICT_ID_NONE)) {                
                 header = zfile_read_section_header (evb, sec, SEC_NONE).genozip_header;
@@ -608,6 +608,9 @@ void sections_show_header (SectionHeaderUnionP header,
 
     // --show-headers --force - search for actual headers in case of file corruption
     else {
+        z_file->genozip_ver = code_version();
+        iprintf (_FYI " Forced reading without sections list: guessing version is %s", STRver(z_file->genozip_ver).s);
+
         file_seek (z_file, 0, SET, READ, HARD_FAIL);
         uint64_t gap; // gap before section
         uint64_t accumulated_gap = 0;

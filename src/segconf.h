@@ -24,8 +24,8 @@
 
 #define MAX_SEGCONF_LINES 1000 // max lines tested in segconf (even if VB is large e.g. due to reading full MGZIP block)
 
-typedef packed_enum { TECH_NONE=-1, TECH_ANY=-2, TECH_CONS=-3, TECH_NCBI=-4, TECH_UNKNOWN=0,   TECH_ILLUMINA, TECH_PACBIO, TECH_NANOPORE,     TECH_LS454, TECH_MGI,   TECH_IONTORR, TECH_HELICOS, TECH_ULTIMA, TECH_SINGULAR, TECH_ELEMENT, TECH_ONSO, TECH_CAPILLARY, TECH_SOLID, TECH_SIKUN, NUM_TECHS } SeqTech;
-#define TECH_NAME   {                                                            "Unknown_tech",   "Illumina",    "PacBio",    "Oxford_Nanopore", "LS454",    "MGI_Tech", "IonTorrent", "Helicos",    "Ultima",    "Singular",    "Element",    "Onso",    "Capillary",    "SOLiD",    "Sikun"               }
+typedef packed_enum { TECH_NONE=-1, TECH_ANY=-2, TECH_CONS=-3, TECH_NCBI=-4, TECH_UNKNOWN=0,   TECH_ILLUMINA, TECH_PACBIO,     TECH_NANOPORE, TECH_LS454, TECH_MGI,   TECH_IONTORR, TECH_HELICOS, TECH_ULTIMA, TECH_SINGULAR, TECH_ELEMENT, TECH_ONSO, TECH_CAPILLARY, TECH_SOLID, TECH_SIKUN, TECH_CYCLONE, NUM_TECHS } SeqTech;
+#define TECH_NAME   {                                                            "Unknown_tech",   "Illumina",    "PacBio", "Oxford_Nanopore", "LS454",       "MGI_Tech", "IonTorrent", "Helicos",    "Ultima",    "Singular",    "Element",    "Onso",    "Capillary",    "SOLiD",    "Sikun",    "Cyclone",           }
 #define TECH(x) (segconf.tech == TECH_##x)
 
 typedef packed_enum { SQT_UNKNOWN, SQT_NUKE, SQT_AMINO } SeqType;
@@ -368,6 +368,7 @@ typedef struct __attribute__((gcc_struct)) {
     // These fields can get evicted out of all cache levels during the bulk of the zip/piz time
     // ‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾ 
     // General (only beginning or end of execution)
+    bool uses_reference;                 // compression uses reference
     bool qname_barcode2_is_alias[NUM_QTYPES];   // qname has two barcodes which are aliases
 
     // SAM/BAM (only beginning or end of execution)

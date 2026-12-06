@@ -398,7 +398,7 @@ void txtfile_discover_specific_gz (FileP file)
 
     // for regulars files, we already skipped 0 size files. This can happen in STDIN
     else if (status == GZ_SUCCESS && file->gz_data.uncomp_len == 0)
-        ABORTINP ("No data exists in input file %s", file->name ? file->name : FILENAME_STDIN);
+        ABORTINP (_ERR "No data exists in input file %s", file->name ? file->name : FILENAME_STDIN);
     
     // case: this is non-BGZF GZIP format: test for one of the FASTQ codec. Run after segconf.
     else if (status == GZ_IS_OTHER_FORMAT && file->data_type == DT_FASTQ) {      

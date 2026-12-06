@@ -897,6 +897,8 @@ void sam_segconf_finalize (VBlockP vb_)
         stats_add_one_program (_S("AGeNT_Trimmer")); // note: Trimmers adds the fields to the FASTQ file (as SAUX), and copied to BAM with eg bwa mem -C, so no @PG line
     }
 
+    segconf.uses_reference = IS_REF_LOADED_ZIP; // even if aligner is not used
+    
     // cases where aligner is available (note: called even if reference is not loaded, so that it errors in segconf_calculate)
     if (  flag.best 
        || flag.deep 

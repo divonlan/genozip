@@ -885,6 +885,21 @@ static QnameContainer con_nanopore_ext = {
 };
 #define PX_nanopore_ext { "", "-", "-", "-", "-", "_", "" }
 
+// example: @250F500490011_1_180_22_2553425_104651_3_18.72
+static QnameContainer con_cyclone = {
+    .repeats             = 1,
+    .n_items             = 9,
+    .items               = { { .dict_id = { _SAM_Q0NAME }, .separator = "_" },
+                             { .dict_id = { _SAM_Q1NAME }, .separator = "_" }, 
+                             { .dict_id = { _SAM_Q2NAME }, .separator = "_" }, // bucket ∈ [1,256]
+                             { .dict_id = { _SAM_Q3NAME }, .separator = "_" }, // monotonically increasing within bucket
+                             { .dict_id = { _SAM_Q4NAME }, .separator = "_" }, // monotonically increasing within bucket
+                             { .dict_id = { _SAM_Q5NAME }, .separator = "_" },
+                             { .dict_id = { _SAM_Q6NAME }, .separator = "_" },
+                             { .dict_id = { _SAM_Q7NAME }, .separator = "." },
+                             { .dict_id = { _SAM_Q8NAME }                   } }
+};
+
 
 // examples: 01_01_01__R__97_1_1__CATCATCC_AACGTGAT_AACGTGAT__TTAAGCTACT__231201Aa_TCATTCCT+AATGCCTG
 //           01_01_01__T__1_1_1__CATTCCTA_AACGTGAT_AACGTGAT__AACTACCCGT__231201Aa_TCATTCCT+AATGCCTG
@@ -1214,6 +1229,8 @@ static QnameFlavorStruct qf[] = {
 /*  mate    id             name             example                                       tech           fq_qname1_tech  only_q con_template        validate_func  canon #sp integer_items       numeric_items   in-local            hex_items       srt ord1,2 rng    sqln bc1 bc2 cb1 cb2 len px_strs           */
     {},  { QF_NANOPORE_ext,"Nanopore-ext",  { "2a228edf-d8bc-45d4-9c96-3d613b8530dc_Basecall_2D_000_template" },
                                                                                           TECH_NANOPORE, TECH_NCBI,    QANY,   &con_nanopore_ext,   no_validate,    0,   5,  {-1},               {0,1,2,3,4,-1}, {0,1,2,3,4,-1},     {0,1,2,3,4,-1}, 0,  -1,-1, -1,-1, -1,  -1, -1, -1, -1, 0,  PX_nanopore_ext   },
+         { QF_CYCLONE,     "Cyclone",       { "@250F500490011_1_180_22_2553425_104651_3_18.72" },   
+                                                                                          TECH_CYCLONE,  TECH_NCBI,    QANY,   &con_cyclone,        no_validate,    0,   8,  {1,2,3,4,5,6,7,8,-1},{-1},          {2,3,4,5,6,7,8},    {-1},           0,  -1,-1, -1,-1, -1,  -1, -1, -1, -1                        }, // 15.0.102
     {},  { QF_BAMSURGEON,  "BamSurgeon",    { "22:33597495-34324994_726956_727496_0:0:0_0:0:0_2963e" },   
                                                                                           TECH_UNKNOWN,  TECH_NCBI,    QANY,   &con_bamsurgeon,     no_validate,    0,   7,  {1,2,3,4,7,-1},     {-1},           {1,3,7,-1},         {7,-1},         0,  1,3,   2,4,   -1,  -1, -1, -1, -1,                       },
     // NCBI QNAMEs - no mate, as mate is part of QNAME2 in this case

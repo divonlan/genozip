@@ -725,7 +725,7 @@ GzStatus mgzip_read_block_no_bsize (FileP file, bool discovering, Codec codec)
         }
 
         else 
-            ABORTINP ("%s is truncated mid-way through %s block. " _TIP "If this is expected, use --truncate to discard the final partial %s block", 
+            ABORTINP (_ERR "%s is truncated mid-way through %s block. " _TIP "If this is expected, use --truncate to discard the final partial %s block", 
                       txt_name, codec_name (codec), codec_name (codec));
     }
 
@@ -920,7 +920,7 @@ GzStatus mgzip_read_block_with_bsize (FileP file, bool discovering, Codec codec)
             }   
             
             else
-                ABORTINP ("%s is truncated mid-way through BGZF block. " _TIP "If this is expected, use --truncate to discard the final partial BGZF block", txt_name);
+                ABORTINP (_ERR "%s is truncated mid-way through BGZF block. " _TIP "If this is expected, use --truncate to discard the final partial BGZF block", txt_name);
 
         default:
             ABORT ("Unexpected ret=%s", gzstatus_name (ret));
@@ -1294,7 +1294,7 @@ static void bgzf_show_compress (VBlockP vb, int32_t gz_blk_i/*# of block in file
 static void bgzf_failed_exact_verification (void)
 {
     if (flag.bgzf == BGZF_EXACT_STRICT) 
-        ABORTINP ("%s %s (technical details: library=%s) %s", 
+        ABORTINP (_ERR "%s %s (technical details: library=%s) %s", 
                   z_file->basename, NON_EXACT_ERROR, bgzf_lib_name_level (txt_file->mgzip_flags).s, WEBSITE_GZ);
 
     flag.bgzf = BGZF_EXACT_FAILED; // no point continuing to test + avoid full-file verification and error message

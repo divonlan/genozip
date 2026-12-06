@@ -821,7 +821,7 @@ FileP file_open_z_read (rom filename)
                             : cause==2 ? "file is empty"
                             : cause==3 ? "file_seek failed"
                             : cause==4 ? "fread failed"
-                            : cause==5 ? "Not a valid genozip file (bad magic)"
+                            : cause==5 ? "Not a genozip file or file is truncated (bad magic)"
                             : cause==6 ? strerror (stat_errno)
                             : cause==7 ? "Not a regular file"
                             :            "no error";
@@ -845,8 +845,9 @@ FileP file_open_z_read (rom filename)
                 if (flag.validate == VLD_REPORT_VALID)
                     exit (EXIT_INVALID_GENOZIP_FILE); // exit quietly - with a return code indicating invalidity
                 else
-                    ABORTINP ("Cannot open %s: %s %s", disk_filename, cause_str,
-                              (cause==3 || cause==4) ? strerror(fail_errno) : "");
+                    ABORTINP (_ERR "Cannot open %s: %s %s%s", disk_filename, cause_str,
+                              (cause==3 || cause==4) ? strerror(fail_errno) : "",
+                              (cause==5 && IS_SHOW_HEADERS && !flag.force) ? "\n"_TIP"use --force to show sections without reading genozip header" : "");
             }
         }
         

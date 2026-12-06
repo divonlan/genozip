@@ -481,54 +481,8 @@ rom arch_get_os (void)
     return os;
 }
 
-// true if an environment variable exists with a name that starts with prefix
-#ifdef __linux__
-static bool has_env_prefix (rom prefix)
-{
-    extern char **environ;
-    if (!environ) return false;
-
-    size_t prefix_len = strlen (prefix);
-    for (char **env=environ; *env; env++) 
-        if (!strncmp (*env, prefix, prefix_len)) 
-            return true;
-    return false;
-}
-#endif    
-
 #define HAS(e) ({ rom val=getenv(e); val && val[0]; })
-
-rom arch_get_scheduler (void)
-{
-    static rom sched = NULL;
-
-#ifdef __linux__
-    DO_ONCE sched = 
-           // Traditional HPC Schedulers
-          (HAS("CONDOR_JOB_ID") || HAS("_CONDOR_JOB_PIDS"))    ? "htcondor"
-         : HAS("SLURM_JOB_ID")            ? "slurm"
-         : HAS("PBS_JOBID")               ? "pbs"
-         : HAS("LSB_JOBID")               ? "lsf"
-         : HAS("FLUX_JOB_ID")             ? "flux"
-         : HAS("COBALT_JOBID")            ? "cobalt"
-         : HAS("PJM_JOBID")               ? "pjm"
-         : has_env_prefix ("SGE_")        ? "sge"
-
-           // Orchestrators & Cloud Batch
-         :(HAS("BATCH_TASK_INDEX") || HAS("BATCH_TASK_COUNT")) ? "gcp-batch"
-         : HAS("KUBERNETES_SERVICE_HOST") ? "kubernetes"
-         : HAS("NOMAD_ALLOC_ID")          ? "nomad"
-         : HAS("AWS_BATCH_JOB_ID")        ? "aws-batch"
-         : HAS("AZ_BATCH_JOB_ID")         ? "azure-batch"
-         : HAS("RAY_JOB_ID")              ? "ray"
-
-           // Workflow Engines
-         : HAS("NXF_TASK_WORKDIR")        ? "nextflow"
-         : has_env_prefix ("SNAKEMAKE_")  ? "snakemake"  
-         : NULL;
-#endif
-        return sched;
-}
+extern bool has_env_prefix (rom prefix);
 
 // IaaS - Infrastructure as a Service
 rom arch_get_cloud (void)

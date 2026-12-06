@@ -816,8 +816,8 @@ static void zfile_read_genozip_header_handle_ref_info (ConstSectionHeaderGenozip
                     if (ref_filename) 
                         zfile_read_genozip_header_set_reference (h, ref_filename);
                     else 
-                        ABORTINP ("Please use --reference to specify the path to the reference file. Original path was: %.*s",
-                                REF_FILENAME_LEN, h->ref_filename);
+                        ABORTINP ("Use --reference to specify the path to the reference file. Original path was: %.*s",
+                                  REF_FILENAME_LEN, h->ref_filename);
                 }
                 FREE (ref_filename);
             }

@@ -72,7 +72,7 @@ int32_t generic_is_header_done (bool is_eof)
         TIP ("genozip doesn't recognize %s file's type, so it will be compressed as GENERIC. In the future, you may specify the type with \"--input <type>\".", txt_name);
 
     else 
-        ABORTINP ("to pipe data in, please use --input (or -i) to specify its type, which can be one of the following:\n%s", file_compressible_extensions (true).s);
+        ABORTINP ("to pipe data in, use --input (or -i) to specify its type, which can be one of the following:\n%s", file_compressible_extensions (true).s);
 
     return 0;
 }

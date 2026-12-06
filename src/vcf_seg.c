@@ -375,6 +375,8 @@ void vcf_segconf_finalize (VBlockP vb_)
     else if (segconf_has(INFO_SNVHPOL)) // isaac field
         TIP ("Compressing this particular %s using --reference could result in better compression", z_dt_name());
 
+    segconf.uses_reference = IS_REF_LOADED_ZIP; 
+
     // In case of dependency DAG: DP->(sum)AD->(mux)GT we can't have GT->(null)DP
     if (segconf.FMT_DP_method == BY_AD) segconf.use_null_DP_method = false;
 

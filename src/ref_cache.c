@@ -161,7 +161,7 @@ static RefCacheState ref_cache_handle_existing (uint64_t data_size,
     if (ALOAD (is_populated)) 
         return ref_cache_set_ready();
 
-    ABORTINP ("Another process pid=%u is populating the cache for this reference file but it appears\n"
+    ABORTINP (_ERR "Another process pid=%u is populating the cache for this reference file but it appears\n"
               "that that process has stalled. To resume using the cache, remove the abandoned cache from shared memory with:\n"
               "genocat%s --no-cache -e %s\n", creator_pid, flag.is_windows ? ".exe" : "", gref.filename);
     
@@ -599,14 +599,16 @@ static CACHE_ITERATOR_CB(do_remove)
     rom name;
 
 #ifdef USE_SYSV_SHM
-    ASSRET (shmctl (shmid, IPC_RMID, NULL) >= 0, false, _WRN "shmctl failed: %s", strerror (errno));
+    ASSRET (shmctl (shmid, IPC_RMID, NULL) >= 0, false, _WRN "%sFailed to unload reference file \"%s\": shmctl failed: %s",
+            IS_RM_CACHE ? "" : "Unloading long-unused reference: ", cache->ref_basename, strerror (errno));
 
     name = cache->ref_basename;
 
 #elif defined USE_POSIX_SHM
     StrText shm_name = ref_cache_posix_get_shm_name (cache_id);
 
-    ASSRET (!shm_unlink (shm_name.s), false, _WRN "shm_unlink (%s) failed: %s", shm_name.s, strerror (errno));    
+    ASSRET (!shm_unlink (shm_name.s), false, _WRN "%sFailed to unload reference file \"%s\": shm_unlink (%s) failed: %s",
+            IS_RM_CACHE ? "" : "Unloading long-unused reference: ", cache->ref_basename, shm_name.s, strerror (errno));    
     
     StrText registry_name = ref_cache_get_posix_shm_registry_name (shm_name.s);
     file_remove (registry_name.s, true);

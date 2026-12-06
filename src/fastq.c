@@ -452,7 +452,7 @@ void fastq_zip_after_compute (VBlockP vb)
     z_file->fq_num_nonbio          += VB_FASTQ->num_nonbio;
     global_num_consumed            += VB_FASTQ->num_consumed;
 
-    if (!flag.deep && !(IS_NONBIO(10xGen) && !IS_R2) && IS_REF_LOADED_ZIP) {
+    if (!flag.deep && !(IS_NONBIO(10xGen) && !IS_R2) && segconf.uses_reference) {
         DO_ONCE ref_verify_organism (vb);
     }
 
@@ -795,8 +795,14 @@ void fastq_segconf_finalize (VBlockP vb)
         flag.aligner_available = true;
 
     // cases where aligner is not available, despite setting in main_load_reference
-    if (segconf.is_long_reads) 
+    if (segconf.is_long_reads) {
         flag.aligner_available = false;
+
+        WARN_IF (flag.reference, _FYI "Reference file ignored%s: Genozip can't utilize reference files for compressing long-read FASTQs.",
+                 n_files > 1 ? " for this FASTQ" : "");
+    }
+    
+    segconf.uses_reference = flag.aligner_available; 
 
     if (codec_pacb_maybe_used (FASTQ_QUAL)) 
         codec_pacb_segconf_finalize (vb);

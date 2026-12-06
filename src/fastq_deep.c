@@ -451,7 +451,7 @@ ent_consumed_by_another_thread:
     // have the same (QNAME,SEQ,QUAL) or (QNAME,SEQ,0) hashes AND only one of the two corresponding SAM lines 
     // actually exists in the SAM file (if both existed in the SAM they would have been marked as Dup and not deeped). 
     // Therefore, both reads map to the single SAM line, and we don't know which is the true match. We have no choice but to abort.
-    ABORTINP ("Deep: We hit a rare edge case: two FASTQ reads: current FASTQ read %s and read %s/%u/%u (vb_size=%s)\n"
+    ABORTINP (_ERR "Deep: We hit a rare edge case: two FASTQ reads: current FASTQ read %s and read %s/%u/%u (vb_size=%s)\n"
               "map to the same SAM line (deep_hash=%016"PRIx64",%08x,%08x qtype=%s no_qual=%s).\n"
               "%sWorkaround: compress without using --deep.\n"
               "This_line:\nQNAME=\"%.*s\"\nSEQ  =\"%.*s\"\nQUAL =\"%.*s\"\n"
