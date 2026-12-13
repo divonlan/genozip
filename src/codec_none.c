@@ -38,6 +38,10 @@ COMPRESS (codec_none_compress)
 
 UNCOMPRESS (codec_none_uncompress)
 {
+    // security: prevent an attacker from building a .genozip file with compressed_len > uncompressed_len overflowing the heap allocation
+    ASSERT (uncompressed_len == compressed_len, "%s: ctx=%s name=%s: expecting uncompressed_len=%u == compressed_len=%u",
+            VB_NAME, ctx ? ctx->tag_name : "N/A", name, uncompressed_len, compressed_len);
+
     memcpy (uncompressed_buf->data, compressed, compressed_len);
 }
 

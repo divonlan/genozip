@@ -802,7 +802,7 @@ void fastq_segconf_finalize (VBlockP vb)
                  n_files > 1 ? " for this FASTQ" : "");
     }
     
-    segconf.uses_reference = flag.aligner_available; 
+    segconf.uses_reference = flag.aligner_available && IS_REF_LOADED_ZIP; 
 
     if (codec_pacb_maybe_used (FASTQ_QUAL)) 
         codec_pacb_segconf_finalize (vb);

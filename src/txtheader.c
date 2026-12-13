@@ -240,8 +240,8 @@ static rom txtheader_piz_get_filename_do (rom orig_name, rom prefix, rom out_dir
                             + EXT2_MATCHES_TRANSLATE (VCF,  VCF,   ".bcf")
                             + EXT2_MATCHES_TRANSLATE (ME23, VCF,   ".txt");
 
-    // case: new directory - take only the basename
-    if (dn_len) {
+    if (dn_len ||                 // case: new directory - take only the basename 
+        !is_orig_name_genozip) {  // case (security): orig_name comes from header->txt_filename: it is expected to be just a base name (no directory) but make sure of this, to prevent an attacker from creating a genozip file that can be reconstructed to an arbitrary path 
         orig_name = filename_base (orig_name, 0,0,0,0); 
         fn_len = strlen (orig_name);
     }

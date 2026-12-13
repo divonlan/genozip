@@ -6,7 +6,7 @@ fi
 
 # ------------------------------------------------------------------
 #   test.sh
-#   Copyright (C) 2019-2024 Genozip Limited. Patent Pending.
+#   Copyright (C) 2019-2026 Genozip Limited. Patent Pending.
 #   Please see terms and conditions in the file LICENSE.txt
 
 cleanup_cache()
@@ -3327,6 +3327,8 @@ inc() {
     GENOZIP_TEST=$((GENOZIP_TEST + 1)) 
 }
 
+source src/secure/test_FIRST.sh
+
 for GENOZIP_TEST in `seq $GENOZIP_TEST 200`; do 
 export GENOZIP_TEST="$GENOZIP_TEST" # needed in case GENOZIP_TEST in not already in the environment
 case $GENOZIP_TEST in
@@ -3398,25 +3400,26 @@ case $GENOZIP_TEST in
 65)  batch_user_message_permissions    ;;
 66)  batch_password_permissions        ;;
 67)  batch_developer_limitations       ;;
-68)  batch_licfile                     ;;
-69)  batch_genocat_backcomp_recon_plan ;;
-70)  batch_reference_backcomp          ;;
-71)  batch_v15_ref_interoperability    ;;
-72)  batch_real_world_backcomp latest  ;;
-73)  batch_real_world_backcomp 14.0.33 ;; 
-74)  batch_real_world_backcomp 13.0.21 ;; 
-75)  batch_real_world_backcomp 12.0.42 ;; 
-76)  batch_real_world_backcomp 11.0.11 ;; # note: versions must match VERSIONS in test/Makefile
-77)  batch_basic basic.vcf     latest  ;;
-78)  batch_basic basic.bam     latest  ;;
-79)  batch_basic basic.sam     latest  ;;
-80)  batch_basic basic.fq      latest  ;;
-81)  batch_basic basic.fa      latest  ;;
-82)  batch_basic basic.bed     latest  ;;
-83)  batch_basic basic.gvf     latest  ;;
-84)  batch_basic basic.gtf     latest  ;;
-85)  batch_basic basic.me23    latest  ;;
-86)  batch_basic basic.generic latest  ;;
+68)  batch_FIRST                       ;;
+69)  batch_licfile                     ;;
+70)  batch_genocat_backcomp_recon_plan ;;
+71)  batch_reference_backcomp          ;;
+72)  batch_v15_ref_interoperability    ;;
+73)  batch_real_world_backcomp latest  ;;
+74)  batch_real_world_backcomp 14.0.33 ;; 
+75)  batch_real_world_backcomp 13.0.21 ;; 
+76)  batch_real_world_backcomp 12.0.42 ;; 
+77)  batch_real_world_backcomp 11.0.11 ;; # note: versions must match VERSIONS in test/Makefile
+78)  batch_basic basic.vcf     latest  ;;
+79)  batch_basic basic.bam     latest  ;;
+80)  batch_basic basic.sam     latest  ;;
+81)  batch_basic basic.fq      latest  ;;
+82)  batch_basic basic.fa      latest  ;;
+83)  batch_basic basic.bed     latest  ;;
+84)  batch_basic basic.gvf     latest  ;;
+85)  batch_basic basic.gtf     latest  ;;
+86)  batch_basic basic.me23    latest  ;;
+87)  batch_basic basic.generic latest  ;;
 * ) break; # break out of loop
 
 esac
