@@ -164,12 +164,12 @@ in enforcing Licensor’s rights under this Section.
    a. At activation time: activation information provided by you and details about your hardware,
 operating system and IP address.
 
-   b. Telemetry Service: For paid and Evaluation licenses, telemetry is opt‑in. For Student
-licenses, telemetry is always enabled. When a file is compressed, a log record is transmitted
-containing aggregate statistical information about the compression algorithms' performance and
-associated metadata. For illustrative examples of the types of data collected, please visit: 🌐
-https://genozip.com/telemetry. The content of that webpage is provided for informational purposes
-only and does not form part of this License.
+   b. Telemetry Service: For paid and Evaluation licenses, telemetry is opt‑in. For students,
+telemetry is always enabled. When a file is compressed, a log record is transmitted containing
+aggregate statistical information about the compression algorithms' performance and associated
+metadata. For illustrative examples of the types of data collected, please visit: 🌐 https:/
+/genozip.com/telemetry. The content of that webpage is provided for informational purposes only and
+does not form part of this License.
 
 6. Product Communications. Licensor may send You low-frequency product updates and announcement
 emails related to Genozip. You may opt out of marketing-specific communications at any time via the
@@ -244,5 +244,5 @@ STATED REMEDY FAILS OF ITS ESSENTIAL PURPOSE.
 
 END OF TERMS AND CONDITIONS
 
-Genozip license version: 15.0.101
+Genozip license version: 15.0.102
 

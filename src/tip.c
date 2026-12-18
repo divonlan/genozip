@@ -56,7 +56,7 @@ void tip_print_genozip (void)
         valid_tips[n++] = _TIP "Use --password=𝑝𝑎𝑠𝑠𝑤𝑜𝑟𝑑 to also encrypt the data. " WEBSITE_ENCRYPTION "\n";
     }
 
-    if (!(E(SAM) || E(BAM) || E(VCF) || E(BCF)) && (license_is_academic() || license_is_eval()))
+    if (!(E(SAM) || E(BAM) || E(VCF) || E(BCF)) && license_is_academic())
         valid_tips[n++] = "Please take a moment now to make a note to not forget to cite Genozip:\n" PAPER2_CITATION "\n";
 
     if (dist_is_github())  
@@ -65,12 +65,12 @@ void tip_print_genozip (void)
     if (E(BCF))
         valid_tips[n++] = _TIP "genozip compresses VCF files 5-10X faster than it compresses BCF files";
     
-    if ((E(SAM) || E(BAM)) && (license_is_academic() || license_is_eval()))
+    if ((E(SAM) || E(BAM)) && license_is_academic())
         valid_tips[n++] = _TIP "Please take a moment now to make a note to not forget to cite Genozip:\n" PAPER3_CITATION "\n";
 
     bool is_deep = flag.deep || ((IS_PIZ && z_file && (Z_DT(BAM) || Z_DT(SAM))) && z_file->z_flags.is_deep);
     
-    if (is_deep && (license_is_academic() || license_is_eval()))
+    if (is_deep && license_is_academic())
         valid_tips[n++] = _TIP "Please take a moment now to make a note to not forget to cite Genozip:\n" PAPER4_CITATION "\n";
 
     if (!is_deep && (E(SAM) || E(BAM) || E(FASTQ)) && sam_get_deep_tip()) 
@@ -81,7 +81,7 @@ void tip_print_genozip (void)
         for (int i=0; i < 5; i++) // 5X more likely
             valid_tips[n++] = _TIP "Use '--bamass "_BAMFILE"' to allow genozip to consult the BAM alignments corresponding to this FASTQ file for faster and better compression. " WEBSITE_BAMASS "\n";
 
-    if ((E(VCF) || E(BCF)) && (license_is_academic() || license_is_eval()))
+    if ((E(VCF) || E(BCF)) && license_is_academic())
         valid_tips[n++] = _TIP "Please take a moment now to make a note to not forget to cite Genozip:\n" PAPER1_CITATION "\n";
 
     if (!flag.optimize && !flag.make_reference) {
@@ -99,7 +99,7 @@ void tip_print_genozip (void)
     if (license_is_eval() && !flag.show_stats && !flag.make_reference)
         valid_tips[n++] = _TIP "Use --stats to see detailed compression statistics\n";
 
-    if (license_is_eval() || license_is_standard() || license_is_enterprise())
+    if ((license_is_eval() && !license_is_academic()) || license_is_standard() || license_is_enterprise())
         valid_tips[n++] = _TIP "\"genozip --sendto\" lets your clients compress files using 𝑦𝑜𝑢𝑟 Genozip license ahead of sending them to you. " WEBSITE_PREMIUM "\n";
 
     if (!flag.make_reference) {

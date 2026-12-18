@@ -679,14 +679,12 @@ static QnameContainer con_illumina_5_0 = {
     .repeats   = 1,
     .n_items   = 6,
     .items     = { { .dict_id = { _SAM_Q0NAME }, .separator = { CI0_COLONn, 2 } }, // <instrument serial>:<lane>
-                   { .dict_id = { _SAM_Q1NAME }, .separator = ":"               },
-                   { .dict_id = { _SAM_Q2NAME }, .separator = ":"               },
-                   { .dict_id = { _SAM_Q3NAME }, .separator = "#"               },
-                   { .dict_id = { _SAM_Q4NAME }, .separator = { CI0_FIXED_0_PAD, 1 } },
+                   { .dict_id = { _SAM_Q1NAME }, .separator = ":"               }, // tile
+                   { .dict_id = { _SAM_Q2NAME }, .separator = ":"               }, // x coordinate
+                   { .dict_id = { _SAM_Q3NAME }, .separator = "#"               }, // y coordinate
+                   { .dict_id = { _SAM_Q4NAME },                                }, // index
                    { .dict_id = { _SAM_QmNAME }, I_AM_MATE                      } }
 };
-
-#define PX_illumina_5_0 { "", "", "", "", "", PX_MATE_FIXED_0_PAD } 
 
 // Example: TPNB123456AR:1:11101:2162:1546#ATTGCTCG+CAAGATTA
 static QnameContainer con_illumina_5bc2 = {
@@ -1204,14 +1202,13 @@ static QnameFlavorStruct qf[] = {
 /*  mate    id             name             example                                       tech           fq_qname1_tech  only_q con_template        validate_func  canon #sp integer_items       numeric_items   in-local            hex_items       srt ord1,2 rng    sqln bc1 bc2 cb1 cb2 len px_strs           */
     {},  { QF_ONSO,        "Onso"    ,      { "PSQ003:86:FB0031380-BCC:1:01001:4705:166" },   
                                                                                           TECH_ONSO,     TECH_NCBI,    QANY,   &con_onso,           no_validate,    0,   7,  {1,4,6,7,-1},       {5,-1},         {6,-1},             {-1},           0,  7,-1,  -1,-1, -1,  -1, -1, -1, -1, 0,  PX_onso           },
-
     {},  { QF_SIKUN,       "Sikun",         { "someid-1-0-183413-321" },                  TECH_SIKUN,    TECH_NCBI,    QANY,   &con_sikun,          no_validate,    0,   4,  {1,2,3,4,-1},       {-1},           {3,4,-1},           {-1},           0,  4,-1,  -1,-1, -1,  -1, -1, -1, -1, 0                     }, // 15.0.83
 
     {},  { QF_ION_TORR_3,  "IonTorrent",    { "ZEWTM:00130:07001" },                      TECH_IONTORR,  TECH_NCBI,    QANY,   &con_ion_torrent_3,  no_validate,    0,   2,  {-1},               {1,2,-1},       {1,2,-1},           {-1},           0,  1,2,   -1,-1, -1,  -1, -1, -1, -1, 17, PX_ion_torrent_3  },
     {},  { QF_ILLUM_5_2bc, "Illum-old#2bc", { "TPNB123456AR:1:11101:2162:1546#ATTGCTCG+CAAGATTA", "MN123456:1:11101:15706:1184#TAATGCGT+TAAGAGCC" }, 
                                                                                           TECH_ILLUMINA, TECH_NCBI,    QANY,   &con_illumina_5bc2,  no_validate,    '#', 5,  {1,2,3,-1},         {-1},           {1,2,-1},           {-1},           0,  3,-1,  -1,-1, -1,  4,  5,  -1, -1,                       }, // 15.0.97
     {},  { QF_ILLUM_5_bc,  "Illum-old#bc",  { "HWI-ST550_0201:3:1101:1626:2216#ACAGTG" }, TECH_ILLUMINA, TECH_NCBI,    QANY,   &con_illumina_5bc,   no_validate,    '#', 4,  {1,2,3,-1},         {-1},           {1,2,-1},           {-1},           0,  3,-1,  -1,-1, -1,  4,  -1, -1, -1,                       },
-    {},  { QF_ILLUM_5_0,   "Illum-old#0",   { "43HN8AAXX090222:1:7:566:1210#0" },         TECH_ILLUMINA, TECH_NCBI,    QANY,   &con_illumina_5_0,   no_validate,    '#', 4,  {1,2,3,-1},         {4,-1},         {1,2,-1},           {-1},           0,  3,-1,  -1,-1, -1,  -1, -1, -1, -1, 0,  PX_illumina_5_0   }, // 15.0.98
+    {},  { QF_ILLUM_5_0,   "Illum-old#0",   { "43HN8AAXX090222:1:7:566:1210#49" },        TECH_ILLUMINA, TECH_NCBI,    QANY,   &con_illumina_5_0,   no_validate,    '#', 4,  {1,2,3,4,-1},       {-1},           {1,2,-1},           {-1},           0,  3,-1,  -1,-1, -1,  -1, -1, -1, -1,                       }, // 15.0.98, fixed 15.0.102
     {},  { QF_ILLUM_5,     "Illum-old",     { "SOLEXA-1GA-1_4_FC20ENL:7:258:737:870" },   TECH_ILLUMINA, TECH_NCBI,    QANY,   &con_illumina_5,     no_validate,    0,   3,  {1,2,3,-1},         {-1},           {1,2,-1},           {-1},           0,  3,-1,  -1,-1, -1,  -1, -1, -1, -1,                       },
     {},  { QF_ILLUM_5rng,  "Illum-oldR",    { "NOVID_3053_FC625AGAAXX:6:1:1069:11483:0,84" },   
                                                                                           TECH_ILLUMINA, TECH_NCBI,    QANY,   &con_illumina_5rng,  no_validate,    ':', 5,  {1,2,3,4,5,-1},     {-1},           {1,2,3,4,5,-1},     {-1},           0,  -1,-1, -1,-1, 5,   -1, -1, -1, -1,                       },

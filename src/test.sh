@@ -2662,10 +2662,10 @@ batch_replace()
     test_not_exists $f2
     test_not_exists $f3
 
-    $genounzip -f $output || exit 1
+    $genounzip -f $output -o ${OUTDIR}/ || exit 1
     test_exists $output
 
-    $genounzip -f $output --replace || exit 1
+    $genounzip -f $output -o ${OUTDIR}/ --replace || exit 1
     test_not_exists $output
 }
 
